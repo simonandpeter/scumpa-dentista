@@ -82,6 +82,8 @@ h4{margin:18px 0 8px;font-size:15px;color:var(--soft,inherit)}.topics>:last-chil
 .topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 16px}
 .topics button{text-align:left;display:grid;gap:3px;align-content:center;min-height:60px;padding:9px 12px}.topics small{font-weight:400;font-size:13px;opacity:.85}.topics button:disabled{opacity:.5;cursor:default}
 h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
+.tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 6px}.tray button{text-align:left;font-size:14px;min-height:54px;padding:8px 11px}
+.kitlist{list-style:none;margin:0 0 14px;padding:0;font-size:15px}.kitlist li{padding:8px 0;border-top:1px solid var(--line)}.kitlist li.miss{border-left:4px solid var(--hot);padding-left:10px}.kitlist em{font-style:normal;font-weight:800;color:var(--hot)}
 .set{border:0;margin:0 0 14px;padding:0}.len{display:flex;padding:4px;gap:4px;background:var(--bg);border-radius:14px;margin-top:6px}.len button{flex:1;border:0;background:none}.len button:first-child{flex:1.6}.len button[aria-pressed=true]{background:var(--hot);color:var(--on)}
 #auto{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:8px 2px;text-align:left}#auto i{width:46px;height:28px;border-radius:14px;background:var(--line);padding:3px;flex:none}#auto i::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}#auto[aria-checked=true] i{background:var(--hot)}#auto[aria-checked=true] i::before{transform:translateX(18px)}
 .stat{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin:0 0 6px}
@@ -591,7 +593,7 @@ function look(){const ivory=plain();
  clip.constant=cutOn?0:99;cap.visible=cutOn;
  for(const m of cur().meshes){const id=m.userData.id;if(!id)continue;const kd=kind(id);m.visible=!off(id)&&(!kd||lay[kd])&&(!m.userData.inner||hidden.size>0||id===sel);if(m.userData.ghost)continue;
   const hue=ivory&&isT(id)?'#efe6d2':cur().P[id][1];m.material.color.set(hue);m.material.emissive.set(0);if(sel)id===sel?m.material.emissive.set(hue).multiplyScalar(.28):m.material.color.multiplyScalar(.64)}
- const spot=!!(Q&&Q.done)&&!party;for(const m of cur().meshes){const u=m.userData;if(u.ghost||u.cap)continue;const bone=xray&&kind(u.id)==='b',out=spot&&u.id!==sel&&!u.clip,g=bone||out,t=m.material;if(t.transparent!==g){t.transparent=g;t.depthWrite=!g;t.needsUpdate=true}t.opacity=!g?1:u.id===sel?.9:out?.12:.16}
+ const spot=!!(Q&&Q.done)&&!party&&!isTray();for(const m of cur().meshes){const u=m.userData;if(u.ghost||u.cap)continue;const bone=xray&&kind(u.id)==='b',out=spot&&u.id!==sel&&!u.clip,g=bone||out,t=m.material;if(t.transparent!==g){t.transparent=g;t.depthWrite=!g;t.needsUpdate=true}t.opacity=!g?1:u.id===sel?.9:out?.12:.16}
  anchors();
  if(M==='tooth')paintCap();draw()}
 /* outline and label for the selected part */
@@ -670,9 +672,90 @@ $('find').oninput=()=>panel();
 function choose(id){sel=id;if(id&&M==='skull'){lay[kind(id)]=true;if(DEEP.has(id))xray=true;tools()}look();panel();$('scroll').scrollTop=0}
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){hidden.delete(b.dataset.k);choose(b.dataset.k)}};
 
+/* ---------- toolbox ---------- */
+const TOOLS={
+ kit:['Mirror, probe and college tweezers','The basic kit: for seeing, checking surfaces and handling small items.'],
+ perio:['Periodontal probe','Measures pocket depth around each tooth in millimetres.'],
+ chart:['Patient record and charting','For recording findings as the clinician calls them out.'],
+ xray:['X-ray sensor and holder','Takes images such as bitewings and views of the root tip.'],
+ ultra:['Ultrasonic scaler and tips','Breaks up tartar with vibration and a water spray.'],
+ scalers:['Hand scalers and curettes','Remove tartar by hand above and below the gum line.'],
+ polish:['Prophy cup, paste and slow-speed handpiece','Polishes away plaque and stains after scaling.'],
+ floss:['Dental floss','Clears and checks the contacts between teeth.'],
+ varnish:['Fluoride varnish','Painted on teeth to help prevent decay.'],
+ topical:['Topical anaesthetic gel','Numbs the surface of the gum before the needle goes in.'],
+ syringe:['Dental syringe (aspirating)','Holds the cartridge and lets the clinician check the needle is not in a vessel.'],
+ needle:['Dental needle, short or long','Delivers the anaesthetic. Used once, for one patient.'],
+ cart:['Anaesthetic cartridge (Lignospan or Septanest)','Lignospan is lignocaine and Septanest is articaine, both with adrenaline.'],
+ sharps:['Sharps container','Takes used needles, cartridges and blades straight after use.'],
+ la:['Local anaesthetic set-up','Topical gel, syringe, needle and cartridge, ready to numb the area.'],
+ cotton:['Cotton rolls','Soak up saliva to keep the area dry.'],
+ gauze:['Gauze squares','For wiping, drying and pressing on a wound.'],
+ dam:['Rubber dam kit','Sheet, punch, clamps, forceps and frame, to seal the tooth off from the mouth.'],
+ high:['High-speed handpiece and burs','Cuts enamel, old fillings and tooth shape with water cooling.'],
+ slow:['Slow-speed handpiece and round burs','Removes soft decay with more control.'],
+ excav:['Spoon excavator','Scoops out soft decay or leftover cement.'],
+ matrix:['Matrix band, retainer and wedges','Rebuild the missing side wall of a tooth so the filling keeps its shape.'],
+ etch:['Etchant gel (SDI Super Etch)','37% phosphoric acid that roughens enamel so resin can grip.'],
+ bond:['Bonding agent and microbrush (SDI Zipbond)','Glues resin to the tooth.'],
+ comp:['Composite resin (SDI Luna 2)','Tooth-coloured filling material, chosen by shade.'],
+ light:['Curing light (SDI Radii) and orange shield','Sets resin materials. The shield protects eyes from the blue light.'],
+ plastic:['Flat plastic instrument','Places and shapes soft filling material.'],
+ artic:['Articulating paper and holder','Marks high spots when the patient bites.'],
+ finish:['Finishing burs, discs and polishing points','Smooth and shine composite.'],
+ amalg:['Amalgam capsules (SDI GS-80 or Permite)','Pre-measured silver alloy and mercury.'],
+ mixer:['Amalgamator (SDI Ultramat 2)','Shakes the capsule to mix the amalgam.'],
+ carrier:['Amalgam carrier and well','Picks up mixed amalgam and delivers it to the cavity.'],
+ plugger:['Amalgam condenser (plugger)','Packs amalgam firmly into the cavity.'],
+ carver:['Carvers and burnisher','Shape and smooth amalgam before it sets.'],
+ scrap:['Amalgam waste container','Keeps scrap amalgam out of the bin and drains.'],
+ seal:['Fissure sealant (SDI Conseal F)','Flows into grooves and sets to block out plaque.'],
+ gic:['Glass ionomer (SDI Riva Self Cure)','A filling material that bonds to tooth and releases fluoride.'],
+ files:['Endodontic files and ruler','Clean and shape the canals to a measured length.'],
+ apex:['Apex locator','Finds the canal length electronically.'],
+ hypo:['Sodium hypochlorite in a labelled irrigation syringe','Disinfects the canals and dissolves tissue. Root canals only.'],
+ edta:['EDTA','Removes the smear layer that filing leaves on canal walls.'],
+ points:['Paper points','Dry the canals before they are filled.'],
+ gp:['Gutta-percha points and sealer','Fill and seal the cleaned canals.'],
+ temp:['Temporary filling material','Closes the tooth between visits.'],
+ forceps:['Extraction forceps','Grip and remove the tooth. Shaped for each type of tooth.'],
+ lux:['Luxators and elevators','Loosen the tooth in its socket.'],
+ curette:['Surgical curette','Clears infected tissue from the socket.'],
+ suture:['Suture kit','Closes a wound with stitches.'],
+ haemo:['Haemostatic dressing','Placed in the socket to help stop bleeding.'],
+ drysock:['Dry socket dressing','Soothes a painful socket days after an extraction, not on the day.'],
+ scalpel:['Scalpel','Cuts a gum flap in surgical procedures.'],
+ cord:['Retraction cord and packer','Holds the gum back so the crown edge shows in the impression.'],
+ imp:['Silicone impression material and gun','Takes a very accurate mould of prepared teeth.'],
+ tray:['Impression trays','Carry impression material into the mouth. Try the size first.'],
+ bite:['Bite registration material','Records how the upper and lower teeth meet.'],
+ tcrown:['Temporary crown material','Makes a short-term crown while the lab makes the real one.'],
+ tcem:['Temporary cement (Temp-Bond)','Holds a temporary crown but still lets it come off.'],
+ shade:['Shade guide','Matches the colour of the new crown to nearby teeth.'],
+ crown:['Finished crown from the lab','Tried in, adjusted, then cemented.'],
+ lute:['Permanent luting cement (SDI Riva Luting)','Fixes a crown in place for the long term.'],
+ algin:['Alginate powder and measured water','A quick impression material for study models and mouthguards.'],
+ bowl:['Mixing bowl and spatula','For mixing alginate to a smooth paste.'],
+ disinf:['Impression disinfectant and sealed bag','Makes the impression safe to send to the lab.'],
+ adhes:['Tray adhesive','Helps impression material stay in the tray.'],
+ wax:['Bite wax','A simple record of how the teeth meet.']};
+// need: must be picked. ok: clinics differ, so it never counts for or against. no: wrong for this job.
+const TRAYS={
+ exam:['New patient exam','A new adult patient is here for a check-up with bitewing X-rays.',['kit','perio','chart','xray'],['gauze','floss','artic','cotton'],['forceps','etch','files','plugger','tcem','needle','scalpel'],'Have the charting open before the clinician starts, so you can record each finding as it is called.'],
+ clean:['Scale and clean','A regular patient needs tartar and stains removed.',['kit','perio','ultra','scalers','polish','floss'],['varnish','gauze','cotton','chart','la'],['lux','matrix','gp','etch','carrier','cord'],'Water for ultrasonic scaling should be at least drinking-water quality.'],
+ numb:['Local anaesthetic','The clinician is about to numb a lower molar. Set out each piece.',['topical','syringe','needle','cart','sharps'],['gauze','kit','cotton'],['hypo','etch','light','polish','suture','tcem'],'Needles and cartridges are for one patient only. Never have hypochlorite in an unlabelled syringe near the anaesthetic: injecting it causes serious harm.'],
+ seal:['Fissure sealant','A child’s new first molar has deep grooves and no decay. Resin sealant is planned.',['kit','cotton','etch','seal','light'],['dam','artic','polish','bond','gauze'],['la','matrix','plugger','forceps','gp','tcem'],'Keep the tooth dry. Etched enamel should look frosty white, and if saliva touches it, it needs etching again.'],
+ composite:['Composite filling','Decay between two lower molars, restored with composite using etch and bond.',['kit','la','high','slow','matrix','etch','bond','comp','light','plastic','artic','finish'],['dam','excav','cotton','floss','gic','gauze'],['carrier','amalg','mixer','lux','points','imp'],'Keep composite and bond covered from bright light until they are needed, or they start to set.'],
+ amalgam:['Amalgam filling','Decay between two back teeth, restored with amalgam.',['kit','la','high','slow','matrix','amalg','mixer','carrier','plugger','carver','artic','scrap'],['dam','excav','cotton','floss','gic','gauze'],['etch','comp','light','shade','files','lux'],'Australian Dental Association policy is to minimise amalgam use in children and in people who are pregnant or breastfeeding.'],
+ rct:['Root canal treatment','A lower molar will be cleaned, shaped and filled in one visit.',['kit','la','dam','high','files','apex','xray','hypo','points','gp'],['edta','temp','cotton','excav','artic','slow','gauze'],['forceps','carver','polish','cord','seal','suture'],'Rubber dam stops files and hypochlorite reaching the mouth and throat. Use hypochlorite made for root canals, not household bleach.'],
+ extract:['Simple extraction','An upper premolar is coming out with forceps. No gum flap is planned.',['kit','la','lux','forceps','gauze'],['curette','suture','haemo','cotton','xray'],['drysock','scalpel','matrix','etch','files','dam','tcem'],'Extraction instruments must be sterile when used, with the steriliser batch code recorded in the patient’s record.'],
+ prep:['Crown preparation','A live molar is being shaped for a crown, with a silicone impression and a temporary crown.',['kit','la','high','imp','tray','bite','tcrown','tcem','shade'],['cord','artic','algin','adhes','cotton','floss','gauze','disinf'],['lute','crown','gp','forceps','carrier','suture'],'Match the shade before the tooth dries out, because dry teeth look lighter.'],
+ fit:['Crown fit','The lab has sent the finished crown and the temporary one is coming off.',['kit','crown','lute','artic','floss','cotton'],['excav','la','tcem','gauze','high','xray','finish'],['cord','imp','tcrown','files','amalg','lux'],'Contacts are checked with floss and the bite with articulating paper before the crown is cemented for good.'],
+ algi:['Alginate impressions','Upper and lower impressions are needed to make a mouthguard.',['tray','algin','bowl','disinf'],['kit','adhes','wax','gauze','cotton','bite'],['cord','tcem','la','light','needle','lute'],'Seat the patient upright. Rinse and disinfect the impression, keep it damp, and have it poured soon because alginate shrinks as it dries.']};
+
 /* ---------- quiz ---------- */
 const store=(k,v)=>{try{if(v!=null)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
-const weak=()=>{try{const a=JSON.parse(store('dental-weak')||'[]');return Array.isArray(a)?a.filter(w=>{const[m,k]=String(w).split(':');return models[m]&&models[m].P[k]}):[]}catch(e){return[]}};
+const weak=()=>{try{const a=JSON.parse(store('dental-weak')||'[]');return Array.isArray(a)?a.filter(w=>{const[m,k]=String(w).split(':');return m==='tray'?TRAYS[k]:models[m]&&models[m].P[k]}):[]}catch(e){return[]}};
 const setWeak=(it,bad)=>{const id=it.m+':'+it.k,a=weak().filter(x=>x!==id);if(bad)a.push(id);store('dental-weak',JSON.stringify(a))};
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const of=(m,f=()=>true)=>Object.keys(models[m].P).filter(f).map(k=>({m,k})),isT=k=>/^t\d\d$/.test(k),pickT=a=>of('tooth',k=>a.includes(k));
@@ -688,17 +771,22 @@ const TOPICS={
  bones:['Bones and joints','Skull and jaw landmarks',()=>of('skull',k=>SKULL[k][4]==='b'&&!['uteeth','lteeth'].includes(k)||['disc','mfor','iof','mdfor'].includes(k))],
  muscles:['Muscles and glands','Chewing and saliva',()=>of('skull',k=>SKULL[k][4]==='m'&&k!=='disc')],
  nerves:['Nerves and vessels','Key for anaesthetics',()=>[...of('skull',k=>SKULL[k][4]==='n'),...pickT(['nerve','artery','vein','foramen'])]],
- weak:['My weak spots','Parts you have missed',()=>weak().map(w=>{const[m,k]=w.split(':');return{m,k}})]};
-const GROUPS=[['Tooth',['tooth']],['Mouth',['mouth','soft','names','fdi']],['Skull',['skull','bones','muscles']],['Mixed',['all','gums','nerves','weak']]];
+ weak:['My weak spots','Parts you have missed',()=>weak().map(w=>{const[m,k]=w.split(':');return{m,k}})],
+ trays:['All procedures','Set up each tray',()=>Object.keys(TRAYS).map(k=>({m:'tray',k})),'tray']};
+for(const k in TRAYS)TOPICS['tray-'+k]=[TRAYS[k][0],'One tray',()=>[{m:'tray',k}],'one'];
+const GROUPS=[['Tooth',['tooth']],['Mouth',['mouth','soft','names','fdi']],['Skull',['skull','bones','muscles']],['Toolbox',['trays',...Object.keys(TRAYS).map(k=>'tray-'+k)]],['Mixed',['all','gums','nerves','weak']]];
 let qlen=[10,20,999].includes(+store('dental-len'))?+store('dental-len'):999,auto=store('dental-auto')==='1',autoT=0,shown=0;
+const isTray=()=>!!(Q&&Q.l&&Q.l[Q.i]&&Q.l[Q.i].m==='tray');
 const label=q=>q.n?'Tooth '+q.k.slice(1):models[q.m].P[q.k][0];
-const full=(m,k)=>models[m].P[k][0]+(isT(k)?` (${k.slice(1)})`:'');
+const full=(m,k)=>m==='tray'?TRAYS[k][0]:models[m].P[k][0]+(isT(k)?` (${k.slice(1)})`:'');
 function menu(){Q={v:2,setup:true};sel='';hidden.clear();sync();$('scroll').scrollTop=0}
 function startQuiz(topic,only){const l=shuffle(only||TOPICS[topic][2]()).slice(0,only?999:qlen);if(!l.length)return;
  Q={v:2,topic,len:qlen,retry:!!only,l,i:0,score:0,res:[],streak:0,top:0,tries:0,done:false,note:'',pick:'',c:[],ci:0,pt:null,x:false};lay={m:true,n:true,b:true};cutOn=true;ask(true)}
 function ask(first){endParty();const q=Q.l[Q.i],back=Q.eye;Q.eye=null;Object.assign(Q,{tries:0,done:false,note:'',pick:'',c:[]});sel='';hidden.clear();xray=Q.x;
  if(!q){finish();return}
- if(first||q.m!==M){M=q.m;xray=Q.x=false;if(M==='mouth'){$('jaw').value=70;setJaw()}view()}
+ const room=q.m==='tray'?'mouth':q.m;
+ if(q.m==='tray'){const t=TRAYS[q.k];Q.tray={all:shuffle([...t[2],...shuffle([...t[3]]).slice(0,2),...t[4]]),on:[]}}
+ if(first||room!==M){M=room;xray=Q.x=false;if(M==='mouth'){$('jaw').value=70;setJaw()}view()}
  else if(back)glide(back);
  sync();$('scroll').scrollTop=0}
 function finish(){const max=Q.l.length*3,pc=Math.round(Q.score/max*100),key='dental-pts-'+Q.topic+'-'+Q.len;
@@ -706,7 +794,7 @@ function finish(){const max=Q.l.length*3,pc=Math.round(Q.score/max*100),key='den
  const el=$('total');if(calm()||!el)return;const t0=performance.now(),to=Q.score,step=t=>{const e=cl((t-t0)/1100,0,1);if(!el.isConnected)return;el.textContent=Math.round(to*(1-(1-e)**3));if(e<1)requestAnimationFrame(step)};requestAnimationFrame(step);
  if(pc>=50)for(let i=0;i<(pc>=90?6:pc>=75?4:2);i++)setTimeout(()=>burst(innerWidth*(.15+.7*Math.random()),innerHeight*(.12+.25*Math.random()),45),250+i*280)}
 function quizPanel(){clearTimeout(autoT);const act=h=>{$('act').innerHTML=h;$('act').hidden=!h};act('');const on=(i,f)=>{if($(i))$(i).onclick=f},go=$('info');
- if(Q.setup){const card=k=>{const t=TOPICS[k],n=t[2]().length,b=store('dental-pts-'+k+'-'+qlen);return`<button data-t="${k}" ${n?'':'disabled'}>${t[0]}<small>${k==='weak'&&!n?'Nothing missed yet':`${t[1]}. ${n>qlen?`${qlen} of ${n} parts`:n===1?'1 part':`All ${n} parts`}${b?`, best ${b}%`:''}`}</small></button>`};
+ if(Q.setup){const card=k=>{const t=TOPICS[k],n=t[2]().length,b=store('dental-pts-'+k+'-'+qlen);return`<button data-t="${k}" ${n?'':'disabled'}>${t[0]}<small>${k==='weak'&&!n?'Nothing missed yet':`${t[1]}. ${t[3]==='one'?TRAYS[k.slice(5)][2].length+' items to find':n>qlen?`${qlen} of ${n} ${t[3]||'part'}s`:n===1?'1 part':`All ${n} ${t[3]||'part'}s`}${b?`, best ${b}%`:''}`}</small></button>`};
   go.innerHTML=`<h2>Choose a quiz</h2><p>Right first time earns 3 points, second try 2, third try 1.</p><fieldset class="set"><legend>1. How many questions?</legend><div class="len">${[[999,'Full Quiz'],[20,'20'],[10,'10']].map(([n,t])=>`<button data-n="${n}" aria-pressed="${n===qlen}">${t}</button>`).join('')}</div><button id="auto" role="switch" aria-checked="${auto}"><span>Auto-next after a right answer</span><i></i></button></fieldset><h3>2. Pick a topic to start</h3>${GROUPS.map(([g,ks])=>`<h4>${g}</h4><div class="topics">${ks.map(card).join('')}</div>`).join('')}`;
   on('auto',()=>{auto=!auto;store('dental-auto',auto?'1':'0');panel()});go.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{qlen=+b.dataset.n;store('dental-len',qlen);panel()});go.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.t));return}
  const n=Q.l.length;
@@ -717,7 +805,9 @@ function quizPanel(){clearTimeout(autoT);const act=h=>{$('act').innerHTML=h;$('a
   ${miss.length?`<h3>Worth another look</h3><p>${miss.map(q=>full(q.m,q.k)).join(', ')}.</p>`:''}`;
   act(`<button id="other">Topics</button>${miss.length?'<button id="fresh">Replay</button>':''}<button class="main" id="${miss.length?'again':'fresh'}">${miss.length?`Practise missed (${miss.length})`:'Play again'}</button>`);const t=Q.topic,again=Q.retry?Q.l.slice():null;on('again',()=>startQuiz(t,miss));on('fresh',()=>startQuiz(t,again));on('other',menu);return}
  const P=cur().P,q=Q.l[Q.i],k=q.k,left=3-Q.tries;
- go.innerHTML=`<div id="bar"><b style="width:${(Q.i+(Q.done?1:0))/n*100}%"></b></div><div class="stat"><span>${Q.i+1} of ${n}</span><span>${Q.streak>1?Q.streak+' in a row':''}</span><span>${Q.score} point${Q.score===1?'':'s'}</span></div>`
+ const head=`<div id="bar"><b style="width:${(Q.i+(Q.done?1:0))/n*100}%"></b></div><div class="stat"><span>${Q.i+1} of ${n}</span><span>${Q.streak>1?Q.streak+' in a row':''}</span><span>${Q.score} point${Q.score===1?'':'s'}</span></div>`;
+ if(q.m==='tray'){trayPanel(head,act,on,go);if(!Q.done)return}
+ else go.innerHTML=head
  +(Q.done?`<h2>${sw(P[k][1])}${full(M,k)}</h2><p class="${Q.res[Q.i]?'won':''}">${Q.note}</p><p>${P[k][2]}</p><p>${P[k][3]}</p>`
  :`${Q.pick?`<div class="pick"><div class="lens"><canvas id="lens" width="372" height="372" aria-label="Magnified view of your selection. Tap to adjust it."></canvas></div><div>`:''}<h2>Find: ${label(q)}</h2><div class="pips">${[1,2,3].map(i=>`<b class="${i>left?'x':''}"></b>`).join('')}${left===1?'Last try, 1 point':left+' points up for grabs'}</div>${Q.note?`<p>${Q.note}</p>`:''}${Q.pick?'<p class="soft">Tap the circle to adjust.</p></div></div>':''}`)
  +(Q.done?''
@@ -765,9 +855,26 @@ function setPick(){const c=Q.c[Q.ci];Q.pick=sel=c.id;Q.pt=c.p;Q.note='';look();p
 function unpick(){Q.pick=sel='';Q.c=[];look();panel()}
 function reveal(t){const q=Q.l[Q.i];Q.x=xray;Q.res[Q.i]=0;Q.streak=0;setWeak(q,true);Q.done=true;Q.note=t;Q.pick='';hidden.clear();choose(q.k);focus()}
 const PART={mast:'temporal',meatus:'temporal',plates:'sphenoid',malv:'mbody',chin:'mbody',mfor:'mbody',condyle:'ramus',coron:'ramus',angle:'ramus',mdfor:'ramus',iof:'maxilla',uvula:'soft',raphe:'hard',rugae:'hard',incp:'hard',sulc:'tongue',vall:'tongue',lamina:'bone',crest:'bone',horn:'pulp',odonto:'pulp',cusp:'enamel',fissure:'enamel'};
+function credit(q,pts){Q.score+=pts;Q.res[Q.i]=pts;Q.streak=pts===3?Q.streak+1:0;Q.top=Math.max(Q.top,Q.streak);setWeak(q,pts<3);Q.done=true;Q.note=pts===1?'Got there. 1 point.':`Correct! ${pts} points.`}
+function endTray(){panel();$('scroll').scrollTop=0}
+function failTray(note){const q=Q.l[Q.i];Q.res[Q.i]=0;Q.streak=0;setWeak(q,true);Q.done=true;Q.note=note;endTray()}
+function checkTray(){const q=Q.l[Q.i],[,,need,,no]=TRAYS[q.k],on=Q.tray.on,miss=need.filter(k=>!on.includes(k)).length,extra=on.filter(k=>no.includes(k)).length;
+ if(!miss&&!extra){const pts=3-Q.tries,b=stage.getBoundingClientRect();credit(q,pts);endTray();celebrate(pts,b.left+b.width/2,b.top+b.height/2);if(pts===3&&COMBOS.includes(Q.streak)&&!calm())chomp(false);return}
+ Q.tries++;Q.streak=0;
+ if(Q.tries>2){failTray('Not this time. Here is the full tray.');return}
+ const said=[miss&&`${miss} still missing`,extra&&`${extra} that ${extra===1?'doesn’t':'don’t'} belong`].filter(Boolean).join(' and ');
+ Q.note=`Not quite: ${said}.`;if(Q.tries===2&&extra){Q.tray.on=on.filter(k=>!no.includes(k));Q.note+=' The wrong picks have been taken off for you.'}
+ endTray()}
+function trayPanel(head,act,on,go){const q=Q.l[Q.i],[name,scene,need,ok,no,tip]=TRAYS[q.k],T=Q.tray,left=3-Q.tries;
+ if(Q.done){const row=k=>{const got=T.on.includes(k);return`<li class="${need.includes(k)&&!got?'miss':''}"><b>${TOOLS[k][0]}</b>${need.includes(k)&&!got?' <em>Missed</em>':''}<br>${TOOLS[k][1]}</li>`},list=(t,ks)=>ks.length?`<h3>${t}</h3><ul class="kitlist">${ks.map(row).join('')}</ul>`:'';
+  go.innerHTML=head+`<h2>${name}</h2><p class="${Q.res[Q.i]?'won':''}">${Q.note}</p><p>${tip}</p>`+list('On the tray',need)+list('Optional, varies by clinic',T.all.filter(k=>ok.includes(k)))+list('Not for this procedure',T.all.filter(k=>no.includes(k)));return}
+ go.innerHTML=head+`<h2>Set up: ${name}</h2><p>${scene}</p><div class="pips">${[1,2,3].map(i=>`<b class="${i>left?'x':''}"></b>`).join('')}${left===1?'Last try, 1 point':left+' points up for grabs'}</div>${Q.note?`<p class="won">${Q.note}</p>`:''}<p class="soft">Suction, triplex tip, bib and protective gear are already out. Tap everything else you need.</p><div class="tray">${T.all.map(k=>`<button data-i="${k}" aria-pressed="${T.on.includes(k)}">${TOOLS[k][0]}</button>`).join('')}</div><div class="row"><button id="show">Give up</button><button id="quit">End quiz</button></div>`;
+ const count=()=>{const b=$('check');b.disabled=!T.on.length;b.textContent=T.on.length?`Submit ${T.on.length} item${T.on.length===1?'':'s'}`:'Tap items to add them'};
+ act('<button class="main" id="check"></button>');count();
+ go.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const k=b.dataset.i,had=T.on.includes(k);T.on=had?T.on.filter(x=>x!==k):[...T.on,k];b.setAttribute('aria-pressed',!had);count()});
+ on('check',checkTray);on('show',()=>failTray('Here is the full tray. No points this time.'));on('quit',menu)}
 function answer(id){const q=Q.l[Q.i];if(!q||Q.done||!id)return;
- if(id===q.k){const pts=3-Q.tries,b=cv.getBoundingClientRect(),p=project();Q.x=xray;Q.score+=pts;Q.res[Q.i]=pts;Q.streak=pts===3?Q.streak+1:0;Q.top=Math.max(Q.top,Q.streak);setWeak(q,pts<3);
-  Q.done=true;Q.note=pts===1?'Got there. 1 point.':`Correct! ${pts} points.`;Q.pick='';choose(q.k);celebrate(pts,b.left+p[0],b.top+p[1]);
+ if(id===q.k){const pts=3-Q.tries,b=cv.getBoundingClientRect(),p=project();Q.x=xray;credit(q,pts);Q.pick='';choose(q.k);celebrate(pts,b.left+p[0],b.top+p[1]);
   if(M==='mouth'&&pts===3&&COMBOS.includes(Q.streak)&&!calm()){const e=Q.eye=eye();chomp(false,()=>{focus();Q.eye=e})}else focus();return}
  const nm=full(M,id);
  if(PART[id]===q.k){Q.note=`That is: ${nm}, one part of it. Tap the main area.`;unpick();return}
@@ -786,7 +893,7 @@ function hit(px,py){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(px-
  let bone=null;for(const h of ray.intersectObjects(cur().meshes.filter(m=>m.visible))){const u=h.object.userData;
   if(u.cap){const m=pick2(h.point.x,h.point.y);if(m&&!off(m))return{id:m,p:h.point.toArray()};continue}
   if(u.clip&&cutOn&&h.point.z>-.001)continue;const o={id:u.id,p:h.point.toArray()};if(xray&&kind(u.id)==='b'){bone=bone||o;continue}return o}return bone}
-function tap(x,y,fine){const h=hit(x,y);if(!Q)return choose(!h||h.id===sel?'':h.id);if(Q.setup||Q.done||Q.i>=Q.l.length)return;
+function tap(x,y,fine){const h=hit(x,y);if(!Q)return choose(!h||h.id===sel?'':h.id);if(Q.setup||Q.done||Q.i>=Q.l.length||isTray())return;
  const c=h?[h]:[];for(const r of fine?[2,4]:[6,12])for(let a=0;a<8;a++){const n=hit(x+r*Math.cos(a*.785),y+r*Math.sin(a*.785));if(n&&!c.some(q=>q.id===n.id))c.push(n)}
  if(!c.length)return Q.pick?unpick():0;Q.c=c;Q.ci=0;setPick()}
 
@@ -806,7 +913,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=cl(zoom*Math.exp(-e.delt
 cv.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){yaw+=k[0];pit=cl(pit+k[1],-1.45,1.45)}else if(e.key==='+'||e.key==='=')zoom=Math.min(6,zoom*1.15);else if(e.key==='-')zoom=Math.max(.6,zoom/1.15);else return;e.preventDefault();draw()};
 function tools(){const k=M==='skull';for(const i of['xray','lay-m','lay-n'])$(i).hidden=!k;$('xray').setAttribute('aria-pressed',xray);$('lay-m').setAttribute('aria-pressed',lay.m);$('lay-n').setAttribute('aria-pressed',lay.n)}
 $('xray').onclick=()=>{xray=!xray;tools();look()};for(const k of['m','n'])$('lay-'+k).onclick=()=>{lay[k]=!lay[k];tools();look()};
-function sync(){endParty();if(M==='skull'&&!skullDone)buildSkull();tools();const run=Q&&!Q.setup&&Q.i<Q.l.length,men=Q&&!run;$('app').classList.toggle('menu',!!men);document.querySelector('.tools').hidden=!!men;$('m-tooth').parentNode.hidden=!!Q;for(const m in models){models[m].g.visible=m===M;$('m-'+m).setAttribute('aria-pressed',m===M)}
+function sync(){endParty();if(M==='skull'&&!skullDone)buildSkull();tools();const run=Q&&!Q.setup&&Q.i<Q.l.length,men=Q&&(!run||isTray());$('app').classList.toggle('menu',!!men);document.querySelector('.tools').hidden=!!men;$('m-tooth').parentNode.hidden=!!Q;for(const m in models){models[m].g.visible=m===M;$('m-'+m).setAttribute('aria-pressed',m===M)}
  $('explore').setAttribute('aria-pressed',!Q);$('quiz').setAttribute('aria-pressed',!!Q);$('cut').hidden=M!=='tooth'||!!Q;$('cut').setAttribute('aria-pressed',cutOn);$('jawbox').hidden=M!=='mouth';look();panel()}
 function go(m){if(m===M)return;M=m;sel='';xray=false;$('find').value='';hidden.clear();view();sync()}
 $('m-tooth').onclick=()=>go('tooth');$('m-mouth').onclick=()=>go('mouth');$('m-skull').onclick=()=>go('skull');
