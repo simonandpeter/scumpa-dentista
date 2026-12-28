@@ -983,7 +983,7 @@ function gumU(x,h,z){U.near(x,z,o);const {s,d}=o;let g=ridge(U,h);
   q-=.05*bump(x,0,.06)*ss(3.6,3.2,z)*ss(-.6,.2,z);
   if(z>2&&z<3.7)q-=.075*ss(.12,.35,ax)*ss(1.9,1.2,ax)*Math.max(0,Math.sin((z+ax*.35+.09*Math.sin(ax*5))*13))*ss(2.05,2.4,z)*ss(3.7,3.45,z);
   q=smin(q,(Math.hypot(x/.15,(h-vault(x,PAP)+.02)/.13,(z-PAP)/.27)-1)*.13,.07);
-  if(z<-.3)q/=Math.hypot(1,.56*(-z-.2));q=smax(q,-1.95-z+.07*ax*ax,.2);g=smin(g,q,.22)}
+  if(z<-.3)q/=Math.hypot(1,.56*(-z-.2));q=smax(q,-1.35-z+.05*ax*ax,.2);g=smin(g,q,.22)}
  return Math.min(g,1e3)}
 function gumL(x,h,z){L.near(x,z,o);const {s,d}=o;let g=ridge(L,h);
  const lip=Math.min(cap2(d,h,.25,FOLD+.27,1.0,FOLD+.27,.2),cap2(d,h,1.0,FOLD+.27,1.5,FOLD-.08,.15));
@@ -1034,7 +1034,7 @@ const PINK=rgb('#d98c86'),MUC=rgb('#b04a4b'),PAL=rgb('#d3958a'),LIP=rgb('#a8454c
 function skin(g,G,f,col,flip){const p=g.attributes.position,n=g.attributes.normal,c=new Float32Array(p.count*3);
  for(let i=0;i<p.count;i++){const x=p.getX(i),h=flip*p.getY(i),z=p.getZ(i);let q=col(x,h,z),a=1;
   if(f){const nx=n.getX(i),nh=flip*n.getY(i),nz=n.getZ(i);for(const [e,w] of[[.12,.3],[.3,.42]])a-=w*cl(1-f(x+nx*e,h+nh*e,z+nz*e)/e,0,1)}
-  a*=mix(.55,1,ss(-2.6,.6,z));c[i*3]=q[0]*a;c[i*3+1]=q[1]*mix(a*a,a,.5);c[i*3+2]=q[2]*mix(a*a,a,.5)}
+  if(G!==fauces)a*=mix(.55,1,ss(-2.6,.6,z));c[i*3]=q[0]*a;c[i*3+1]=q[1]*mix(a*a,a,.5);c[i*3+2]=q[2]*mix(a*a,a,.5)}
  g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('zone',new THREE.BufferAttribute(new Float32Array(p.count),1));
  const m=new THREE.Mesh(g,gumM),b=new THREE.Mesh(g,preM);m.renderOrder=5;b.renderOrder=4;b.visible=false;pre.push(b);soft.push(m);G.add(b,m);m.userData.flip=flip;return m}
 const gumCol=J=>(x,h,z)=>{J.near(x,z,o);const {s,d}=o,up=h-margin(J,s);
@@ -1062,9 +1062,27 @@ function setTeeth(J,G){for(const side of[-1,1])for(let i=0;i<8;i++){const [x,z,a
 /* ---------- back of the mouth ---------- */
 const TOPB=(()=>{const p=U.pt(U.end+.3,0,1);return V(p[0],1.4,p[1])})(),LOWB=(()=>{const p=L.pt(L.end+.5,0,1);return wl(p[0],-1.4,p[1])})();
 // The wall behind the last molars. u: 0 at the cheek to 1 at the throat opening. v: 0 at the lower jaw to 1 at the upper.
-const RAPHE=.85,HOLLOW=.73;
-function wall(u,v,side){const X=mix(LOWB.x,TOPB.x,v),out=X+1.45,inn=mix(1.5,1.35,v)-1.0*ss(.72,1,v),x=mix(out,inn,u),y=mix(LOWB.y,TOPB.y,v);
- let z=mix(LOWB.z,TOPB.z,v)-.25*Math.sin(v*Math.PI)+.75*(1-ss(0,.42,u))**1.5+.2*bump(u,.47,.1)-.3*bump(u,HOLLOW,.085)*Math.sin(v*Math.PI)+.24*bump(u,RAPHE,.04)-.9*ss(.9,1,u);return[side*x,y,z]}
+const RAPHE=.92,backZ=v=>mix(LOWB.z,TOPB.z,v)-.25*Math.sin(cl(v,0,1)*Math.PI);
+// The fold runs down and outwards, from the soft palate to behind the last lower molar.
+const foldU=v=>RAPHE+.03*ss(.5,1,v)-.28*ss(.38,0,v);
+function wall(u,v,side){const X=mix(LOWB.x,TOPB.x,v),out=X+1.45,inn=mix(1.5,1.35,v),r=foldU(v),m=Math.sin(cl(v,0,1)*Math.PI);
+ return[side*mix(out,inn,u),mix(LOWB.y,TOPB.y,v),backZ(v)+.85*(1-ss(0,.45,u))**1.6+.12*bump(u,.47,.12)-.26*bump(u,r-.13,.09)*m+.22*bump(u,r,.05)*(.35+.65*m)]}
+// The whole back of the mouth as one solid: cheeks, throat arches, tonsils, uvula and throat wall.
+const throat={c:0,dep:0,u:0,v:0};
+function back(x,y,z){const ax=Math.abs(x),v=(y-LOWB.y)/(TOPB.y-LOWB.y),X=mix(LOWB.x,TOPB.x,cl(v,-.2,1.2)),u=cl((X+1.45-ax)/(X+1.45-mix(1.5,1.35,v)),0,1),bz=backZ(v),dep=bz-z;
+ const front=wall(u,v,1)[2]-.5*ss(2.1,.7,ax)*ss(-.9,.6,y),deep=.75+2.35*Math.exp(-((ax/2.9)**2.4))*(1-.16*(2*cl(v,0,1)-1)**2);
+ let g=smax((z-front)*.8,(bz-deep-z)*.8,.7);g=smax(g,ax-X-1.72+.4*Math.sin(cl(v,0,1)*Math.PI),.9);g=smax(g,Math.max(y-1.8,LOWB.y-.5-y),.8);
+ const top=.42-.42*ss(.1,.95,dep)+.6*ss(1.1,1.7,dep),a=1.5-.14*bump(dep,.12,.22)+.2*bump(dep,.62,.26)-.3*bump(dep,1.18,.2),Y=Math.max(0,y+1.0)*a/(top+1.0);
+ let c=smax(Math.hypot(x,Y)-a,dep-1.9-.12*Math.cos(x*1.6),.55);c=smax(c,-3.3-y,.5);
+ c=smax(c,(1-Math.hypot((ax-1.68)/.42,(y+1.35)/.72,(dep-.62)/.34))*.36,.12);
+ g=smax(g,-c,.16);
+ const t=cl((.3-y)/.8,0,1);g=smin(g,Math.hypot(x,y-.3+.8*t,dep-.92+.1*t)-.15-.035*Math.sin(t*3),.22);
+ if(z<.2&&y>-.4){U.near(x,z,o);if(o.d<.2){const w=Math.max(vault(x,z),.5)+.1*ss(-1.0,-.5,z)-.035;g=smin(g,smax(smax(smax(smax((w-y)*.65,y-1.62,.3),z+.45+.5*ss(.5,1.6,y),.2),o.d+.3,.25),-1.8-z,.3),.4)}}
+ throat.c=c;throat.dep=dep;throat.u=u;throat.v=v;return g}
+const WALLC=rgb('#b8615a'),PILLAR=rgb('#c97a72');
+function backCol(x,y,z){back(x,y,z);const {c,dep,u,v}=throat,r=foldU(v),ax=Math.abs(x);
+ const hole=ss(.34,.06,Math.abs(c))*ss(-.1,.35,dep),deepC=mx(mx(PILLAR,WALLC,ss(.6,1.7,dep)),DEEP,.75*ss(.5,2.3,dep)+.2*ss(-2,-3.4,y)*ss(.4,1,dep));
+ let q=mx(MUC,SOFTP,.35);q=mx(q,DEEP,.28*bump(u,r-.13,.08)*Math.sin(cl(v,0,1)*Math.PI));q=mx(q,PILLAR,Math.max(.75*bump(u,r,.05),ss(1.95,1.5,ax)));return mx(mx(mx(q,mx(SOFTP,PILLAR,.4),ss(-.5,.5,y)*ss(2.7,1.5,ax)),mx(LIP,PILLAR,.3),ss(1.1,1.9,dep)),deepC,hole)}
 /* ---------- nerves ---------- */
 const nerveV='varying vec2 q;varying vec3 n,e;void main(){q=uv;n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);e=-p.xyz;gl_Position=projectionMatrix*p;}';
 const nerveF='varying vec2 q;varying vec3 n,e;uniform float a,b,op;uniform vec3 c0,c1;void main(){float l=.55+.45*abs(dot(normalize(n),normalize(e)));float k=step(a,q.x)*step(q.x,b);float tip=k*smoothstep(b-.08,b,q.x)*step(b,.999);vec3 c=mix(c0,c1,k)*l+tip*.6;gl_FragColor=vec4(c,op);}';
@@ -1109,9 +1127,9 @@ function setSpots(){
  // Cheek-side gum between two distances along the arch.
  const out=(k,a,b)=>(K,x,h,z)=>K===k&&x<0&&o.d>0&&o.d<1.05&&o.s>a&&o.s<b?1:0;
  const target=wl(-3.24,1.2,-2.62),pm=L.pt(n[3],0,1),across=wl(pm[0],1.35,pm[1]);
- let best=1e9,uv=[.44,.5];for(let i=0;i<=60;i++)for(let j=0;j<=60;j++){const w=V(...wall(i/60,j/60,-1)),q=w.clone().sub(target),d=toward(target,across),r=q.sub(d.clone().multiplyScalar(q.dot(d))).length();if(r<best){best=r;uv=[i/60,j/60]}}
+ let best=1e9,uv=[.44,.5];for(let i=0;i<=60;i++)for(let j=0;j<=60;j++){if(i/60>foldU(j/60)-.09)continue;const w=V(...wall(i/60,j/60,-1)),q=w.clone().sub(target),d=toward(target,across),r=q.sub(d.clone().multiplyScalar(q.dot(d))).length();if(r<best){best=r;uv=[i/60,j/60]}}
  const ie=V(...wall(uv[0],uv[1],-1));
- const raphe=V(...wall(RAPHE,.62,-1)),notch=V(...wall(.47,.5,-1));
+ const raphe=V(...wall(foldU(.62),.62,-1)),notch=V(...wall(.47,.5,-1));;
  const gpe=pal(-GPF[0]+.05,GPF[2]+.28,.0),npe=pal(-.2,PAP+.02,-.02),pe=E(U,U.edge[7]-.25,.68,1.2),lbe=E(L,L.end+.02,.56,.1);
  const lowIn=(K,x,h,z)=>K===1&&x<0&&o.d<0?1:0;
  const S={
@@ -1141,14 +1159,14 @@ function setSpots(){
    const w=nerves[u.at[0]].userData,q=start[u.at[0]];s.seq.push([id,0,q[0]+(u.at[1]-q[1])*w.len/V0,.35])}
   for(const id of s.extra||[])if(!s.seq.some(q=>q[0]===id))s.seq.push([id,0,.1,.5]);
   s.total=Math.max(.8,...s.seq.map(q=>q[2]+q[3]))}}
-const UPN=/^(io|psa|msa|asa|gp|np|t1)/,FACES={front:[0,0,24,V(0,-1.75,1.2),''],side:[-1.1,-.02,23,V(-.4,-1.6,.6),''],upper:[0,-1.1,16.5,V(0,.5,1.9),'l'],lower:[0,.95,16.5,V(0,-3.2,1.5),'u']};
+const UPN=/^(io|psa|msa|asa|gp|np|t1)/,FACES={front:[0,0,24,V(0,-1.75,1.2),''],side:[-1.1,-.02,23,V(-.4,-1.6,.6),''],upper:[0,-1.1,17.5,V(0,.3,1.4),'l'],lower:[0,.88,20.5,V(0,-2.5,.1),'u']};
 const ringG=new THREE.RingGeometry(.1,.15,32),rings={},drops=[],flat=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,side:2,transparent:true,opacity:o,depthWrite:false});
 const marksEl=document.createElement('div');marksEl.id='nmarks';cv.after(marksEl);
 let ks=[],step=1,treat=[],picked=[],total=1,seqs=[],tw=null,run=null,bite=null,ghost=0,yaw=0,pit=0,dist=24,at=V(0,-1.75,1.2),dirty=true,queued=0,face='front',hide='',active=false;
 const wake=()=>{dirty=true;if(active&&!queued)queued=requestAnimationFrame(frame)};
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();wake()}
 function fly(y,p,d,a,now){const to=[y,p,d*Math.max(1,.98/cam.aspect),a.x,a.y,a.z];tw={from:[yaw,pit,dist,at.x,at.y,at.z],to,t0:performance.now(),ms:now||calm()?1:900};wake()}
-function showJaws(h){hide=h||'';upper.visible=hide!=='u';jaw.visible=hide!=='l';fauces.visible=hide!=='l'}
+function showJaws(h){hide=h||'';upper.visible=hide!=='u';jaw.visible=hide!=='l';fauces.visible=true}
 const zonesOf=k=>{const s=SPOTS[k];return s.zones||(s.zones=soft.map(m=>{if(m.userData.K==null)return null;const p=m.geometry.attributes.position,a=new Float32Array(p.count),J=m.userData.K?L:U;for(let i=0;i<p.count;i++){const x=p.getX(i),h=m.userData.flip*p.getY(i),z=p.getZ(i);J.near(x,z,o);a[i]=m.userData.tongue?(k==='ianb'&&x<0&&z>0?1:0):s.zone(m.userData.K,x,h,z)}return soften(m.geometry,a)}))};
 function numbNow(t){ // t: seconds since the anaesthetic began to spread, or null for none
  for(const id in nerves){nerves[id].material.uniforms.a.value=2;nerves[id].material.uniforms.b.value=0}
@@ -1159,7 +1177,11 @@ function numbNow(t){ // t: seconds since the anaesthetic began to spread, or nul
  for(const id in teeth){const b=treat.includes(id)?[1,.33,.03]:[1,1,1],e=blue[id]||0;teeth[id].children[0].material.color.setRGB(mix(b[0],.2,e),mix(b[1],.3,e),mix(b[2],1,e))}}
 function setGhost(g){ghost=g;gumM.userData.op.value=1-.82*g;const on=g>.01;if(gumM.transparent!==on){gumM.transparent=on;gumM.needsUpdate=true}pre.forEach(p=>p.visible=on);bones.forEach(b=>b.visible=on);boneM.opacity=.5*g;fade.value=g;for(const id in nerves)nerves[id].visible=on&&!(hide&&(hide==='u')===UPN.test(id))}
 const mode=()=>ks.length?'play':'pick';
-function still(){run=bite=null;syr.visible=false;drops.forEach(d=>d.visible=false);jaw.rotation.x=OPEN;fauces.scale.y=1;fauces.position.y=0}
+// Turns the jaw and slants the back of the mouth with it, so the two stay joined.
+fauces.matrixAutoUpdate=false;
+function swing(a){jaw.rotation.x=a;const t=a-OPEN,y=LOWB.y-HINGE.y,z=LOWB.z-HINGE.z,ny=y*Math.cos(t)-z*Math.sin(t)+HINGE.y,nz=y*Math.sin(t)+z*Math.cos(t)+HINGE.z,l=LOWB.y-TOPB.y,s=(ny-TOPB.y)/l,k=(nz-LOWB.z)/l;
+ fauces.matrix.set(1,0,0,0, 0,s,0,TOPB.y*(1-s), 0,k,1,-k*TOPB.y, 0,0,0,1);fauces.matrixWorldNeedsUpdate=true}
+function still(){run=bite=null;syr.visible=false;drops.forEach(d=>d.visible=false);swing(OPEN)}
 function play(list,stp,tr){still();ks=list;step=stp;treat=tr;const s=SPOTS[ks[0]],many=ks.length>1,z=ks.map(zonesOf);
  soft.forEach((m,i)=>{const a=m.geometry.attributes.zone;a.array.fill(0);for(const q of z)if(q[i])for(let n=0;n<a.count;n++)if(q[i][n]>a.array[n])a.array[n]=q[i][n];a.needsUpdate=true});
  seqs=ks.flatMap(k=>SPOTS[k].seq);total=Math.max(...ks.map(k=>SPOTS[k].total));const h=ks.map(k=>SPOTS[k].hide).find(Boolean);showJaws(h);numbNow(null);setGhost(step===1?0:ghost);
@@ -1168,7 +1190,7 @@ function play(list,stp,tr){still();ks=list;step=stp;treat=tr;const s=SPOTS[ks[0]
 function pick(on,tr){const back=mode()==='play';still();ks=[];picked=on;treat=tr;numbNow(null);setGhost(0);if(back)look(face);wake()}
 function look(f,now){face=f;const [y,p,d,a,h]=FACES[f];showJaws(h);setGhost(ghost);fly(y,p,d,a,now)}
 function tick(now){
- if(bite){const t=(now-bite.t0)/1300;if(t>=1){const f=bite.after;still();dirty=true;f()}else if(t>0){const k=.12+.88*Math.abs(Math.cos(3*Math.PI*t));jaw.rotation.x=OPEN*k;fauces.scale.y=mix(.42,1,k);fauces.position.y=1.4*(1-fauces.scale.y)}dirty=true;return}
+ if(bite){const t=(now-bite.t0)/1300;if(t>=1){const f=bite.after;still();dirty=true;f()}else if(t>0){const k=.12+.88*Math.abs(Math.cos(3*Math.PI*t));swing(OPEN*k)}dirty=true;return}
  if(!run)return;const t=(now-run.t0)/1000*(calm()?50:1),s=SPOTS[ks[0]];
  if(step===1){const e=ss(.7,1.7,t);syr.position.copy(s.e).addScaledVector(s.dir,(1-e)*1.4).lerp(s.t,ss(.6,1,e));if(t>1.8)run=null}
  else{const gone=ss(1.9,2.7,t);syr.position.copy(s.t).addScaledVector(s.dir,gone*4);syr.visible=ks.length<2&&gone<1;setGhost(Math.max(ghost,ss(0,.8,t)));const r=ss(.7,1.5,t);
@@ -1206,9 +1228,7 @@ const gu=await steps(nets(gumU,-4.9,4.9,-.45,1.85,-2.5,6.6,s_));skin(gu,upper,gu
 const gl_=await steps(nets(flipY(gumL),-4.7,4.7,-1.85,.5,-2.4,6.4,s_));skin(gl_,lower,gumL,gumCol(L),-1).userData.K=1;await breathe();
 const tg=(u,v)=>{const p=u*Math.PI,t=v*Math.PI*2,z=1.05+2.2*Math.cos(p),w=1.62*Math.sin(p)**.7*(1-.14*Math.cos(p)),q=Math.sin(t);let y=-.75+(q>0?.75:.35)*q*Math.sin(p)**.7+.25*Math.sin(p*.9);const x=w*Math.cos(t);if(q>0)y-=.13*bump(x,0,.18)*Math.sin(p);return[x,y,z]};
 Object.assign(skin(grid(90,72,tg),lower,null,(x,h,z)=>mx(rgb('#c9696b'),rgb('#dd9a96'),ss(.3,1,-h+.55)*.8),-1).userData,{K:1,tongue:true});
-for(const sd of[-1,1]){const R0=rgb('#e2a39b'),D0=rgb('#a83f42');let i=0;skin(grid(70,50,(u,v)=>wall(u,v,sd)),fauces,null,()=>{const j=i%51,u=(i++/51|0)/70;let c=mx(MUC,SOFTP,.5);c=mx(c,D0,.7*bump(u,HOLLOW,.09)*Math.sin(Math.PI*j/50));c=mx(c,R0,.8*bump(u,RAPHE,.045));return mx(c,DEEP,ss(.85,1,u)*.6)},1)}
-skin(new THREE.SphereGeometry(1,24,18).scale(.22,.42,.2).translate(0,.72,-1.3),upper,null,()=>SOFTP,1);
-skin(grid(40,30,(t,v)=>{const e=wall(1,v*1.2-.2,1),q=t*2-1;return[e[0]*q,e[1],e[2]-1.7*Math.pow(1-q*q,.5)]}),fauces,null,()=>mx(DEEP,rgb('#2a0a0d'),.75),1);
+skin(await steps(nets(back,-4.95,4.95,LOWB.y-.6,2,LOWB.z-3.3,1.1,.09)),fauces,back,backCol,1);
 soft.forEach(m=>m.raycast=quickRay);await breathe();
 for(const [G,g] of[[upper,await steps(nets(boneU,-4,4,-.1,4,-1.8,5.4,.11))],[lower,await steps(nets(flipY(boneL),-5.4,5.4,-2.9,5.3,-5,5.4,.12))]]){const p=new THREE.Mesh(g,preM),m=new THREE.Mesh(g,boneM);p.renderOrder=2;m.renderOrder=3;p.visible=m.visible=false;bones.push(p,m);G.add(p,m)}
 scene.updateMatrixWorld(true);setNerves();await breathe();setSpots();
