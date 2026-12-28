@@ -84,6 +84,7 @@ h4{margin:18px 0 8px;font-size:15px;color:var(--soft,inherit)}.topics>:last-chil
 .topics button{text-align:left;display:grid;gap:3px;align-content:center;min-height:60px;padding:9px 12px}.topics small{font-weight:400;font-size:13px;opacity:.85}.topics button:disabled{opacity:.5;cursor:default}
 h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
 .tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 6px}.tray button{text-align:left;font-size:14px;min-height:54px;padding:8px 11px}
+.art{width:86px;height:86px;flex:none;border-radius:12px;background:#eef6ff;padding:3px;display:block}.kit li,.kitlist li{display:flex;gap:12px;align-items:flex-start}.kitlist .art{width:56px;height:56px}.tray button{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.tray .art{width:60px;height:60px}
 .kitlist{list-style:none;margin:0 0 14px;padding:0;font-size:15px}.kitlist li{padding:8px 0;border-top:1px solid var(--line)}.kitlist li.miss{border-left:4px solid var(--hot);padding-left:10px}.kitlist em{font-style:normal;font-weight:800;color:var(--hot)}
 .set{border:0;margin:0 0 14px;padding:0}.len{display:flex;padding:4px;gap:4px;background:var(--bg);border-radius:14px;margin-top:6px}.len button{flex:1;border:0;background:none}.len button:first-child{flex:1.6}.len button[aria-pressed=true]{background:var(--hot);color:var(--on)}
 #auto{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:8px 2px;text-align:left}#auto i{width:46px;height:28px;border-radius:14px;background:var(--line);padding:3px;flex:none}#auto i::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}#auto[aria-checked=true] i{background:var(--hot)}#auto[aria-checked=true] i::before{transform:translateX(18px)}
@@ -767,11 +768,106 @@ const SHELVES=[['Everyday basics',['kit','perio','chart','xray','cotton','gauze'
 let shelf=false,job='';
 function shelfPanel(){const t=TRAYS[job],find=$('find').value.trim().toLowerCase();
  const uses=k=>Object.values(TRAYS).filter(t=>t[2].includes(k)||t[3].includes(k)).map(t=>t[0]);
- const item=k=>{const u=uses(k);return`<li><b>${TOOLS[k][0]}</b>${TOOLS[k][1]}${!t&&u.length?`<small>Used for: ${u.join(', ')}</small>`:''}</li>`};
+ const item=k=>{const u=uses(k);return`<li>${art(k)}<div><b>${TOOLS[k][0]}</b>${TOOLS[k][1]}${!t&&u.length?`<small>Used for: ${u.join(', ')}</small>`:''}</div></li>`};
  $('info').innerHTML=`<h2>Toolbox</h2><p>${t?t[5]:'What each item is for, and which procedures it goes with.'}</p><select id="job" aria-label="Show tools for"><option value="">All tools</option>${Object.keys(TRAYS).map(k=>`<option value="${k}"${k===job?' selected':''}>${TRAYS[k][0]}</option>`).join('')}</select>`;
  $('job').onchange=e=>{job=e.target.value;$('find').value='';panel();$('job').focus()};
  const lists=(t?[['On the tray',t[2]],['Optional, varies by clinic',t[3]]]:SHELVES).map(([name,ks])=>[name,ks.filter(k=>[...TOOLS[k],...uses(k)].join(' ').toLowerCase().includes(find))]).filter(l=>l[1].length);
  $('shelf').innerHTML=lists.map(([name,ks])=>`<h4>${name}</h4><ul class="kit">${ks.map(item).join('')}</ul>`).join('')||'<p>No tools match that search.</p>'}
+
+/* ---------- tool drawings, each on a 64 by 64 grid ---------- */
+const ART=(()=>{
+ const K='#2b2340',ME='#d3dde9',MD='#9db0c6',W='#ffffff',PK='#ff8fb0',RD='#f0475f',BL='#4aa8ff',TL='#2fc4b2',YL='#ffcf3f',OR='#ff9440',PU='#9a6bff',GN='#6fd069',CR='#fff3d6',BR='#b98350';
+ const p=(d,f=W,w=2.4)=>`<path d="${d}" fill="${f}" stroke-width="${w}"/>`,l=(d,w=2.4,s=K)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}"/>`,
+  c=(x,y,r,f=W)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,e=(x,y,a,b,f=W)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`,
+  r=(x,y,w,h,q=2,f=W)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`,
+  g=(t,s)=>`<g transform="${t}">${s}</g>`,rot=(a,s)=>g(`rotate(${a} 32 32)`,s),
+  wire=(d,f=ME,w=6)=>l(d,w)+l(d,w-4,f),shine=(d,w=2)=>l(d,w,'#ffffffcc'),
+  txt=(x,y,t,s=9,f=K)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" stroke="none">${t}</text>`,
+  tooth=(x,y,s=1,f=W)=>g(`translate(${x} ${y}) scale(${s})`,p('M-11-5C-12-13-5-13 0-10 5-13 12-13 11-5 11 1 8 3 7 9 6 14 3 14 2 8 1 4-1 4-2 8-3 14-6 14-7 9-8 3-11 1-11-5Z',f,2.4/s)),
+  cap=(x,y,s=1,f=W)=>g(`translate(${x} ${y}) scale(${s})`,p('M-13-3C-14-13-6-13-3-9-1-7 1-7 3-9 6-13 14-13 13-3L10 10Q0 14-10 10Z',f,2.4/s)),
+  drop=(x,y,f=BL,s=1)=>g(`translate(${x} ${y}) scale(${s})`,p('M0-6C3-2 4 0 4 2A4 4 0 0 1-4 2C-4 0-3-2 0-6Z',f,2/s)),
+  star=(x,y,s=1,f=YL)=>g(`translate(${x} ${y}) scale(${s})`,p('M0-6Q1-1 6 0 1 1 0 6-1 1-6 0-1-1 0-6Z',f,1.6/s)),
+  grip=(x,y,h,f=ME)=>r(x-4,y,8,h,4,f)+l(`M${x-3} ${y+7}h6M${x-3} ${y+11}h6M${x-3} ${y+15}h6`,1.6)+shine(`M${x-1.5} ${y+19}V${y+h-5}`,1.6),
+  // A double-ended hand instrument: the tip is drawn above y=14, then repeated upside down.
+  dbl=(tip,f=ME,tip2=tip)=>rot(45,tip+rot(180,tip2)+r(28,13,8,38,4,f)+l('M29 19h6M29 23h6M29 41h6M29 45h6',1.6)+shine('M30.5 27V37',1.6)),
+  bottle=(x,y,f,lid,t='',s=8)=>r(x+5,y-9,12,10,2,lid)+p(`M${x+4} ${y}H${x+18}Q${x+22} ${y+2} ${x+22} ${y+7}V${y+28}Q${x+22} ${y+32} ${x+18} ${y+32}H${x+4}Q${x} ${y+32} ${x} ${y+28}V${y+7}Q${x} ${y+2} ${x+4} ${y}Z`,f)+r(x,y+11,22,12,0,W)+(t?txt(x+11,y+20,t,s):''),
+  jar=(x,y,w,f,lid)=>r(x,y,w,20,4,f)+r(x-2,y-7,w+4,9,3,lid)+shine(`M${x+4} ${y+7}v7`),
+  // A plastic syringe pointing down, for gels and irrigants.
+  squirt=(f,t='',tip=ME)=>r(25,-5,14,5,2,MD)+r(29.5,0,5,14,1,MD)+r(22,12,20,5,2,W)+r(25,16,14,28,3,W)+r(26.2,24,11.6,18.8,2,f).replace('/>',' stroke="none"/>')+r(25,16,14,28,3,'none')+(t?g('rotate(-90 32 34)',txt(31.5,36.2,t,5.2)):l('M35 22h4M35 27h4M35 32h4',1.4))+r(29,44,6,6,1,tip),
+  dentalSyringe=c(32,-6,6,'none')+wire('M32 1V14',MD,5.5)+wire('M22 17Q32 12 42 17',ME,6)+r(27,17,10,30,3,ME)+r(29.5,21,5,21,2,'#bfe8ff')+r(29.5,21,5,5,1,OR)+r(29.5,47,5,6,1,BL)+l('M32 53V70',2),
+  motor=(f)=>r(26,26,12,34,5,f)+l('M27 40h10M27 44h10M27 48h10',1.6)+shine('M29.5 30v7')+wire('M32 60V70','#7a86a0',7),
+  head=(bur,f=ME)=>p('M28 28L29 14Q29 8 24 7L20 6V-3H33Q38 0 37.5 9L36 28Z',f)+r(15,-5,12,13,3,f)+bur;
+ const D={
+ kit:grip(12,24,36)+c(12,13,9,ME)+c(12,13,6,'#bfe8ff')+shine('M9 14L13 9')+grip(32,26,34)+wire('M32 27V15Q32 5 38 7Q41 9 39 12',ME,5)+p('M52 60Q46 44 47 28L50 5 52 28 54 5 57 28Q58 44 52 60Z',ME)+l('M52 28V46',2),
+ perio:rot(38,grip(32,26,40)+wire('M32 27V15L24-12',ME,6)+`<path d="M30.5 10L29.3 6M28 1.6L26.8-2.4M25.7-6L24.6-9.8" stroke-width="6" stroke-linecap="butt"/>`),
+ chart:r(10,9,38,50,5,BR)+r(14,15,30,40,2,W)+r(21,4,16,10,3,MD)+tooth(29,27,.62)+l('M19 42h20M19 48h14',2.2)+rot(35,r(46,22,7,26,1,YL)+p('M46 48H53L49.5 56Z',CR)+r(46,18,7,5,2,PK)),
+ xray:c(23,26,18,'none')+l('M23 8A18 18 0 1 1 22.9 8',7)+l('M23 8A18 18 0 1 1 22.9 8',3,YL)+wire('M37 38L46 46',MD,6)+r(38,26,20,30,4,'#3b4a66')+tooth(48,41,.68,'#cfe6ff')+wire('M48 56V63',MD,5),
+ ultra:rot(40,p('M27 26H37L39 60Q32 64 25 60Z',TL)+l('M27 36h10M26.6 40h10.8M26.3 44h11.4',1.6)+r(28,18,8,9,2,ME)+wire('M32 18V8Q32-2 24-4',ME,5)+wire('M32 62V72','#7a86a0',7))+drop(33,3)+drop(26,13,BL,.8)+drop(38,13,BL,.7),
+ scalers:g('rotate(-14 20 60)',grip(20,28,34,TL)+wire('M20 29V20L15 14',ME,5)+p('M12 15Q8 4 22 3Q15 8 18 14Z',ME))+g('rotate(14 44 60)',grip(44,28,34,PU)+wire('M44 29V20L49 15',ME,5)+p('M46 16C44 6 48 2 54 4Q57 7 53 9Q51 11 52 17Z',ME)),
+ polish:g('translate(6 0)',rot(28,motor(BL)+head('')+p('M14 8H28L26 18Q21 16 16 18Z',PK)))+jar(9,40,20,GN,W)+e(19,34,8,3,GN),
+ floss:p('M12 24Q12 14 22 14H40Q50 14 50 24V50Q50 58 42 58H20Q12 58 12 50Z',TL)+r(24,8,14,9,3,W)+p('M18 32H44V48Q44 52 40 52H22Q18 52 18 48Z',W)+tooth(31,42,.55)+l('M31 8Q32 1 42 4T58 14Q62 24 56 34',2.4)+shine('M17 22Q17 19 20 19'),
+ varnish:jar(9,37,30,YL,W)+e(24,31,13,4,OR)+rot(38,wire('M37 28V-6',PK,7)+p('M33 28H41L42 36Q37 46 32 36Z',CR))+star(54,46,1.1)+star(48,57,.7),
+ topical:jar(8,38,30,PK,PU)+rot(35,wire('M44 26V60',W,5.4)+e(44,20,6,9,W)+p('M38.4 17Q44 21 49.6 17Q49 11 44 11T38.4 17Z',PK)),
+ syringe:rot(42,dentalSyringe),
+ needle:rot(45,r(16,2,11,40,5,W)+shine('M20 8V30')+r(16,34,11,13,3,YL)+l('M46-4V26',2.6)+p('M41 26H51L53 42H39Z',YL)+r(40,42,12,9,2,W)+l('M46 51V62',2.6)),
+ cart:rot(28,[[15,RD],[35,BL]].map(([x,b])=>r(x,8,15,46,3,'#dff4ff')+r(x,44,15,7,0,'#59627a')+r(x+2.5,2,10,8,2,YL)+r(x,20,15,13,0,b)+l(`M${x+3} 26.5h9`,2,W)+shine(`M${x+4} 12v5`)).join('')),
+ sharps:l('M44 2L31 18',2.6)+p('M38 8L45 0 50 5 42 12Z',BL)+p('M10 22H54L50 60H14Z',YL)+r(7,15,50,9,3,RD)+r(23,12,18,6,2,K)+p('M32 30L43 50H21Z',W)+l('M32 37V43',3)+c(32,46.6,.9,K),
+ la:g('translate(10 0) scale(.92)',rot(38,dentalSyringe))+jar(6,43,20,PK,PU),
+ cotton:[[8,34],[26,34],[17,16]].map(([x,y])=>p(`M${x} ${y+9}A9 9 0 0 1 ${x+9} ${y}H${x+26}A9 9 0 0 1 ${x+26} ${y+18}H${x+9}A9 9 0 0 1 ${x} ${y+9}Z`,W)+c(x+9,y+9,9,'#eaf2ff')+l(`M${x+9} ${y+5}a4 4 0 1 1-4 4`,1.8)).join(''),
+ gauze:p('M6 44L32 34 58 44 32 56Z','#dce9f7')+p('M6 37L32 27 58 37 32 49Z','#eef5ff')+p('M6 29L32 17 58 29 32 42Z',W)+l('M14.7 25L40.7 37.7M23.4 21L49.4 33.4M14.7 33.4L40.7 21M23.4 37.7L49.4 25',1.3,'#9db8d6'),
+ dam:p('M10 10H54V50H10Z',GN)+l('M11 5V46Q11 58 22 58H42Q53 58 53 46V5',7)+l('M11 5V46Q11 58 22 58H42Q53 58 53 46V5',3,YL)+e(32,32,11,9,'#3f9a45')+tooth(32,26,.9)+wire('M20 33Q19 20 32 20T44 33',ME,5),
+ high:g('translate(5 2)',rot(32,motor(ME)+head(l('M21 8V20',3.4)+l('M21 12V20',1.2,W))))+drop(18,31,BL,.8)+drop(26,38,BL,.7)+drop(15,42,BL,.8),
+ slow:g('translate(5 2)',rot(32,motor(PU)+head(l('M21 8V18',3)+c(21,20,3.6,MD),MD))),
+ excav:dbl(wire('M32 14V6L27 1',ME,5)+e(24,-3,5,6.5,ME)+e(24,-3,2,3.4,MD)),
+ matrix:p('M9 21C9 7 37 7 37 21C37 27 34 31 30 35H16C12 31 9 27 9 21Z','none')+l('M16 36C2 24 8 9 23 9S44 24 30 36',8.4)+l('M16 36C2 24 8 9 23 9S44 24 30 36',4.4,ME)+r(14,32,18,11,2,MD)+r(19,43,8,14,1,ME)+r(16,55,14,7,2,MD)+p('M38 50L60 41V55Z',OR)+p('M42 34L60 27V38Z',GN),
+ etch:rot(38,squirt(BL)+wire('M32 50V57L26 64',ME,5))+p('M8 54Q4 50 9 47Q14 45 15 50T10 57Z',BL),
+ bond:bottle(6,24,K,YL,'BOND',6)+rot(18,wire('M46 18V60',GN,6)+c(46,13,5,PK)+l('M43 10l-2-2M46 8V5M49 10l2-2',1.8)),
+ comp:rot(40,r(26,-7,12,5,2,MD)+r(29,-2,6,12,1,MD)+r(20,9,24,5,2,CR)+r(24,13,16,36,3,CR)+r(24,22,16,14,0,W)+txt(32,32,'A2',9)+r(27,49,10,7,2,K))+p('M4 56Q3 50 9 50T16 53Q20 58 13 60T4 56Z',CR),
+ light:e(22,18,4.5,15,OR)+wire('M28 18H14Q8 18 8 25',MD,8)+p('M41 22H54L58 53Q51 57 45 53Z',W)+r(26,10,35,16,7,W)+c(52,18,3,TL)+l('M33 18h10',2)+p('M4 29H12L17 43H-1Z','#8fdcff',2)+tooth(8.5,54,.72),
+ plastic:dbl(wire('M32 14V7',ME,5)+p('M29 8H35L37-6Q32-9 27-6Z',ME)+shine('M31-3V4',1.6),ME,wire('M32 14V8L28 4',ME,5)+p('M31 6L26 8 16 0 21-4Z',ME)),
+ artic:p('M4 24Q18 16 34 24V36Q18 28 4 36Z',BL)+l('M10 27Q18 23 27 26',1.6,W)+wire('M28 27L58 46',ME,6.4)+wire('M28 33Q42 48 58 48',ME,6.4)+c(57,47.5,4.5,MD),
+ finish:wire('M14 60V30',ME,6)+p('M9 31Q8 14 14 5 20 14 19 31Z',YL)+wire('M33 60V26',MD,6)+e(33,22,11,5,OR)+c(33,21,1.4,K)+wire('M52 60V30',ME,6)+p('M46 31V18Q46 10 52 10T58 18V31Z',PK)+l('M9 24h10M10 17h8',1.4),
+ amalg:rot(-28,r(6,14,52,17,8,ME)+p('M32 14H50A8.5 8.5 0 0 1 50 31H32Z',BL)+shine('M13 20h13'))+rot(-28,r(6,37,52,17,8,ME)+p('M32 37H50A8.5 8.5 0 0 1 50 54H32Z',GN)+shine('M13 43h13')),
+ mixer:r(8,28,48,31,6,W)+r(14,36,20,11,2,'#25405e')+txt(24,45,'8 s',8,'#7dffb8')+c(43,41,5,GN)+l('M14 53h20',2)+wire('M22 28V18M42 28V18',MD,6)+r(16,9,32,11,5.5,ME)+p('M32 9H42.5A5.5 5.5 0 0 1 42.5 20H32Z',BL)+l('M9 8Q6 14 9 20M55 8Q58 14 55 20',2.2),
+ carrier:g('translate(3 -5)',rot(48,wire('M32 14V4L26-3',ME,8)+r(27,12,10,44,5,ME)+wire('M37 26Q47 30 46 46',MD,6)+l('M28 42h8M28 46h8',1.6)))+p('M4 50H30Q29 61 17 61T4 50Z',MD)+e(17,50,13,4.5,W)+e(17,50,8,2.6,'#8d99ad'),
+ plugger:dbl(wire('M32 14V6L28 1',ME,5)+g('rotate(-20 27 -3)',r(22,-8,10,9,1.5,ME)+l('M24.5-8v4M27-8v4M29.5-8v4',1.4))),
+ carver:g('rotate(-12 20 60)',grip(20,26,35,ME)+wire('M20 27V20',ME,5)+p('M16 21L14 8 20 0 26 8 24 21Z',ME)+l('M20 5V17',1.4))+g('rotate(12 44 60)',grip(44,26,35,YL)+wire('M44 27V17L47 13',ME,5)+c(49,8,6.5,ME)+shine('M46.5 7L48.5 5')),
+ scrap:p('M12 20H52V54Q52 60 46 60H18Q12 60 12 54Z','#cfeaf2')+p('M13.5 44L20 39 27 45 33 38 41 44 50.5 40V54Q50.5 58.6 46 58.6H18Q13.5 58.6 13.5 54Z','#a9b4c4',1.6)+r(9,10,46,12,4,RD)+r(21,25,22,13,2,YL)+txt(32,34.6,'Hg',9.5),
+ seal:rot(40,squirt(PK)+wire('M32 50V60',MD,5))+g('translate(-15 12)',tooth(32,38,1.05)+l('M25 28.5Q28 33 32 31T39 28.5',3.4,PK)),
+ gic:rot(35,r(20,16,24,32,6,W)+r(20,26,24,13,0,TL)+txt(32,35.4,'GIC',8.5,W)+p('M27 16L29 2 24-6 29-8 35 2 37 16Z',W)+r(24,48,16,8,2,TL))+star(54,14,.8),
+ files:[[12,YL],[26,RD],[40,BL]].map(([x,f],i)=>r(x-5,5,10,17,4,f)+l(`M${x-4} 11h8M${x-4} 15h8`,1.4)+l(`M${x} 22V${46+i*2}`,3)+l(`M${x-2} 30l4 3M${x-2} 35l4 3M${x-2} 40l4 3`,1.5)+r(x-4,24,8,4,1.5,OR)).join('')+r(50,5,10,54,2,ME)+l('M50 12h5M50 19h4M50 26h5M50 33h4M50 40h5M50 47h4M50 54h5',1.6),
+ apex:r(8,6,36,42,6,TL)+r(13,11,26,22,3,'#143a4a')+l('M17 16v12',3,GN)+l('M22 16v12',3,GN)+l('M27 16v12',3,YL)+l('M32 16v12',3,RD)+c(19,41,3.4,W)+c(31,41,3.4,YL)+l('M26 48Q26 60 40 58T54 40',2.6)+wire('M54 41V28',MD,7)+l('M54 24Q54 14 60 16',3),
+ hypo:rot(40,squirt('#e4ff9a','NaOCl',YL)+l('M32 50V68',2.6))+drop(10,43,'#e4ff9a',.9),
+ edta:bottle(8,22,TL,W,'EDTA',6.4)+rot(28,l('M47 22V60',2.4)+r(43,6,8,20,2,W)+r(43,12,8,14,1,TL)+r(40,1,14,6,2,MD)),
+ points:p('M8 30H56L51 59H13Z',BL)+[[16,-14],[24,-7],[32,0],[40,7],[48,14]].map(([x,a])=>g(`rotate(${a} ${x} 34)`,p(`M${x-3.4} 34L${x-.6} 5H${x+.6}L${x+3.4} 34Z`,W,2))).join('')+p('M7 31H57L55.4 41H8.6Z',W)+l('M18 50h28',2,W),
+ gp:[[12,-8],[22,-2],[32,4]].map(([x,a])=>g(`rotate(${a} ${x} 58)`,p(`M${x-4} 8H${x+4}L${x+.8} 50H${x-.8}Z`,OR)+l(`M${x-3.4} 14h6.8`,1.6))).join('')+g('rotate(12 50 40)',p('M42 22H58L55 54H45Z',W)+r(42,16,16,7,1,MD)+r(46,54,8,7,2,PU)+r(43,30,14,11,0,PU)),
+ temp:jar(10,36,34,W,TL)+r(10,41,34,11,0,TL)+txt(27,49.4,'TEMP',7.6,W)+p('M14 28Q12 17 22 19 26 10 33 17 43 16 41 28Z',CR)+rot(28,r(44,2,8,38,4,ME)+l('M45 26h6M45 30h6',1.5)),
+ forceps:g('rotate(180 32 5)',tooth(32,5,.95))+wire('M27 26Q19 36 21 60',ME,8)+wire('M37 26Q45 36 43 60',ME,8)+p('M27 28Q18 18 23 6Q30 6 29 14L31 24 38 28Z',ME)+p('M37 28Q46 18 41 6Q34 6 35 14L33 24 26 28Z',ME)+c(32,26,4,MD)+l('M20 42h4M20 47h4M40 42h4M40 47h4',1.6),
+ lux:g('rotate(-13 20 60)',p('M13 40Q13 32 20 32T27 40V54Q27 62 20 62T13 54Z',BL)+l('M14 47h12M14 51h12',1.6)+p('M17.5 32L18 8Q20 0 22 8L22.5 32Z',ME))+g('rotate(13 44 60)',p('M37 40Q37 32 44 32T51 40V54Q51 62 44 62T37 54Z',OR)+l('M38 47h12M38 51h12',1.6)+p('M41.5 32L42 16 38 6Q44-1 50 6L46 16 46.5 32Z',ME)+l('M44 7V15',1.4)),
+ curette:rot(42,p('M26 24Q32 20 38 24L39 58Q32 64 25 58Z',MD)+l('M27 32h10M27 37h10M27 42h10M27 47h10',1.6)+wire('M32 22V8',ME,6)+e(32,-2,7,10,ME)+e(32,-2,3.6,6,RD)),
+ suture:l('M13 25A19 19 0 0 0 49 32',6.4)+l('M13 25A19 19 0 0 0 49 32',2.4,ME)+p('M46.4 33L51.5 19 51.8 33Z',ME,2)+l('M13 25Q4 10 18 8T32 16Q38 24 44 14T58 10',2.4,PU)+r(8,48,24,13,2,W)+l('M12 54h8M24 52l4 5M28 52l-4 5',1.8),
+ haemo:p('M10 26L32 16 54 26V46L32 57 10 46Z',CR)+l('M10 26L32 36 54 26M32 36V57',2.4)+[[20,38],[25,47],[17,45],[40,40],[46,36],[43,48],[30,24],[38,25]].map(([x,y])=>c(x,y,1.3,BR).replace('/>',' stroke="none"/>')).join('')+drop(50,12,RD,1.3),
+ drysock:jar(8,38,32,BR,W)+l('M13 30Q16 22 20 28T27 24 33 30M16 31Q22 18 30 29',3.4)+l('M13 30Q16 22 20 28T27 24 33 30M16 31Q22 18 30 29',1.4,'#e0b27c')+rot(20,p('M50 0Q44 12 45 26L48 44 50 26 52 44 55 26Q56 12 50 0Z',ME)),
+ scalpel:rot(45,r(27,18,10,48,4,TL)+l('M28 30h8M28 34h8M28 38h8',1.6)+r(29,10,6,10,1,ME)+p('M29 11V-4Q30-12 37-16Q39-2 35 11Z',W)+l('M33-2V6',1.6)),
+ cord:jar(6,40,26,W,PU)+l('M20 32Q18 20 28 20T36 30 24 34 14 24 26 10',5.6)+l('M20 32Q18 20 28 20T36 30 24 34 14 24 26 10',2.6,PU)+g('rotate(14 50 60)',grip(50,24,37,ME)+wire('M50 25V14',ME,5)+p('M45 14V8Q50 3 55 8V14Z',ME)),
+ imp:g('translate(0 3)',r(24,14,27,8,2,PK)+r(24,22,27,8,2,TL)+r(17,17,8,10,2,W)+p('M18 18L3 21V23L18 26Z',W)+l('M14 19l-2 6M10 20l-2 4',1.6)+p('M36 30H57V38L50 38 53 58H43L41 39 36 38Z',MD)+wire('M41 40Q33 43 36 52',ME,5.4)+wire('M51 22H61',MD,5.4)+l('M61 16V28',3.4)),
+ tray:p('M10 34C10 12 54 12 54 34V41H42V35C42 25 22 25 22 35V41H10Z',ME)+p('M27 17V5Q27 2 30 2H34Q37 2 37 5V17Z',ME)+[[16,34],[18,26],[25,21],[32,19.6],[39,21],[46,26],[48,34]].map(([x,y])=>c(x,y,1.5,K)).join(''),
+ bite:p('M7 48C5 8 59 8 57 48Q50 53 43 48C44 27 20 27 21 48Q14 53 7 48Z',PU)+[[14,43],[14.6,33],[20,24.6],[27.6,20.6],[36.4,20.6],[44,24.6],[49.4,33],[50,43]].map(([x,y])=>e(x,y,3.4,3,'#6d3fd6')).join(''),
+ tcrown:cap(26,34,1.6,CR)+shine('M13 26Q13 20 18 20',2.6)+c(47,46,12,W)+l('M47 39V46L52 49',2.6),
+ tcem:g('rotate(-10 20 32)',p('M9 14H31L28 48H12Z',W)+r(9,8,22,7,1,MD)+r(15,48,10,8,2,BL)+r(10.4,24,19.2,11,0,BL)+txt(20,32.4,'TEMP',5.6,W))+g('rotate(10 45 32)',p('M34 14H56L53 48H37Z',W)+r(34,8,22,7,1,MD)+r(40,48,10,8,2,OR)+r(35.4,24,19.2,11,0,OR)+txt(45,32.4,'BOND',5.6,W)),
+ shade:[[-48,'#ffffff'],[-24,'#fff6dc'],[0,'#ffeab8'],[24,'#f7d691'],[48,'#e6bb6c']].map(([a,f])=>g(`rotate(${a} 32 58)`,r(29,28,6,26,1,MD)+p('M25 27Q23 12 26 8 32 4 38 8 41 12 39 27 32 32 25 27Z',f))).join('')+c(32,58,5,TL),
+ crown:cap(32,36,1.7,W)+l('M22 27Q27 33 32 29T42 27',2)+shine('M17 34v8')+star(53,13,1.4)+star(11,12,1)+star(56,50,.8),
+ lute:bottle(6,24,PU,W,'LUTE',6.4)+cap(47,46,.95,YL)+drop(47,24,W,1.2)+l('M40 12L47 16 54 12',2.4),
+ algin:p('M6 20Q8 16 6 12H36Q34 16 36 20L38 56Q22 62 4 56Z',PK)+r(9,28,25,14,3,W)+tooth(21.5,34.4,.42)+l('M11 49h20',2,W)+p('M42 34H60L58 58H44Z','#e6f7ff')+p('M43 44H59.2L58 58H44Z',BL)+l('M55 38h4M55 43h4M54 48h4',1.5),
+ bowl:rot(32,r(38,-8,9,26,4,BR)+p('M38 18H47V42Q42 48 38 42Z',ME))+p('M6 30H58Q57 58 32 58T6 30Z',GN)+e(32,30,26,8,'#4fae50')+p('M14 30Q18 22 26 26 34 19 40 26 48 24 50 31 32 39 14 30Z',PK)+shine('M13 39Q16 48 23 52',2.6),
+ disinf:p('M10 28H28Q32 30 32 36V56Q32 60 28 60H10Q6 60 6 56V36Q6 30 10 28Z',TL)+r(14,18,10,11,1,W)+p('M8 8H28V18H12Q8 16 8 8Z',W)+wire('M24 16Q28 20 26 25',RD,5)+drop(3.5,8,BL,.6)+r(10,40,18,11,2,W)+l('M19 42.5v6M16 45.5h6',2)+r(37,26,24,34,2,'#dff4ff')+r(37,26,24,6,1,BL)+p('M42 52C42 37 56 37 56 52H52C52 43 46 43 46 52Z',PK),
+ adhes:p('M20 28H44Q48 32 48 38V54Q48 60 42 60H22Q16 60 16 54V38Q16 32 20 28Z',BL)+r(16,38,32,13,0,W)+txt(32,47.4,'TRAY',9)+g('rotate(20 32 14)',r(25,-3,14,14,3,K)+wire('M32 11V21',ME,4.8)+p('M28 20H36L35 28H29Z',YL)),
+ wax:p('M6 22L46 12 58 44 18 56Z','#e8587f')+p('M6 16L46 6 58 38 18 50Z',PK)+l('M20 42C12 14 38 8 48 34',2.4,'#b8325a')+[[18.6,36],[18.4,27],[23,20.6],[30,18],[37.6,20.6],[43,26],[46.4,32.6]].map(([x,y])=>e(x,y,2.4,2,'#d4446e')).join('')};
+ // Shrinks and shifts drawings that would otherwise run off the edge: [scale, x, y].
+ const FIT={perio:[.86,-2,3],ultra:[.86,-2,2],scalers:[.9,0,1],polish:[.88,-2,5],needle:[.88,-2,0],la:[.9,-1,3],syringe:[.94,0,0],high:[.86,-3,5],slow:[.86,-3,5],excav:[.82,0,0],plugger:[.84,0,0],plastic:[.9,0,0],carrier:[.88,-1,3],gic:[.88,-1,2],scalpel:[.88,-2,2],cord:[.92,-2,1],shade:[.8,0,-1],adhes:[.9,0,4],forceps:[.88,0,5],curette:[.92,-1,1],light:[.95,1,0],etch:[.95,0,0],comp:[.95,0,1],seal:[.95,0,0],hypo:[.95,0,0],temp:[.95,-1,0]};
+ const out={};for(const k in D)out[k]='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 70 70"><g fill="#fff" stroke="${K}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" font-family="Arial,sans-serif" font-weight="800" text-anchor="middle">${FIT[k]?g(`translate(${32+FIT[k][1]} ${32+FIT[k][2]}) scale(${FIT[k][0]}) translate(-32 -32)`,D[k]):D[k]}</g></svg>`);
+ return out})();
+const art=k=>`<img class="art" src="${ART[k]}" alt="">`;
 
 /* ---------- quiz ---------- */
 const store=(k,v)=>{try{if(v!=null)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
@@ -887,9 +983,9 @@ function checkTray(){const q=Q.l[Q.i],[,,need,,no]=TRAYS[q.k],on=Q.tray.on,miss=
  Q.note=`Not quite: ${said}.`;if(Q.tries===2&&extra){Q.tray.on=on.filter(k=>!no.includes(k));Q.note+=' The wrong picks have been taken off for you.'}
  endTray()}
 function trayPanel(head,act,on,go){const q=Q.l[Q.i],[name,scene,need,ok,no,tip]=TRAYS[q.k],T=Q.tray,left=3-Q.tries;
- if(Q.done){const row=k=>{const got=T.on.includes(k);return`<li class="${need.includes(k)&&!got?'miss':''}"><b>${TOOLS[k][0]}</b>${need.includes(k)&&!got?' <em>Missed</em>':''}<br>${TOOLS[k][1]}</li>`},list=(t,ks)=>ks.length?`<h3>${t}</h3><ul class="kitlist">${ks.map(row).join('')}</ul>`:'';
+ if(Q.done){const row=k=>{const got=T.on.includes(k);return`<li class="${need.includes(k)&&!got?'miss':''}">${art(k)}<div><b>${TOOLS[k][0]}</b>${need.includes(k)&&!got?' <em>Missed</em>':''}<br>${TOOLS[k][1]}</div></li>`},list=(t,ks)=>ks.length?`<h3>${t}</h3><ul class="kitlist">${ks.map(row).join('')}</ul>`:'';
   go.innerHTML=head+`<h2>${name}</h2><p class="${Q.res[Q.i]?'won':''}">${Q.note}</p><p>${tip}</p>`+list('On the tray',need)+list('Optional, varies by clinic',T.all.filter(k=>ok.includes(k)))+list('Not for this procedure',T.all.filter(k=>no.includes(k)));return}
- go.innerHTML=head+`<h2>Set up: ${name}</h2><p>${scene}</p><div class="pips">${[1,2,3].map(i=>`<b class="${i>left?'x':''}"></b>`).join('')}${left===1?'Last try, 1 point':left+' points up for grabs'}</div>${Q.note?`<p class="won">${Q.note}</p>`:''}<p class="soft">Suction, triplex tip, bib and protective gear are already out. Tap everything else you need.</p><div class="tray">${T.all.map(k=>`<button data-i="${k}" aria-pressed="${T.on.includes(k)}">${TOOLS[k][0]}</button>`).join('')}</div><div class="row"><button id="show">Give up</button><button id="quit">End quiz</button></div>`;
+ go.innerHTML=head+`<h2>Set up: ${name}</h2><p>${scene}</p><div class="pips">${[1,2,3].map(i=>`<b class="${i>left?'x':''}"></b>`).join('')}${left===1?'Last try, 1 point':left+' points up for grabs'}</div>${Q.note?`<p class="won">${Q.note}</p>`:''}<p class="soft">Suction, triplex tip, bib and protective gear are already out. Tap everything else you need.</p><div class="tray">${T.all.map(k=>`<button data-i="${k}" aria-pressed="${T.on.includes(k)}">${art(k)}${TOOLS[k][0]}</button>`).join('')}</div><div class="row"><button id="show">Give up</button><button id="quit">End quiz</button></div>`;
  const count=()=>{const b=$('check');b.disabled=!T.on.length;b.textContent=T.on.length?`Submit ${T.on.length} item${T.on.length===1?'':'s'}`:'Tap items to add them'};
  act('<button class="main" id="check"></button>');count();
  go.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const k=b.dataset.i,had=T.on.includes(k);T.on=had?T.on.filter(x=>x!==k):[...T.on,k];b.setAttribute('aria-pressed',!had);count()});
