@@ -15,6 +15,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* Two classes of specificity, so these win over the device light or dark setting above. */
 :root[data-time=morning][data-time]{color-scheme:light;--bg:#f6d3cb;--panel:#fffaf7;--ink:#3a0f1f;--soft:#7a4252;--line:#e6beb6;--hot:#a3163c;--on:#fff}
+:root[data-time=midmorning][data-time]{color-scheme:light;--bg:#f8e4a0;--panel:#fffdf3;--ink:#3a2c05;--soft:#6b5826;--line:#e5cf86;--hot:#7a5600;--on:#fff}
+:root[data-time=afternoon][data-time]{color-scheme:light;--bg:#cbe6c8;--panel:#f8fdf7;--ink:#12301a;--soft:#46644b;--line:#b0d2ae;--hot:#1f6b35;--on:#fff}
 :root[data-time=day][data-time]{color-scheme:light;--bg:#c9e6ec;--panel:#f7fcfd;--ink:#0f2f3a;--soft:#43626c;--line:#aed0d9;--hot:#0b6478;--on:#fff}
 :root[data-time=evening][data-time]{color-scheme:dark;--bg:#2c0c18;--panel:#43172a;--ink:#ffeae3;--soft:#e3b3b4;--line:#6b3045;--hot:#ff9d8a;--on:#2c0c18}
 :root[data-time=night][data-time]{color-scheme:dark;--bg:#0b1026;--panel:#171f42;--ink:#e6eaff;--soft:#aab3dc;--line:#36427a;--hot:#a9b8ff;--on:#0b1026}
@@ -31,7 +33,7 @@ button[aria-pressed=true],button.main{background:var(--hot);border-color:var(--h
 </style>
 <script>
 {
-const paint=()=>{const h=new Date().getHours(),t=h>=5&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<21?'evening':'night',root=document.documentElement;
+const paint=()=>{const h=new Date().getHours(),t=h<6?'night':h<9?'morning':h<12?'midmorning':h<15?'day':h<18?'afternoon':h<22?'evening':'night',root=document.documentElement;
  if(root.dataset.time===t)return;
  root.dataset.time=t;document.querySelector('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--bg').trim()};
 paint();setInterval(paint,60000);
