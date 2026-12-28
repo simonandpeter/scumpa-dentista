@@ -44,10 +44,11 @@ document.addEventListener('visibilitychange',paint);
 header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 16px}
 h1{font-size:22px;line-height:1.1;font-weight:800;margin:0;flex:1 1 200px}
 .seg{display:flex;gap:6px}
-@media(max-width:600px){h1{display:none}.seg{flex:1}.seg:first-of-type{flex:3}.seg:last-of-type{flex:2}.seg button{flex:1 1 auto;padding:8px 3px;font-size:14px}.seg{gap:4px}header{gap:10px;flex-wrap:nowrap}}
+@media(max-width:600px){h1{display:none}.seg{flex:1}.seg:first-of-type{flex:4}.seg:last-of-type{flex:2}.seg button{flex:1 1 auto;padding:8px 3px;font-size:14px}.seg{gap:4px}header{gap:10px;flex-wrap:nowrap}}
+@media(max-width:359px){header{padding:10px 8px}.seg button{font-size:12px}}
 </style>
 <header><h1>Dental anatomy explorer</h1>
-<div class="seg" role="group" aria-label="Model"><button id="m-tooth" aria-pressed="true">Tooth</button><button id="m-mouth" aria-pressed="false">Mouth</button><button id="m-skull" aria-pressed="false">Skull</button></div>
+<div class="seg" role="group" aria-label="Model"><button id="m-tooth" aria-pressed="true">Tooth</button><button id="m-mouth" aria-pressed="false">Mouth</button><button id="m-skull" aria-pressed="false">Skull</button><button id="m-tools" aria-pressed="false">Toolbox</button></div>
 <div class="seg" role="group" aria-label="Mode"><button id="explore" aria-pressed="true">Explore</button><button id="quiz" aria-pressed="false">Quiz</button></div></header>
 <style>
 #stage{position:relative;overflow:hidden}
@@ -63,7 +64,7 @@ h1{font-size:22px;line-height:1.1;font-weight:800;margin:0;flex:1 1 200px}
 <div id="rings" aria-hidden="true"></div><div class="tools"><button id="cut" aria-pressed="true">Cutaway</button><label id="jawbox" hidden>Open jaw <input id="jaw" type="range" min="0" max="100" value="60"></label><button id="xray" aria-pressed="false">X-ray</button><button id="lay-m" aria-pressed="true">Muscles</button><button id="lay-n" aria-pressed="true">Nerves</button><button id="reset">Reset</button></div></main>
 <style>
 #panel{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
-#scroll{flex:1;overflow-y:auto;padding:14px 16px 16px}
+#scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);contain:content;padding:14px 16px 16px}
 #act{display:flex;gap:8px;padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel)}
 #act button{min-height:52px;font-size:17px}#act .main{flex:1;position:relative;overflow:hidden}#act button:disabled{opacity:.55;cursor:default}
 #act .auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--on);opacity:.75;transform-origin:left;animation:fill 2.5s linear both}@keyframes fill{from{transform:scaleX(0)}}
@@ -99,10 +100,13 @@ h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
 #plus.combo small{font-size:38px;-webkit-text-stroke-width:8px}#plus.combo.go{animation-duration:2s}
 #plus.go{animation:plus 1.25s cubic-bezier(.2,1.6,.4,1) both}@keyframes plus{0%{transform:translate(-50%,-50%) scale(0) rotate(-14deg)}35%{transform:translate(-50%,-60%) scale(1.15) rotate(4deg)}70%{transform:translate(-50%,-75%) scale(1);opacity:1}100%{transform:translate(-50%,-150%) scale(.9);opacity:0}}
 @media(max-width:819px){#app.menu{grid-template-rows:auto minmax(0,24%) minmax(0,1fr)}}
+#app.shelf{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#app.shelf #stage,#app.shelf #a2hs{display:none}#app.shelf #panel{border-radius:0}
+#job{display:block;width:100%;max-width:420px;font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 12px;margin:4px 0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}#app.shelf #find{max-width:420px}
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px;list-style:none;margin:0;padding:0}.kit li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4}.kit b{display:block;font-size:16px}.kit small{display:block;margin-top:4px;font-size:13px;color:var(--soft)}
 #bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 12px}#bar b{display:block;height:100%;background:var(--hot)}
 </style>
-<aside id="panel"><div id="scroll"><div id="info" aria-live="polite"></div><input id="find" type="search" placeholder="Search parts" aria-label="Search parts"><button id="a2hs" hidden>Add to Home Screen</button><div id="chips" class="row"></div></div><div id="act" hidden></div></aside>
-</div><canvas id="fx" aria-hidden="true"></canvas><div id="plus" aria-hidden="true" hidden></div>
+<aside id="panel"><div id="scroll"><div id="info" aria-live="polite"></div><input id="find" type="search" placeholder="Search parts" aria-label="Search parts"><button id="a2hs" hidden>Add to Home Screen</button><div id="chips" class="row"></div><div id="shelf" hidden></div></div><div id="act" hidden></div></aside>
+</div><canvas id="fx" aria-hidden="true" hidden></canvas><div id="plus" aria-hidden="true" hidden></div>
 <style>
 #hello{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:100%;place-items:center;overflow:hidden;background:#12040acc;cursor:pointer;transition:opacity .25s}
 #hello.bye{opacity:0;pointer-events:none}
@@ -314,7 +318,7 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
 scene.add(new THREE.HemisphereLight(0xffffff,0xc99a90,.72));
 const sun=new THREE.DirectionalLight(0xffffff,.55);cam.add(sun);sun.position.set(-3,4,3);scene.add(cam);
 const clip=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
-let dirty=true;const draw=()=>{dirty=true};
+let dirty=true,live=false,queued=0;const wake=()=>{if(live&&!queued)queued=requestAnimationFrame(frame)},draw=()=>{dirty=true;wake()};
 const mat=(c,o={})=>new THREE.MeshPhongMaterial({color:c,shininess:40,specular:0x333333,side:THREE.DoubleSide,...o});
 const models={tooth:{g:new THREE.Group(),P:TOOTH,meshes:[],hw:2.35,hh:3.0,c:[0,-.75,0],yaw:-.38,pit:.18},mouth:{g:new THREE.Group(),P:MOUTH,meshes:[],hw:3.4,hh:3.7,c:[0,-.6,1.6],yaw:0,pit:.02},skull:{g:new THREE.Group(),P:SKULL,meshes:[],hw:3.1,hh:4.15,c:[0,.05,-.6],yaw:-.75,pit:.08}};
 const put=(m,id,geo,par,o)=>{const x=new THREE.Mesh(geo,mat(models[m].P[id][1],o));x.userData.id=id;x.raycast=quickRay;x.renderOrder=o&&o.clippingPlanes?0:2;(par||models[m].g).add(x);models[m].meshes.push(x);return x};
@@ -659,8 +663,8 @@ function focus(){if(!marks.length)return;const at=V(0,0,0);marks.forEach(m=>at.a
  const o=V(Math.sin(-y)*Math.cos(q),Math.sin(q),Math.cos(y)*Math.cos(q)),rt=V(Math.cos(y),0,Math.sin(y)),up=V(0,0,0).crossVectors(o,rt);at.sub(V(...cur().c));glide([y,q,z,at.dot(rt),at.dot(up)])}
 const sw=c=>`<i style="background:${c}"></i>`;
 function panel(){
- const P=cur().P;$('chips').hidden=$('find').hidden=!!Q;$('act').hidden=true;clearTimeout(autoT);
- if(Q)return quizPanel();
+ const P=cur().P;$('find').hidden=!!Q;$('chips').hidden=!!Q||shelf;$('act').hidden=true;clearTimeout(autoT);
+ $('shelf').hidden=!shelf||!!Q;if(Q)return quizPanel();if(shelf)return shelfPanel();
  const p=P[sel];
  $('info').innerHTML=p?`<h2>${sw(p[1])}${p[0]}</h2><p>${p[2]}</p><p>${p[3]}</p><div class="row"><button id="hide">${hidden.has(sel)?'Show':'Hide'} this part</button>${hidden.size?'<button id="all">Show all</button>':''}<button id="clear">Clear</button></div>`
  :`<h2>${M==='tooth'?'Inside a lower molar':M==='mouth'?'The adult mouth':'Skull, jaws and nerves'}</h2><p>Drag to spin, pinch to zoom, and tap any coloured part to learn about it.</p><p class="soft">${M==='skull'?'Muscles and glands are on the patient’s left, nerves and vessels on the right. Turn on X-ray to see through bone. Simplified shapes and positions.':M==='tooth'?'Simplified study model. Thin layers are drawn thicker so you can tap them.':'Left and right mean the patient’s, so they are mirrored when you face the mouth. Simplified shapes.'}</p>${hidden.size?'<div class="row"><button id="all">Show all</button></div>':''}`;
@@ -753,6 +757,22 @@ const TRAYS={
  fit:['Crown fit','The lab has sent the finished crown and the temporary one is coming off.',['kit','crown','lute','artic','floss','cotton'],['excav','la','tcem','gauze','high','xray','finish'],['cord','imp','tcrown','files','amalg','lux'],'Contacts are checked with floss and the bite with articulating paper before the crown is cemented for good.'],
  algi:['Alginate impressions','Upper and lower impressions are needed to make a mouthguard.',['tray','algin','bowl','disinf'],['kit','adhes','wax','gauze','cotton','bite'],['cord','tcem','la','light','needle','lute'],'Seat the patient upright. Rinse and disinfect the impression, keep it damp, and have it poured soon because alginate shrinks as it dries.']};
 
+const SHELVES=[['Everyday basics',['kit','perio','chart','xray','cotton','gauze','floss','dam']],
+ ['Numbing',['la','topical','syringe','needle','cart','sharps']],
+ ['Cleaning and prevention',['ultra','scalers','polish','varnish','seal']],
+ ['Fillings',['high','slow','excav','matrix','etch','bond','comp','light','plastic','finish','artic','gic','amalg','mixer','carrier','plugger','carver','scrap']],
+ ['Root canals',['files','apex','hypo','edta','points','gp','temp']],
+ ['Extractions and surgery',['lux','forceps','curette','scalpel','suture','haemo','drysock']],
+ ['Crowns and impressions',['shade','cord','imp','tray','adhes','bite','tcrown','tcem','crown','lute','algin','bowl','wax','disinf']]];
+let shelf=false,job='';
+function shelfPanel(){const t=TRAYS[job],find=$('find').value.trim().toLowerCase();
+ const uses=k=>Object.values(TRAYS).filter(t=>t[2].includes(k)||t[3].includes(k)).map(t=>t[0]);
+ const item=k=>{const u=uses(k);return`<li><b>${TOOLS[k][0]}</b>${TOOLS[k][1]}${!t&&u.length?`<small>Used for: ${u.join(', ')}</small>`:''}</li>`};
+ $('info').innerHTML=`<h2>Toolbox</h2><p>${t?t[5]:'What each item is for, and which procedures it goes with.'}</p><select id="job" aria-label="Show tools for"><option value="">All tools</option>${Object.keys(TRAYS).map(k=>`<option value="${k}"${k===job?' selected':''}>${TRAYS[k][0]}</option>`).join('')}</select>`;
+ $('job').onchange=e=>{job=e.target.value;$('find').value='';panel();$('job').focus()};
+ const lists=(t?[['On the tray',t[2]],['Optional, varies by clinic',t[3]]]:SHELVES).map(([name,ks])=>[name,ks.filter(k=>[...TOOLS[k],...uses(k)].join(' ').toLowerCase().includes(find))]).filter(l=>l[1].length);
+ $('shelf').innerHTML=lists.map(([name,ks])=>`<h4>${name}</h4><ul class="kit">${ks.map(item).join('')}</ul>`).join('')||'<p>No tools match that search.</p>'}
+
 /* ---------- quiz ---------- */
 const store=(k,v)=>{try{if(v!=null)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
 const weak=()=>{try{const a=JSON.parse(store('dental-weak')||'[]');return Array.isArray(a)?a.filter(w=>{const[m,k]=String(w).split(':');return m==='tray'?TRAYS[k]:models[m]&&models[m].P[k]}):[]}catch(e){return[]}};
@@ -779,7 +799,7 @@ let qlen=[10,20,999].includes(+store('dental-len'))?+store('dental-len'):999,aut
 const isTray=()=>!!(Q&&Q.l&&Q.l[Q.i]&&Q.l[Q.i].m==='tray');
 const label=q=>q.n?'Tooth '+q.k.slice(1):models[q.m].P[q.k][0];
 const full=(m,k)=>m==='tray'?TRAYS[k][0]:models[m].P[k][0]+(isT(k)?` (${k.slice(1)})`:'');
-function menu(){Q={v:2,setup:true};sel='';hidden.clear();sync();$('scroll').scrollTop=0}
+function menu(){hush();Q={v:2,setup:true};sel='';hidden.clear();sync();$('scroll').scrollTop=0}
 function startQuiz(topic,only){const l=shuffle(only||TOPICS[topic][2]()).slice(0,only?999:qlen);if(!l.length)return;
  Q={v:2,topic,len:qlen,retry:!!only,l,i:0,score:0,res:[],streak:0,top:0,tries:0,done:false,note:'',pick:'',c:[],ci:0,pt:null,x:false};lay={m:true,n:true,b:true};cutOn=true;ask(true)}
 function ask(first){endParty();const q=Q.l[Q.i],back=Q.eye;Q.eye=null;Object.assign(Q,{tries:0,done:false,note:'',pick:'',c:[]});sel='';hidden.clear();xray=Q.x;
@@ -828,8 +848,8 @@ on('show',()=>reveal('Here it is. No points this time.'));on('submit',()=>answer
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,FC=['#ffc21a','#ff4d7e','#22c1a7','#4aa8ff','#a06bff','#ff8a3c','#ffffff'];
 let bits=[],fxOn=false,kick=0,plusT;
 const toothPath=new Path2D('M-6-7C-3-9-1-7 0-7S3-9 6-7C9-4 7 0 6 3S5 9 3 9 1 3 0 3-1 9-3 9-5 6-6 3-9-4-6-7Z'),starPath=new Path2D('M0-9L2.6-3 9-2.6 4.2 1.8 5.6 8 0 4.8-5.6 8-4.2 1.8-9-2.6-2.6-3Z');
-function burst(x,y,n){if(calm())return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=3+Math.random()*9;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,r:Math.random()*6,w:(Math.random()-.5)*.35,s:.7+Math.random()*.9,c:FC[i%7],k:i%4,l:1})}
- bits.push({x,y,ring:1,l:1,c:FC[i0++%6]});if(!fxOn){fxOn=true;const c=$('fx'),d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;last=performance.now();requestAnimationFrame(fly)}}
+function burst(x,y,n){if(calm()||!Q||Q.setup)return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=3+Math.random()*9;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,r:Math.random()*6,w:(Math.random()-.5)*.35,s:.7+Math.random()*.9,c:FC[i%7],k:i%4,l:1})}
+ bits.push({x,y,ring:1,l:1,c:FC[i0++%6]});if(!fxOn){fxOn=true;$('fx').hidden=false;const c=$('fx'),d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;last=performance.now();requestAnimationFrame(fly)}}
 let last=0,i0=0;
 function fly(t){const c=$('fx'),g=c.getContext('2d'),d=c.width/innerWidth,f=cl((t-last)/16.7,0,3);last=t;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
  bits=bits.filter(b=>b.l>0&&b.y<innerHeight+30);
@@ -837,7 +857,8 @@ function fly(t){const c=$('fx'),g=c.getContext('2d'),d=c.width/innerWidth,f=cl((
   b.vy+=.32*f;b.vx*=.985;b.x+=b.vx*f;b.y+=b.vy*f;b.r+=b.w*f;b.l-=.011*f;const C=Math.cos(b.r)*b.s*d,S=Math.sin(b.r)*b.s*d;g.setTransform(C,S,-S,C,b.x*d,b.y*d);g.globalAlpha=cl(b.l*3,0,1);g.fillStyle=b.k===0?'#fff':b.c;
   if(b.k===0){g.fill(toothPath);g.strokeStyle='#a3163c';g.lineWidth=1.2;g.stroke(toothPath)}else if(b.k===1)g.fill(starPath);else if(b.k===2)g.fillRect(-4,-7,8,14);else{g.beginPath();g.arc(0,0,5,0,7);g.fill()}}
  if(kick>0){kick=Math.max(0,kick-.03*f);draw()}
- if(bits.length||kick>0)requestAnimationFrame(fly);else{fxOn=false;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height)}}
+ if(bits.length||kick>0)requestAnimationFrame(fly);else{fxOn=false;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);c.hidden=true}}
+function hush(){bits=[];kick=0;clearTimeout(plusT);$('plus').hidden=true}
 function celebrate(pts,x,y){const e=$('plus'),combo=pts===3&&COMBOS.includes(Q.streak),w=combo?Q.streak+'x Combo!':pts===3?(Q.streak>=3?Q.streak+' in a row!':'First try!'):pts===2?'Nice!':'Got it!';
  e.innerHTML=`+${pts}<small>${w}</small>`;e.style.left=cl(x,90,innerWidth-90)+'px';e.style.top=Math.max(y,130)+'px';e.hidden=false;e.classList.remove('go');e.classList.toggle('combo',combo);void e.offsetWidth;e.classList.add('go');clearTimeout(plusT);plusT=setTimeout(()=>{e.hidden=true},combo?2000:1250);
  if(calm())return;kick=1;burst(x,y,[0,22,40,70][pts]+Math.min(Q.streak,8)*6);if(Q.streak>=3)setTimeout(()=>{burst(innerWidth*.15,innerHeight*.3,25);burst(innerWidth*.85,innerHeight*.3,25)},220)}
@@ -913,14 +934,17 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=cl(zoom*Math.exp(-e.delt
 cv.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){yaw+=k[0];pit=cl(pit+k[1],-1.45,1.45)}else if(e.key==='+'||e.key==='=')zoom=Math.min(6,zoom*1.15);else if(e.key==='-')zoom=Math.max(.6,zoom/1.15);else return;e.preventDefault();draw()};
 function tools(){const k=M==='skull';for(const i of['xray','lay-m','lay-n'])$(i).hidden=!k;$('xray').setAttribute('aria-pressed',xray);$('lay-m').setAttribute('aria-pressed',lay.m);$('lay-n').setAttribute('aria-pressed',lay.n)}
 $('xray').onclick=()=>{xray=!xray;tools();look()};for(const k of['m','n'])$('lay-'+k).onclick=()=>{lay[k]=!lay[k];tools();look()};
-function sync(){endParty();if(M==='skull'&&!skullDone)buildSkull();tools();const run=Q&&!Q.setup&&Q.i<Q.l.length,men=Q&&(!run||isTray());$('app').classList.toggle('menu',!!men);document.querySelector('.tools').hidden=!!men;$('m-tooth').parentNode.hidden=!!Q;for(const m in models){models[m].g.visible=m===M;$('m-'+m).setAttribute('aria-pressed',m===M)}
+function sync(){endParty();if(M==='skull'&&!skullDone)buildSkull();tools();const run=Q&&!Q.setup&&Q.i<Q.l.length,men=Q&&(!run||isTray());$('app').classList.toggle('menu',!!men);$('app').classList.toggle('shelf',shelf&&!Q);$('m-tools').setAttribute('aria-pressed',shelf);$('find').placeholder=shelf?'Search tools':'Search parts';$('find').setAttribute('aria-label',$('find').placeholder);document.querySelector('.tools').hidden=!!men;$('m-tooth').parentNode.hidden=!!Q;for(const m in models){models[m].g.visible=m===M;$('m-'+m).setAttribute('aria-pressed',m===M&&!shelf)}
  $('explore').setAttribute('aria-pressed',!Q);$('quiz').setAttribute('aria-pressed',!!Q);$('cut').hidden=M!=='tooth'||!!Q;$('cut').setAttribute('aria-pressed',cutOn);$('jawbox').hidden=M!=='mouth';look();panel()}
-function go(m){if(m===M)return;M=m;sel='';xray=false;$('find').value='';hidden.clear();view();sync()}
+function go(m){if(m===M&&!shelf)return;shelf=false;M=m;sel='';xray=false;$('find').value='';hidden.clear();view();sync()}
+$('m-tools').onclick=()=>{if(shelf)return;shelf=true;job='';sel='';$('find').value='';sync();$('scroll').scrollTop=0};
 $('m-tooth').onclick=()=>go('tooth');$('m-mouth').onclick=()=>go('mouth');$('m-skull').onclick=()=>go('skull');
-$('explore').onclick=()=>{Q=null;sel='';sync()};for(const el of[$('scroll'),cv])el.addEventListener('pointerdown',()=>{const b=$('next');if(b&&b.classList.contains('auto')){clearTimeout(autoT);b.classList.remove('auto')}});
+$('explore').onclick=()=>{hush();Q=null;sel='';sync()};for(const el of[$('scroll'),cv])el.addEventListener('pointerdown',()=>{const b=$('next');if(b&&b.classList.contains('auto')){clearTimeout(autoT);b.classList.remove('auto')}});
 $('quiz').onclick=()=>{if(!Q)menu()};
 $('cut').onclick=()=>{cutOn=!cutOn;sync()};$('jaw').oninput=()=>{endParty();setJaw()};$('reset').onclick=view;
-function frame(){requestAnimationFrame(frame);if(tw){const e=cl((performance.now()-tw.t0)/tw.ms,0,1),k=e*e*(3-2*e),v=tw.from.map((a,i)=>a+(tw.to[i]-a)*k);[yaw,pit,zoom,pan[0],pan[1]]=v;dirty=true;if(e>=1)tw=null}const now=performance.now();if(party){dirty=true;bite(now)}const still=now-drawn>120;if(!dirty&&!(coarse&&still)){if(pulsing&&!coarse)pulse();return}dirty=false;coarse=!still;drawn=now;
+// Frames run only while something is moving, so an idle model costs nothing while a list scrolls.
+function frame(){queued=0;render();if(dirty||tw||party||coarse||pulsing)wake()}
+function render(){if(tw){const e=cl((performance.now()-tw.t0)/tw.ms,0,1),k=e*e*(3-2*e),v=tw.from.map((a,i)=>a+(tw.to[i]-a)*k);[yaw,pit,zoom,pan[0],pan[1]]=v;dirty=true;if(e>=1)tw=null}const now=performance.now();if(party){dirty=true;bite(now)}const still=now-drawn>120;if(!dirty&&!(coarse&&still)){if(pulsing&&!coarse)pulse();return}dirty=false;coarse=!still;drawn=now;
  const c=cur(),t=Math.tan(16*Math.PI/180),d=Math.max(c.hh/t,c.hw/(t*cam.aspect))*1.08/zoom*(1-.13*Math.sin(kick*Math.PI))+(M==='mouth'?2.6/zoom:M==='skull'?1.6/zoom:.6/zoom);
  const o=new THREE.Vector3(Math.sin(-yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)),r=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw)),up=new THREE.Vector3().crossVectors(o,r);
  const at=new THREE.Vector3(...c.c).addScaledVector(r,pan[0]).addScaledVector(up,pan[1]);
@@ -931,7 +955,7 @@ function frame(){requestAnimationFrame(frame);if(tw){const e=cl((performance.now
  R.render(scene,cam);labels(d);outline()}
 const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;draw()});
 setTimeout(()=>{buildTooth();bakeRegions();toothMarks();buildMouth();scene.add(models.tooth.g,models.mouth.g,models.skull.g);setJaw();
- const boot=s=>{if(s&&s.M){if(s.Q&&s.Q.v!==2)s.Q={v:2,setup:true};qlen=s.qlen||qlen;M=s.M;cutOn=s.cutOn;$('jaw').value=s.jaw;setJaw();Q=s.Q;sel=s.sel;xray=!!s.xray;lay=s.lay||lay;(s.hidden||[]).forEach(h=>hidden.add(h))}view();sync();msg.hidden=true;ro.observe(stage);frame();requestAnimationFrame(()=>document.dispatchEvent(new Event('model-ready')))};
+ const boot=s=>{if(s&&s.M){if(s.Q&&s.Q.v!==2)s.Q={v:2,setup:true};qlen=s.qlen||qlen;M=s.M;cutOn=s.cutOn;$('jaw').value=s.jaw;setJaw();Q=s.Q;sel=s.sel;xray=!!s.xray;lay=s.lay||lay;(s.hidden||[]).forEach(h=>hidden.add(h))}view();sync();msg.hidden=true;ro.observe(stage);live=true;frame();requestAnimationFrame(()=>document.dispatchEvent(new Event('model-ready')))};
  const H=window.claude&&window.claude.hot;if(H&&H.snapshot)H.snapshot(()=>({M,cutOn,jaw:$('jaw').value,Q,qlen,sel,xray,lay,hidden:[...hidden]}));
  H&&H.ready?H.ready(boot):boot(H&&H.data)},30);
 window.__t={tap,hit,get Q(){return Q}};
