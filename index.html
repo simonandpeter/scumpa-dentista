@@ -86,6 +86,41 @@ h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
 </style>
 <aside id="panel"><div id="scroll"><div id="info" aria-live="polite"></div><input id="find" type="search" placeholder="Search parts" aria-label="Search parts"><button id="a2hs" hidden>Add to Home Screen</button><div id="chips" class="row"></div></div><div id="act" hidden></div></aside>
 </div><canvas id="fx" aria-hidden="true"></canvas><div id="plus" aria-hidden="true" hidden></div>
+<style>
+#hello{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:100%;place-items:center;overflow:hidden;background:#12040acc;cursor:pointer;transition:opacity .25s}
+#hello.bye{opacity:0;pointer-events:none}
+#hello div{position:relative;width:120vw;padding:34px 14vw;display:grid;place-items:center;transform:rotate(-5deg);border:solid #fff;border-width:6px 0;background:radial-gradient(ellipse at center,#ff4d7e 0 22%,#ff4d7e00 62%),repeating-conic-gradient(from 3deg,#a3163c 0 3deg,#ff7aa0 3deg 5deg,#c81f50 5deg 9deg,#ffc2d3 9deg 10deg);box-shadow:0 0 0 6px #a3163c,0 18px 50px #000a;animation:cutin .38s cubic-bezier(.2,1.5,.4,1) backwards}
+#hello span{font-size:clamp(34px,9.5vw,76px);font-weight:800;font-style:italic;line-height:1.1;text-align:center;text-wrap:balance;color:#fff;-webkit-text-stroke:10px #3a0f1f;paint-order:stroke fill;animation:slam .5s .12s cubic-bezier(.2,1.8,.4,1) backwards}
+@keyframes cutin{from{transform:rotate(-5deg) scaleY(0)}}
+@keyframes slam{from{transform:scale(2.6) rotate(8deg);opacity:0}}
+</style>
+<div id="hello" role="status" hidden></div>
+<script>
+{
+const HOUR=36e5,SHOW=3000,MIN=500,LOAD_LIMIT=10000,KEY='dental-seen';
+const LINES=['Bine ai venit, Soffia ;)','Good luck, darling','Noroc, scumpete','Fia, no fear.','Fear the Fia >.<','Have a good day, sunshine','Dentist, here I come',"Bet you can't get 100% ;P",'Go get it sweetie <3'];
+const box=document.getElementById('hello');
+const stamp=()=>{try{localStorage.setItem(KEY,Date.now())}catch(e){}};
+const away=()=>{try{return Date.now()-(+localStorage.getItem(KEY)||0)>HOUR}catch(e){return true}};
+const dim=()=>{box.replaceChildren();box.classList.remove('bye');box.hidden=false};
+function pop(){
+ const band=document.createElement('div'),text=document.createElement('span'),t0=performance.now();
+ text.textContent=LINES[Math.random()*LINES.length|0];band.append(text);box.append(band);
+ const close=()=>{clearTimeout(timer);box.onclick=null;box.classList.add('bye');setTimeout(()=>{box.hidden=true},250)};
+ let timer=setTimeout(close,SHOW);
+ box.onclick=()=>{clearTimeout(timer);timer=setTimeout(close,Math.max(0,MIN-(performance.now()-t0)))};
+}
+if(away()){
+ dim();
+ const drawn=new Promise(r=>document.addEventListener('model-ready',r,{once:true}));
+ // The limit stops a failed download from leaving the page dimmed and blocked.
+ Promise.race([Promise.all([drawn,document.fonts.ready]),new Promise(r=>setTimeout(r,LOAD_LIMIT))]).then(pop);
+}
+stamp();
+// A Home Screen app usually resumes without reloading, so coming back counts as opening it.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&box.hidden&&away()){dim();pop()}stamp()});
+}
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -729,7 +764,7 @@ function frame(){requestAnimationFrame(frame);if(tw){const e=cl((performance.now
  R.render(scene,cam);labels(d);outline()}
 const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;draw()});
 setTimeout(()=>{buildTooth();bakeRegions();toothMarks();buildMouth();scene.add(models.tooth.g,models.mouth.g,models.skull.g);setJaw();
- const boot=s=>{if(s&&s.M){if(s.Q&&s.Q.v!==2)s.Q={v:2,setup:true};qlen=s.qlen||qlen;M=s.M;cutOn=s.cutOn;$('jaw').value=s.jaw;setJaw();Q=s.Q;sel=s.sel;xray=!!s.xray;lay=s.lay||lay;(s.hidden||[]).forEach(h=>hidden.add(h))}view();sync();msg.hidden=true;ro.observe(stage);frame()};
+ const boot=s=>{if(s&&s.M){if(s.Q&&s.Q.v!==2)s.Q={v:2,setup:true};qlen=s.qlen||qlen;M=s.M;cutOn=s.cutOn;$('jaw').value=s.jaw;setJaw();Q=s.Q;sel=s.sel;xray=!!s.xray;lay=s.lay||lay;(s.hidden||[]).forEach(h=>hidden.add(h))}view();sync();msg.hidden=true;ro.observe(stage);frame();requestAnimationFrame(()=>document.dispatchEvent(new Event('model-ready')))};
  const H=window.claude&&window.claude.hot;if(H&&H.snapshot)H.snapshot(()=>({M,cutOn,jaw:$('jaw').value,Q,qlen,sel,xray,lay,hidden:[...hidden]}));
  H&&H.ready?H.ready(boot):boot(H&&H.data)},30);
 window.__t={tap,hit,get Q(){return Q}};
