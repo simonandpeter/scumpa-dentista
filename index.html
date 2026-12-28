@@ -3,6 +3,13 @@
 <title>Dental anatomy explorer</title>
 <meta name="claude:search" content="Interactive 3D dental anatomy model. Spin and zoom a cutaway molar, a full adult mouth or a skull with jaw muscles, nerves and glands. Tap a part to read about it, hide layers, or pick a quiz topic, preview each answer in a magnifier, and score 3, 2 or 1 points with confetti for right answers. Coloured 3D shapes on a blush or burgundy ground. Also a tooth anatomy study tool or labelled tooth diagram.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dental">
+<meta name="theme-color" content="#f6d3cb" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#2c0c18" media="(prefers-color-scheme:dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6d3cb,#2c0c18);--panel:light-dark(#fffaf7,#43172a);--ink:light-dark(#3a0f1f,#ffeae3);--soft:light-dark(#7a4252,#e3b3b4);--line:light-dark(#e6beb6,#6b3045);--hot:light-dark(#a3163c,#ff9d8a);--on:light-dark(#fff,#2c0c18)}
@@ -33,9 +40,7 @@ h1{font-size:22px;line-height:1.1;font-weight:800;margin:0;flex:1 1 200px}
 #msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
 .tools{position:absolute;left:16px;right:16px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
 .tools>*{pointer-events:auto}
-.ring{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #a3163c,inset 0 0 0 2px #a3163c}
-.ring::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:4px solid #a3163c;animation:pulse 1.2s ease-out infinite}@keyframes pulse{from{transform:scale(1);opacity:1}to{transform:scale(1.9);opacity:0}}
-.ring span{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:#a3163c;color:#fff;font-weight:600;font-size:15px;line-height:1.2;padding:6px 10px;border-radius:8px;white-space:nowrap}
+.tag{position:absolute;left:0;top:0;pointer-events:none;background:#a3163c;color:#fff;font-weight:600;font-size:15px;line-height:1.2;padding:6px 10px;border-radius:8px;white-space:nowrap}
 #jawbox{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;font-size:15px}
 #jaw{width:110px;accent-color:var(--hot);height:44px}
 </style>
@@ -77,7 +82,7 @@ h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
 @media(max-width:819px){#app.menu{grid-template-rows:auto minmax(0,24%) minmax(0,1fr)}}
 #bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 12px}#bar b{display:block;height:100%;background:var(--hot)}
 </style>
-<aside id="panel"><div id="scroll"><div id="info" aria-live="polite"></div><input id="find" type="search" placeholder="Search parts" aria-label="Search parts"><div id="chips" class="row"></div></div><div id="act" hidden></div></aside>
+<aside id="panel"><div id="scroll"><div id="info" aria-live="polite"></div><input id="find" type="search" placeholder="Search parts" aria-label="Search parts"><button id="a2hs" hidden>Add to Home Screen</button><div id="chips" class="row"></div></div><div id="act" hidden></div></aside>
 </div><canvas id="fx" aria-hidden="true"></canvas><div id="plus" aria-hidden="true" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -207,7 +212,7 @@ else start();
 function start(){
 /* ---------- renderer ---------- */
 let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){msg.textContent='This browser could not start 3D graphics.';return}
-R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.localClippingEnabled=true;
+R.setPixelRatio(Math.min(devicePixelRatio||1,3));R.localClippingEnabled=true;
 const stage=$('stage'),cv=R.domElement;stage.prepend(cv);cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D model. Drag or use arrow keys to spin, pinch or plus and minus to zoom, tap a part to select it.');
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
 scene.add(new THREE.HemisphereLight(0xffffff,0xc99a90,.72));
@@ -219,11 +224,18 @@ const models={tooth:{g:new THREE.Group(),P:TOOTH,meshes:[],hw:2.35,hh:3.0,c:[0,-
 const put=(m,id,geo,par,o)=>{const x=new THREE.Mesh(geo,mat(models[m].P[id][1],o));x.userData.id=id;(par||models[m].g).add(x);models[m].meshes.push(x);return x};
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-const tubeOf=(m,id,pts,r,par,k=40)=>put(m,id,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),k,r,8),par);
-const blob=(m,id,p,sc,par)=>{const x=put(m,id,new THREE.SphereGeometry(1,24,18),par);x.position.set(...p);x.scale.set(...sc);return x};
+const tubeOf=(m,id,pts,r,par,k=40)=>put(m,id,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),k*2,r,16),par);
+const blob=(m,id,p,sc,par)=>{const x=put(m,id,new THREE.SphereGeometry(1,40,28),par);x.position.set(...p);x.scale.set(...sc);return x};
 const ghost=(m,id,p,r,par)=>{const h=new THREE.Mesh(new THREE.SphereGeometry(r,8,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));h.position.set(...p);h.userData={id,ghost:1};(par||models[m].g).add(h);models[m].meshes.push(h)};
-function split(g,fn){const p=g.attributes.position,ix=g.index.array,o={};for(let i=0;i<ix.length;i+=3){const c=[0,1,2].map(d=>[0,1,2].reduce((s,j)=>s+p.array[ix[i+j]*3+d],0)/3);(o[fn(...c)]=o[fn(...c)]||[]).push(ix[i],ix[i+1],ix[i+2])}
- for(const k in o){const n=new THREE.BufferGeometry();n.setAttribute('position',p);n.setAttribute('normal',g.attributes.normal);n.setIndex(o[k]);n.boundingSphere=new THREE.Sphere().setFromPoints([...new Set(o[k])].map(i=>V(p.getX(i),p.getY(i),p.getZ(i))));o[k]=n}return o}
+function split(g,fn){ // cuts a mesh into named regions, refining triangles along the borders so they stay sharp
+ const P=Array.from(g.attributes.position.array),N=Array.from(g.attributes.normal.array),ix=g.index.array,o={},mids=new Map(),nm=[];
+ const name=v=>nm[v]||(nm[v]=fn(P[v*3],P[v*3+1],P[v*3+2]));
+ const mid=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;let m=mids.get(k);if(m===undefined){m=P.length/3;mids.set(k,m);for(let d=0;d<3;d++){P.push((P[a*3+d]+P[b*3+d])/2);N.push((N[a*3+d]+N[b*3+d])/2)}}return m};
+ const tri=(a,b,c,d)=>{const x=name(a);if(!d||(x===name(b)&&x===name(c))){const k=d?x:fn((P[a*3]+P[b*3]+P[c*3])/3,(P[a*3+1]+P[b*3+1]+P[c*3+1])/3,(P[a*3+2]+P[b*3+2]+P[c*3+2])/3);(o[k]=o[k]||[]).push(a,b,c);return}
+  const p=mid(a,b),q=mid(b,c),r=mid(c,a);tri(a,p,r,d-1);tri(p,b,q,d-1);tri(r,q,c,d-1);tri(p,q,r,d-1)};
+ for(let i=0;i<ix.length;i+=3)tri(ix[i],ix[i+1],ix[i+2],4);
+ const pa=new THREE.Float32BufferAttribute(P,3),na=new THREE.Float32BufferAttribute(N,3);
+ for(const k in o){const n=new THREE.BufferGeometry();n.setAttribute('position',pa);n.setAttribute('normal',na);n.setIndex(o[k]);n.boundingSphere=new THREE.Sphere().setFromPoints([...new Set(o[k])].map(i=>V(pa.getX(i),pa.getY(i),pa.getZ(i))));o[k]=n}return o}
 /* ---------- tooth fields (negative = inside) ---------- */
 const cl=(v,a,b)=>v<a?a:v>b?b:v, ss=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25}, smax=(a,b,k)=>-smin(-a,-b,k);
@@ -243,7 +255,7 @@ const gum=(x,y,z)=>{const t=gtop(x,z);return Math.max(smax(box(x,y,z),y-t,.12),M
 const mucosa=(x,y,z)=>Math.max(box(x,y,z),1.17-Math.abs(z),-1.7-y,y+1.1);
 const bone=(x,y,z)=>Math.max(smax(Math.abs(x)-2.2,Math.abs(z)-(y>-1.7?1.17:1.35),.1),y+.5,-3.45-y,-root(x,y,z,.13));
 const pdl=(x,y,z)=>Math.max(root(x,y,z,.13),y+.45);
-const pick2=(x,y)=>{const pu=pulp(x,y,0);if(pu<0)return y>.62?'horn':pu>-.045&&y>-.08?'odonto':'pulp';if(canal(x,y,0)<0)return'canal';
+const pick2=(x,y)=>{const pu=pulp(x,y,0);if(pu<0)return y>.62?'horn':pu>-.045&&y>-.07?'odonto':'pulp';if(canal(x,y,0)<0)return'canal';
  const c=crown(x,y,0),r=root(x,y,0,0);if(r<0&&x>cx(y)&&Math.abs(y+1.95+(x-cx(y))*.5)<.028)return'acc';
  if(dent(x,y,0)<0)return'dentine';if(c<0)return dcrown(x,y,0)<.05?'odj':'enamel';if(r<0)return'cementum';
  const t=gtop(x,0);if(y<t&&y>.16&&c<.065)return'sulcus';if(y<=.16&&y>-.02&&c<.075)return'je';if(y<-.1&&y>-.5&&Math.abs(x)<.45)return'pdl';
@@ -261,8 +273,8 @@ function nets(f,x0,x1,y0,y1,z0,z1,s){
   const q=C.map(c=>v[I(i+c[0],j+c[1],k+c[2])]);let n=0,p=[0,0,0];
   for(const [a,b] of E)if(q[a]<0!==q[b]<0){const t=q[a]/(q[a]-q[b]);n++;for(let d=0;d<3;d++)p[d]+=C[a][d]+(C[b][d]-C[a][d])*t}
   if(!n)continue;
-  const X=x0+(i+p[0]/n)*s,Y=y0+(j+p[1]/n)*s,Z=z0+(k+p[2]/n)*s,e=.02;id[I(i,j,k)]=pos.length/3;pos.push(X,Y,Z);
-  const g=[f(X+e,Y,Z)-f(X-e,Y,Z),f(X,Y+e,Z)-f(X,Y-e,Z),f(X,Y,Z+e)-f(X,Y,Z-e)],l=Math.hypot(...g)||1;nor.push(g[0]/l,g[1]/l,g[2]/l)}
+  const X=x0+(i+p[0]/n)*s,Y=y0+(j+p[1]/n)*s,Z=z0+(k+p[2]/n)*s,e=.02;id[I(i,j,k)]=pos.length/3;
+  const g=[f(X+e,Y,Z)-f(X-e,Y,Z),f(X,Y+e,Z)-f(X,Y-e,Z),f(X,Y,Z+e)-f(X,Y,Z-e)],l=Math.hypot(...g)||1;const h=cl(f(X,Y,Z)*2*e/l,-s*.5,s*.5);pos.push(X-h*g[0]/l,Y-h*g[1]/l,Z-h*g[2]/l);nor.push(g[0]/l,g[1]/l,g[2]/l)}
  const st=[1,nx,nx*ny];
  for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const o=I(i,j,k);
   for(let d=0;d<3;d++){const a=v[o]<0;if(a===v[o+st[d]]<0)continue;const u=st[(d+1)%3],w=st[(d+2)%3],q=[id[o],id[o-u],id[o-u-w],id[o-w]];if(q.some(n=>n<0))continue;
@@ -270,17 +282,55 @@ function nets(f,x0,x1,y0,y1,z0,z1,s){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setIndex(idx);return g}
 
 /* ---------- build tooth ---------- */
-const CS=150,CW=690,CH=840,CX=-2.3,CY=-3.55,ids=Object.keys(TOOTH),map=new Uint8Array(CW*CH),noise=new Uint8Array(CW*CH);
-const cc=document.createElement('canvas');cc.width=CW;cc.height=CH;const ctx=cc.getContext('2d'),img=ctx.createImageData(CW,CH);let cap,capTex;
+const CS=75,CW=345,CH=420,CX=-2.3,CY=-3.55,ids=Object.keys(TOOTH),map=new Uint8Array(CW*CH);let cap;
+const pal=new Uint8Array(32*4),palTex=new THREE.DataTexture(pal,32,1,THREE.RGBAFormat);
 const hidden=new Set(),off=id=>hidden.has(id)||hidden.has(SUB[id]);
-function paintCap(){
- const col=ids.map(i=>{const c=new THREE.Color(TOOTH[i][1]);return[c.r*255,c.g*255,c.b*255]}),d=img.data;
- for(let p=0;p<map.length;p++){const m=map[p],o=p*4;if(!m||off(ids[m-1])){d[o+3]=0;continue}
-  const c=col[m-1];let s=1-noise[p]/255;if(map[p+1]!==m||map[p+CW]!==m)s*=.62;let w=0;if(sel){if(ids[m-1]!==sel)s*=Q&&Q.done?.34:.6;else if(map[p+2]!==m||map[p-2]!==m||map[p+2*CW]!==m||map[p-2*CW]!==m)w=1}
-  if(w)d[o]=d[o+1]=d[o+2]=255;else{d[o]=c[0]*s;d[o+1]=c[1]*s;d[o+2]=c[2]*s}d[o+3]=255}
- ctx.putImageData(img,0,0);capTex.needsUpdate=true}
+function paintCap(){ids.forEach((id,i)=>{const c=new THREE.Color(TOOTH[id][1]),k=sel&&id!==sel?(Q&&Q.done?.34:.6):1,o=(i+1)*4;pal[o]=c.r*255*k;pal[o+1]=c.g*255*k;pal[o+2]=c.b*255*k;pal[o+3]=off(id)?0:255});palTex.needsUpdate=true}
+/* the cut face: same shapes as pick2 below, worked out for every screen pixel so it is sharp at any zoom */
+const n_=id=>(ids.indexOf(id)+1)+'.';
+const CAPF=`precision highp float;varying vec2 q;uniform sampler2D pal;uniform float only;
+float ss(float a,float b,float v){return smoothstep(a,b,v);}
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float smax(float a,float b,float k){return -smin(-a,-b,k);}
+float wd(float y){return .98+.27*ss(0.,.8,y)-.13*ss(.9,1.8,y);}
+float cx(float y){return .45+.42*pow(clamp(-y/2.7,0.,1.),.8);}
+float lo(float y){return 1.-clamp(-y/2.7,0.,1.);}
+float rt(vec2 p,float o){float c=cx(p.y),r=.16+.34*pow(lo(p.y),1.1)+o;return smax(smax(smin(abs(p.x-c)-r,abs(p.x+c)-r,.2),-2.7-o-p.y,.18),p.y,.03);}
+float idAt(vec2 p){float x=p.x,y=p.y,a=abs(x);
+ float s1=sin(3.14159265*min(a/1.2,1.)),top=1.42+.42*s1*s1*.6;
+ float cr=smax(smax(a-wd(y),(y-top)*.8,.28),-.02-y,.02);
+ float dc=smax(smax(a-wd(y)+.05+.27*ss(0.,.8,y),(y-top+.4)*.8,.28),-.1-y,.05);
+ float hr=max(length(vec2(a-.38,.096))-(.2-.16*ss(.4,1.,y)),max(y-1.,.2-y));
+ float pu=max(smin((length(vec2(x/.58,(y-.2)/.45))-1.)*.45,hr,.15),-.12-y);
+ if(pu<0.)return y>.62?${n_('horn')}:(pu>-.045&&y>-.07)?${n_('odonto')}:${n_('pulp')};
+ if(max(abs(a-cx(y))-(.075+.1*lo(y)),max(y,-2.72-y))<0.)return ${n_('canal')};
+ float r0=rt(p,0.);
+ if(r0<0.&&x>cx(y)&&abs(y+1.95+(x-cx(y))*.5)<.028)return ${n_('acc')};
+ if(smin(dc,rt(p,-.1),.12)<0.)return ${n_('dentine')};
+ if(cr<0.)return dc<.05?${n_('odj')}:${n_('enamel')};
+ if(r0<0.)return ${n_('cementum')};
+ float t=.32+.3*ss(1.05,2.,a);
+ if(y<t&&y>.16&&cr<.065)return ${n_('sulcus')};
+ if(y<=.16&&y>-.02&&cr<.075)return ${n_('je')};
+ if(y<-.1&&y>-.5&&a<.45)return ${n_('pdl')};
+ float r1=rt(p,.13);
+ if(max(r1,y+.45)<0.)return ${n_('pdl')};
+ float bx=smax(a-2.2,abs(y+1.4)-2.05,.1);
+ if(max(max(smax(bx,y-t,.12),-.5-y),max(-(cr-.05*ss(0.,.15,y)),-r0))<0.)return (y>.04&&a<1.5)?${n_('free')}:${n_('inter')};
+ if(max(max(a-2.2,y+.5),max(-3.45-y,-r1))<0.)return r1<.07?${n_('lamina')}:y>-.68?${n_('crest')}:${n_('bone')};
+ return 0.;}
+vec4 col(float i,vec2 p){if(i<.5)return vec4(0.);vec4 c=texture2D(pal,vec2((i+.5)/32.,.5));if(c.a<.5)return vec4(0.);
+ if(i==${n_('bone')}){if(sin(p.x*19.+sin(p.y*13.)*2.)*sin(p.y*21.+sin(p.x*11.)*2.)>.35)c.rgb*=.79;}
+ else if(i==${n_('dentine')}){if(p.y>0.&&sin(atan(p.y-.2,p.x)*70.)>.6)c.rgb*=.945;}
+ else if(i==${n_('pdl')}){if(sin(p.y*60.)>.2)c.rgb*=.86;}
+ return vec4(c.rgb,1.);}
+void main(){vec2 u=dFdx(q),v=dFdy(q);vec2 a=q+u*.125+v*.375,b=q-u*.375+v*.125,c=q+u*.375-v*.125,d=q-u*.125-v*.375;
+ float i=idAt(a),j=idAt(b),k=idAt(c),l=idAt(d);
+ if(only>.5){if(i==only||j==only||k==only||l==only){gl_FragColor=vec4(1.);return;}if(col(i,a).a<.5)discard;gl_FragColor=vec4(0.,0.,0.,1.);return;}
+ vec4 s=col(i,a)+col(j,b)+col(k,c)+col(l,d);if(s.a<1.5)discard;vec3 g=s.rgb/s.a;
+ if(i!=j||i!=k||i!=l)g*=.72;gl_FragColor=vec4(g,1.);}`;
 function buildTooth(){
- const c={clippingPlanes:[clip]},s=.065,add=(id,f,...b)=>{put('tooth',id,nets(f,...b,s),null,c).userData.clip=true};
+ const c={clippingPlanes:[clip]},s=.05,add=(id,f,...b)=>{put('tooth',id,nets(f,...b,s),null,c).userData.clip=true};
  add('enamel',crown,-1.4,1.4,-.15,2.05,-1.25,1.25);
  add('dentine',dent,-1.2,1.2,-2.8,1.7,-1.1,1.1);
  add('pulp',pulp,-.8,.8,-.3,1.2,-.65,.65);
@@ -290,19 +340,16 @@ function buildTooth(){
  const gp=split(nets(gum,-2.4,2.4,-1.3,.8,-1.55,1.55,.045),(x,y,z)=>y>.04&&Math.hypot(x,z/.86)<1.4?'free':Math.abs(z)<.72&&y>-.52?'inter':'gum');for(const k in gp)put('tooth',k,gp[k],null,c).userData.clip=true;
  add('mucosa',mucosa,-2.4,2.4,-1.85,-1,-1.55,1.55);
  add('bone',bone,-2.4,2.4,-3.6,-.35,-1.55,1.55);
- for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){const x=CX+(i+.5)/CS,y=CY+(CH-j-.5)/CS,id=pick2(x,y),p=j*CW+i;map[p]=id?ids.indexOf(id)+1:0;
-  if(id==='bone'){const n=Math.sin(x*19+Math.sin(y*13)*2)*Math.sin(y*21+Math.sin(x*11)*2);noise[p]=n>.35?55:0}
-  else if(id==='dentine')noise[p]=Math.sin(Math.atan2(y-.2,x)*70)>.6&&y>0?14:0;
-  else if(id==='pdl')noise[p]=Math.sin(y*60)>.2?35:0}
- capTex=new THREE.CanvasTexture(cc);capTex.minFilter=THREE.LinearFilter;capTex.generateMipmaps=false;capTex.anisotropy=4;
- cap=new THREE.Mesh(new THREE.PlaneGeometry(CW/CS,CH/CS),new THREE.MeshBasicMaterial({map:capTex,alphaTest:.5,side:THREE.DoubleSide}));
+ for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){const x=CX+(i+.5)/CS,y=CY+(CH-j-.5)/CS,id=pick2(x,y),p=j*CW+i;map[p]=id?ids.indexOf(id)+1:0}
+ cap=new THREE.Mesh(new THREE.PlaneGeometry(CW/CS,CH/CS),new THREE.ShaderMaterial({uniforms:{pal:{value:palTex},only:{value:0}},side:THREE.DoubleSide,extensions:{derivatives:true},
+  vertexShader:'varying vec2 q;void main(){vec4 w=modelMatrix*vec4(position,1.);q=w.xy;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:CAPF}));
  cap.position.set(CX+CW/CS/2,CY+CH/CS/2,0);cap.userData.cap=true;models.tooth.g.add(cap);models.tooth.meshes.push(cap);
  [['artery',-3.02,-.05],['vein',-3.17,.05],['nerve',-3.32,0]].forEach(([id,y,o],n)=>{
-  const tube=(pts,r,k)=>put('tooth',id,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),k,r,8));
+  const tube=(pts,r,k)=>put('tooth',id,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),k*2,r,16));
   tube([V(-2.2,y,.05),V(0,y+.03,.05),V(2.2,y,.05)],.06,24);
   [-1,1].forEach(q=>{const pts=[V(q*.87+o-.25,y,.06+n*.03),V(q*.87+o*.8-.03,-2.92,.08+n*.02)];
    for(let h=-2.65;h<0;h+=.4)pts.push(V(q*cx(h)+o,h,.04));pts.push(V(q*.42+o,.25,.04),V(q*.38+o*.6,.72-n*.06,.03));tube(pts,.024,50)})});
- [-1,1].forEach(q=>{const m=put('tooth','foramen',new THREE.TorusGeometry(.13,.045,10,24));m.position.set(q*.87,-2.74,.07);m.rotation.x=1.15;
+ [-1,1].forEach(q=>{const m=put('tooth','foramen',new THREE.TorusGeometry(.13,.045,20,56));m.position.set(q*.87,-2.74,.07);m.rotation.x=1.15;
   const h=new THREE.Mesh(new THREE.SphereGeometry(.15,8,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));h.position.copy(m.position);h.userData.id='foramen';h.userData.ghost=1;models.tooth.g.add(h);models.tooth.meshes.push(h)});
 }
 
@@ -318,7 +365,7 @@ function grid(nu,nv,fn){const p=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv
 const FIVE=[[-.55,.52],[.08,.58],[.7,.28],[-.48,-.52],[.4,-.52]];
 function toothGeo(i,w,low,mir=1){ // y up = biting edge, z = towards cheek
  const a=w/2*.98,mol=i>4,pre=i===3||i===4,H=[1,.9,1.02,.82,.76,.7,.66,.62][i],B=[.36,.33,.4,.45,.46,.55,.54,.5][i]*(low&&i<3?.88:1);
- return grid(26,40,(u,v)=>{const t=v*Math.PI*2,pw=mol?.62:.8,sg=(q,e)=>Math.sign(q)*Math.abs(q)**e,c=sg(Math.cos(t),pw),s=sg(Math.sin(t),pw);
+ return grid(40,64,(u,v)=>{const t=v*Math.PI*2,pw=mol?.62:.8,sg=(q,e)=>Math.sign(q)*Math.abs(q)**e,c=sg(Math.cos(t),pw),s=sg(Math.sin(t),pw);
   const side=Math.min(u/.6,1),k=u<.6?1:1-(u-.6)/.4,rnd=u<.6?1:Math.pow(Math.max(k,0),.8);
   let A=a*(.78+.22*Math.sin(Math.min(side*1.25,1)*Math.PI/2)),b=B*(.86+.14*Math.sin(side*Math.PI));
   if(i<2)b*=1-.76*side*side;if(i===2){b*=1-.6*side*side;A*=1-.4*Math.max(0,side-.5)*2}if(pre||mol)b*=1-.14*side;
@@ -336,9 +383,9 @@ function buildMouth(){
  [[upper,0,3.0,5.3,1,2],[lower,1,2.82,5.05,4,3]].forEach(([G,k,A,B,qr,ql])=>{
   const at=f=>[A*Math.sin(f),B*Math.cos(f)-B+4.6],dir=k?1:-1,f=arch('mouth',G,k,A,B,(s,i)=>'t'+(s>0?ql:qr)+(i+1));
   const end=f+.03;
-  put('mouth',k?'lgum':'ugum',grid(90,20,(u,v)=>{const e=(u*2-1)*end,[x,z]=at(e),n=Math.atan2(Math.sin(e)/A,Math.cos(e)/B),t=v*Math.PI*2,c=Math.sqrt(Math.max(0,1-Math.abs(u*2-1)**14)),r=(.5+.16*ss(.5,1.1,Math.abs(e)))*Math.cos(t)*c,h=dir*(-.42+.62*Math.sin(t)*c);return[x+Math.sin(n)*r,h,z+Math.cos(n)*r]}),G);
+  put('mouth',k?'lgum':'ugum',grid(180,40,(u,v)=>{const e=(u*2-1)*end,[x,z]=at(e),n=Math.atan2(Math.sin(e)/A,Math.cos(e)/B),t=v*Math.PI*2,c=Math.sqrt(Math.max(0,1-Math.abs(u*2-1)**14)),r=(.5+.16*ss(.5,1.1,Math.abs(e)))*Math.cos(t)*c,h=dir*(-.42+.62*Math.sin(t)*c);return[x+Math.sin(n)*r,h,z+Math.cos(n)*r]}),G);
   if(!k){ // palate
-   const D=(z,q)=>{const cz=cl((z-4.6+B)/B,0,1),hw=Math.max(.02,(A-.25)*Math.sqrt(1-cz*cz)-.1),back=z<.9?(.9-z):0;return[hw*q*(1-.05*back),.35+1.0*(1-q*q)*Math.min(1,hw/1.6)-.32*back*back*(1-.5*q*q),z]},dome=(z0,z1)=>grid(24,30,(u,v)=>D(z0+(z1-z0)*u,v*2-1)),P=(z,q)=>{const p=D(z,q);p[1]-=.03;return p};
+   const D=(z,q)=>{const cz=cl((z-4.6+B)/B,0,1),hw=Math.max(.02,(A-.25)*Math.sqrt(1-cz*cz)-.1),back=z<.9?(.9-z):0;return[hw*q*(1-.05*back),.35+1.0*(1-q*q)*Math.min(1,hw/1.6)-.32*back*back*(1-.5*q*q),z]},dome=(z0,z1)=>grid(48,60,(u,v)=>D(z0+(z1-z0)*u,v*2-1)),P=(z,q)=>{const p=D(z,q);p[1]-=.03;return p};
    put('mouth','hard',dome(4.25,.9),G);put('mouth','soft',dome(.9,-.75),G);
    const uv=put('mouth','uvula',new THREE.SphereGeometry(.2,20,16),G);uv.scale.set(1,2.1,1);uv.position.set(0,.2,-.78);
    tubeOf('mouth','raphe',[3.3,2.7,2.1,1.5,.95].map(z=>P(z,0)),.045,G);
@@ -351,7 +398,7 @@ function buildMouth(){
     blob('mouth','tonsil',[s*1.72,-.5,-.85],[.26,.46,.3],G)})}
   else{
    put('mouth','floor',grid(20,30,(u,v)=>{const r=u,t=v*Math.PI*2,x=Math.cos(t)*2.45*r,z=1.5+Math.sin(t)*2.6*r;return[x,-.75+.1*r*r,z]}),G);
-   const tg=(u,v)=>{const p=u*Math.PI,t=v*Math.PI*2,z=1.35+2.35*Math.cos(p),w=1.72*Math.sin(p)**.7*(1-.12*Math.cos(p)),x=w*Math.cos(t),s=Math.sin(t);let y=-.32+(s>0?.55:.35)*s*Math.sin(p)**.7+.22*Math.sin(p*.9);if(s>0)y-=.13*Math.exp(-((x/.16)**2))*Math.sin(p);return[x,y,z]},st=split(grid(48,40,tg),(x,y,z)=>z>2.95?'ttip':z<-.25?'troot':'tongue');for(const id in st)put('mouth',id,st[id],G);
+   const tg=(u,v)=>{const p=u*Math.PI,t=v*Math.PI*2,z=1.35+2.35*Math.cos(p),w=1.72*Math.sin(p)**.7*(1-.12*Math.cos(p)),x=w*Math.cos(t),s=Math.sin(t);let y=-.32+(s>0?.55:.35)*s*Math.sin(p)**.7+.22*Math.sin(p*.9);if(s>0)y-=.13*Math.exp(-((x/.16)**2))*Math.sin(p);return[x,y,z]},st=split(grid(72,64,tg),(x,y,z)=>z>2.95?'ttip':z<-.25?'troot':'tongue');for(const id in st)put('mouth',id,st[id],G);
    const top=(z,x)=>{const u=Math.acos(cl((z-1.35)/2.35,-1,1))/Math.PI,w=1.72*Math.sin(u*Math.PI)**.7*(1-.12*Math.cos(u*Math.PI));return tg(u,Math.acos(cl(x/w,-1,1))/Math.PI/2)};
    tubeOf('mouth','sulc',[3.1,2.4,1.7,1,.35].map(z=>top(z,0)),.035,G);
    for(let i=-4;i<=4;i++){const p=top(-.12+Math.abs(i)*.13,i*.22);blob('mouth','vall',[p[0],p[1]+.02,p[2]],[.085,.07,.085],G)}
@@ -377,7 +424,7 @@ const jawF=(x,y,z)=>{const a=Math.abs(x);let d=smax(PD(a,z,4)-.19-.05*ss(-1.9,-2
  d=smin(d,cap3(a,y,z,[1.74,-.6,.08],[1.72,.12,.16],.12),.15);d=smin(d,cap3(a,y,z,[1.75,-.6,-.6],[1.82,-.05,-.78],.12),.15);d=smin(d,cap3(a,y,z,[1.62,.03,-.8],[2.0,.03,-.8],.14),.08);
  return smin(d,eli(x,y,z,[0,-2.3,2.12],[.42,.24,.2]),.2)};
 function snap(f,o,d){const p=[...o];for(let i=0;i<300&&f(...p)>.01;i++)for(let k=0;k<3;k++)p[k]+=d[k]*.015;return p}
-function loft(O1,O2,I1,I2,mid,n,th,arc=0){const L=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);return grid(28,24,(t,v)=>{const w=v*Math.PI*2,u=.5+.5*Math.cos(w),a=L(O1,O2,u),b=L(I1,I2,u),k=4*t*(1-t),e=th*Math.sin(w)*(.25+.75*Math.sqrt(k)),p=L(a,b,t).map((q,i)=>q+mid[i]*k+n[i]*e+(i===1?arc*4*u*(1-u)*(1-t):0));
+function loft(O1,O2,I1,I2,mid,n,th,arc=0){const L=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);return grid(56,48,(t,v)=>{const w=v*Math.PI*2,u=.5+.5*Math.cos(w),a=L(O1,O2,u),b=L(I1,I2,u),k=4*t*(1-t),e=th*Math.sin(w)*(.25+.75*Math.sqrt(k)),p=L(a,b,t).map((q,i)=>q+mid[i]*k+n[i]*e+(i===1?arc*4*u*(1-u)*(1-t):0));
  const q=Math.hypot(p[0]/2.3,(p[1]-1.9)/2.1,(p[2]+1)/2.9),m=arc?1.05+.04*Math.sin(w):1.035;if(q<m&&p[1]>.55){const g=m/q;p[0]*=g;p[1]=1.9+(p[1]-1.9)*g;p[2]=-1+(p[2]+1)*g}return p})}
 let skullDone=false;
 function buildSkull(){skullDone=true;const S='skull';
@@ -387,12 +434,12 @@ function buildSkull(){skullDone=true;const S='skull';
   if(a>.95&&z>.35&&z<1.15&&y<1.75)return y>.05?'sphenoid':'maxilla';if(y>.98&&z>.75-.35*(y-1))return'frontal';
   if(y<2.7&&z<-2.15-.5*y)return'occipital';if(a>1.05&&y<1.55-.35*((z+.9)/1.2)**2&&z<=.5)return'temporal';
   if(y<.35)return z>-.5?'sphenoid':'occipital';return'parietal'};
- const a=split(nets(skullF,-2.65,2.65,-1.2,4.2,-4.1,2.55,.075),reg);for(const k in a)put(S,k,a[k]);
+ const a=split(nets(skullF,-2.65,2.65,-1.2,4.2,-4.1,2.55,.065),reg);for(const k in a)put(S,k,a[k]);
  const jr=(x,y,z)=>{const a=Math.abs(x);if(y>-.28)return z<-.35?'condyle':'coron';if(a<.45&&y<-2.02&&z>1.7)return'chin';if(z<.3&&y<-1.75&&a>1.2)return'angle';if(z<.42&&a>1.25)return y>-.5&&z<-.4?'condyle':y>-.5&&z>-.1?'coron':'ramus';return y>-1.88?'malv':'mbody'};
- const b=split(nets(jawF,-2.3,2.3,-2.75,.4,-1.2,2.5,.06),jr);for(const k in b)put(S,k,b[k]);
+ const b=split(nets(jawF,-2.3,2.3,-2.75,.4,-1.2,2.5,.05),jr);for(const k in b)put(S,k,b[k]);
  [[0,-.95,3,5.3],[1,-1.62,2.82,5.05]].forEach(([k,y,A,B])=>{const G=new THREE.Group();G.scale.setScalar(.345);G.position.set(0,y,.5);models.skull.g.add(G);arch(S,G,k,A,B,()=>k?'lteeth':'uteeth')});
  [-1,1].forEach(s=>{put(S,'plates',loft([s*.5,.0,.42],[s*.55,.0,.1],[s*.5,-.95,.35],[s*.62,-.95,.0],[0,0,0],[1,0,0],.07));
-  const e=snap(skullF,[s*2.6,.28,-1.3],[-s,0,0]);const m=put(S,'meatus',new THREE.TorusGeometry(.12,.05,10,24));m.position.set(...e);m.rotation.y=Math.PI/2;ghost(S,'meatus',e,.16);
+  const e=snap(skullF,[s*2.6,.28,-1.3],[-s,0,0]);const m=put(S,'meatus',new THREE.TorusGeometry(.12,.05,20,56));m.position.set(...e);m.rotation.y=Math.PI/2;ghost(S,'meatus',e,.16);
   blob(S,'disc',[s*1.82,.215,-.77],[.3,.05,.2])});
  tubeOf(S,'hyoid',[[-.62,-2.85,-.1],[-.5,-3,.4],[0,-3.05,.68],[.5,-3,.4],[.62,-2.85,-.1]],.085);
  const M=(id,...q)=>put(S,id,loft(...q)); // muscles and glands: patient's left
@@ -424,7 +471,7 @@ function buildSkull(){skullDone=true;const S='skull';
  N('eca',.05,[-1.95,-.2,-1.12],[-2.22,.4,-1.2],F(-2.2,1.2,-1,1,0),F(-2.2,1.9,-.6,1,0));
  N('maxa',.06,[-1.78,-.8,-1.12],[-1.5,-.5,-.65],[-1.3,-.35,.1],[-.85,-.1,.55]);
  N('fac',.055,[-1.42,-2.3,-1.0],[-1.35,-2.7,-.2],F(-1.5,-2.3,.45,1,0),[-1.35,-1.5,1.1],F(-.95,-.9,1.7,.6,-.8),F(-.5,.1,2.2,0.2,-.98),F(-.35,.85,2.2,0,-1));
- [['iof',io,0],['mfor',mf,-.8],['mdfor',[-1.5,-1.12,-.18],1.57]].forEach(([id,p,ry])=>{const m=put(S,id,new THREE.TorusGeometry(.1,.035,10,24));m.position.set(...p);m.rotation.y=ry;ghost(S,id,p,.13)});
+ [['iof',io,0],['mfor',mf,-.8],['mdfor',[-1.5,-1.12,-.18],1.57]].forEach(([id,p,ry])=>{const m=put(S,id,new THREE.TorusGeometry(.1,.035,20,56));m.position.set(...p);m.rotation.y=ry;ghost(S,id,p,.13)});
 }
 /* ---------- state ---------- */
 let M='tooth',sel='',cutOn=true,xray=false,lay={m:true,n:true,b:true},Q=null,yaw=0,pit=0,zoom=1,pan=[0,0];
@@ -439,22 +486,47 @@ function look(){const ivory=plain();
  const spot=!!(Q&&Q.done);for(const m of cur().meshes){const u=m.userData;if(u.ghost||u.cap)continue;const bone=xray&&kind(u.id)==='b',out=spot&&u.id!==sel&&!u.clip,g=bone||out,t=m.material;if(t.transparent!==g){t.transparent=g;t.depthWrite=!g;t.needsUpdate=true}t.opacity=!g?1:u.id===sel?.9:out?.12:.16}
  anchors();
  if(M==='tooth')paintCap();draw()}
-/* rings that point at small parts */
+/* outline and label for the selected part */
+let lastSel='',pulse0=0;
 let marks=[],tw=null;
-function anchors(){marks=[];$('rings').innerHTML='';if(!sel||(Q&&(Q.setup||Q.i>=Q.l.length)))return;
+function anchors(){if(sel!==lastSel){lastSel=sel;pulse0=performance.now()}marks=[];$('rings').innerHTML='';if(!sel||(Q&&(Q.setup||Q.i>=Q.l.length)))return;
  const n=ids.indexOf(sel)+1;
  if(M==='tooth'&&cutOn&&n&&map.includes(n)){for(const side of[0,1]){let c=0,X=0,Y=0,x0=1e9,x1=-1,y0=1e9,y1=-1;const L=[];
-   for(let j=0;j<CH;j+=2)for(let i=side*CW/2;i<(side+1)*CW/2;i+=2)if(map[j*CW+i]===n){c++;X+=i;Y+=j;L.push(i,j);x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j)}
+   for(let j=0;j<CH;j++)for(let i=side?CW>>1:0;i<(side?CW:CW>>1);i++)if(map[j*CW+i]===n){c++;X+=i;Y+=j;L.push(i,j);x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j)}
    if(c<4)continue;X/=c;Y/=c;let b=0,d=1e9;for(let k=0;k<L.length;k+=2){const e=Math.hypot(L[k]-X,L[k+1]-Y);if(e<d){d=e;b=k}}
    marks.push({p:V(CX+L[b]/CS,CY+(CH-L[b+1])/CS,0),r:Math.hypot(x1-x0,y1-y0)/2/CS})}}
  else{scene.updateMatrixWorld();for(const m of cur().meshes){if(m.userData.id!==sel||m.userData.ghost)continue;const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
    const c=g.boundingSphere.center.clone(),a=g.attributes.position;if(g.type==='TubeGeometry'){let d=1e9,b=0;for(let i=0;i<a.count;i++){const e=Math.hypot(a.getX(i)-c.x,a.getY(i)-c.y,a.getZ(i)-c.z);if(e<d){d=e;b=i}}c.fromBufferAttribute(a,b)}
    marks.push({p:c.applyMatrix4(m.matrixWorld),r:g.boundingSphere.radius*m.matrixWorld.getMaxScaleOnAxis()})}}
  if(marks.length>4){const p=V(0,0,0);marks.forEach(m=>p.add(m.p));p.divideScalar(marks.length);marks=[{p,r:Math.max(...marks.map(m=>m.p.distanceTo(p)+m.r))}]}
- const named=!Q||Q.done;$('rings').innerHTML=marks.map((m,i)=>`<div class="ring" hidden>${named&&!i?`<span>${cur().P[sel][0]}</span>`:''}</div>`).join('')}
-function placeRings(d){const w=stage.clientWidth,h=stage.clientHeight,k=h/2/Math.tan(16*Math.PI/180)/d;[...$('rings').children].forEach((e,i)=>{const m=marks[i];if(!m)return;const v=m.p.clone().project(cam),R=m.r*k,x=(v.x+1)/2*w,y=(1-v.y)/2*h,R2=Math.max(R+9,20);
- e.hidden=R>62||x<0||x>w||y<0||y>h;e.style.width=e.style.height=R2*2+'px';e.style.transform=`translate(${x-R2}px,${y-R2}px)`;
- const l=e.firstElementChild;if(l){const hw=l.offsetWidth/2;l.style.marginLeft=cl(x,hw+8,Math.max(hw+8,w-hw-8))-x+'px'}})}
+ $('rings').innerHTML=marks.length&&(!Q||Q.done)?`<div class="tag" hidden>${cur().P[sel][0]}</div>`:''}
+function labels(d){const w=stage.clientWidth,h=stage.clientHeight,k=h/2/Math.tan(16*Math.PI/180)/d;let small=1e9;marks.forEach(m=>small=Math.min(small,m.r*k));ogap=cl(11-small,1.5,8);
+ const e=$('rings').firstElementChild;if(!e)return;const m=marks[0],v=m.p.clone().project(cam),R=m.r*k,x=(v.x+1)/2*w,y=(1-v.y)/2*h;e.hidden=R>62||x<0||x>w||y<0||y>h;if(e.hidden)return;
+ const a=e.offsetWidth,b=e.offsetHeight;let ty=y-R-ogap-14-b;if(ty<6)ty=y+R+ogap+14;e.style.transform=`translate(${cl(x-a/2,8,Math.max(8,w-a-8))}px,${ty}px)`}
+/* silhouette outline: draw the part as a flat mask, find each pixel's distance to it, then colour a band at a set offset */
+let ogap=2,rtA,rtB;
+const flat=(o,f)=>new THREE.ShaderMaterial({uniforms:o,depthTest:false,depthWrite:false,blending:THREE.NoBlending,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'precision highp float;uniform sampler2D t;uniform vec2 size;vec2 un(vec4 c){c=floor(c*255.+.5);return vec2(c.x*256.+c.y,c.z*256.+c.w);}'+f});
+const seedM=flat({t:{value:null},size:{value:new THREE.Vector2()}},'void main(){vec2 p=floor(gl_FragCoord.xy);gl_FragColor=texture2D(t,gl_FragCoord.xy/size).r>.5?vec4(floor(p.x/256.),mod(p.x,256.),floor(p.y/256.),mod(p.y,256.))/255.:vec4(1.);}');
+const jumpM=flat({t:{value:null},size:{value:new THREE.Vector2()},step_:{value:1}},'uniform float step_;void main(){vec2 p=floor(gl_FragCoord.xy);vec4 b=vec4(1.);float d=1e9;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 g=gl_FragCoord.xy+vec2(float(i),float(j))*step_;if(g.x<0.||g.y<0.||g.x>size.x||g.y>size.y)continue;vec4 c=texture2D(t,g/size);vec2 s=un(c);if(s.x>60000.)continue;float e=distance(s,p);if(e<d){d=e;b=c;}}gl_FragColor=b;}');
+const bandM=flat({t:{value:null},size:{value:new THREE.Vector2()},full:{value:new THREE.Vector2()},px:{value:1},gap:{value:2},pul:{value:-1}},`uniform vec2 full;uniform float px,gap,pul;
+ float band(float d,float a,float b,float w){return smoothstep(a-w,a+w,d)*(1.-smoothstep(b-w,b+w,d));}
+ void main(){vec2 f=gl_FragCoord.xy/full*size;vec2 s=un(texture2D(t,gl_FragCoord.xy/full));if(s.x>60000.)discard;float d=(distance(f,s+.5)-.5)/px,w=.5*size.x/full.x/px;
+ float a=band(d,gap,gap+2.5,w),b=band(d,gap+2.5,gap+5.,w),c=0.;if(pul>=0.)c=band(d,gap+5.+pul*13.,gap+8.+pul*13.,w)*(1.-pul)*.8;
+ float al=max(a+b,c);if(al<.01)discard;gl_FragColor=vec4(mix(vec3(.64,.086,.235),vec3(1.),a/max(a+b+c,.001)),min(al,1.));}`);
+bandM.blending=THREE.NormalBlending;bandM.transparent=true;
+const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),seedM);quad.frustumCulled=false;const flatScene=new THREE.Scene();flatScene.add(quad);
+const maskM=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),maskC=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,clippingPlanes:[clip]});
+const maskK=new THREE.MeshBasicMaterial({color:0,side:THREE.DoubleSide,clippingPlanes:[clip]});
+function outline(){if(!marks.length)return;const pr=R.getPixelRatio(),q=Math.min(1,2/pr),W=Math.max(1,Math.round(cv.width*q)),H=Math.max(1,Math.round(cv.height*q));
+ if(!rtA){const o={minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,generateMipmaps:false};rtA=new THREE.WebGLRenderTarget(W,H,o);rtB=new THREE.WebGLRenderTarget(W,H,o)}
+ if(rtA.width!==W||rtA.height!==H){rtA.setSize(W,H);rtB.setSize(W,H)}
+ const keep=[];for(const m of cur().meshes){keep.push([m,m.visible,m.material]);if(m.userData.cap){m.visible=cutOn;m.material.uniforms.only.value=ids.indexOf(sel)+1}
+  else if(m.userData.id===sel&&!m.userData.ghost)m.material=m.userData.clip?maskC:maskM;else if(m.userData.clip&&cutOn)m.material=maskK;else m.visible=false} // in the cutaway, nearer parts hide what is behind them
+ R.setRenderTarget(rtA);R.clear();R.render(scene,cam);cap.material.uniforms.only.value=0;for(const [m,v,t] of keep){m.visible=v;m.material=t}
+ const pass=(m,from,to)=>{quad.material=m;m.uniforms.t.value=from.texture;m.uniforms.size.value.set(W,H);R.setRenderTarget(to);R.render(flatScene,cam)};
+ let a=rtA,b=rtB;pass(seedM,a,b);[a,b]=[b,a];for(let k=32;k>=1;k/=2){jumpM.uniforms.step_.value=k;pass(jumpM,a,b);[a,b]=[b,a]}
+ const age=performance.now()-pulse0,on=!calm()&&age<2600,u=bandM.uniforms;u.full.value.set(cv.width,cv.height);u.px.value=pr*q;u.gap.value=ogap;u.pul.value=on?(age%1300)/1300:-1;
+ R.autoClear=false;pass(bandM,a,null);R.autoClear=true;if(on)dirty=true}
 const eye=()=>[yaw,pit,zoom,...pan];
 function glide(to){const from=eye();if(calm()){[yaw,pit,zoom,pan[0],pan[1]]=to;draw();return}tw={from,to,t0:performance.now()};draw()}
 function focus(){if(!marks.length)return;const at=V(0,0,0);marks.forEach(m=>at.add(m.p));at.divideScalar(marks.length);const R=Math.max(...marks.map(m=>m.p.distanceTo(at)+m.r)),z=cl(.42*cur().hh/R,1,M==='tooth'?2.8:isT(sel)?1.5:2);
@@ -524,7 +596,7 @@ function quizPanel(){clearTimeout(autoT);const act=h=>{$('act').innerHTML=h;$('a
  const P=cur().P,q=Q.l[Q.i],k=q.k,left=3-Q.tries;
  go.innerHTML=`<div id="bar"><b style="width:${(Q.i+(Q.done?1:0))/n*100}%"></b></div><div class="stat"><span>${Q.i+1} of ${n}</span><span>${Q.streak>1?Q.streak+' in a row':''}</span><span>${Q.score} point${Q.score===1?'':'s'}</span></div>`
  +(Q.done?`<h2>${sw(P[k][1])}${full(M,k)}</h2><p class="${Q.res[Q.i]?'won':''}">${Q.note}</p><p>${P[k][2]}</p><p>${P[k][3]}</p>`
- :`${Q.pick?`<div class="pick"><div class="lens"><canvas id="lens" width="300" height="300" aria-label="Magnified view of your selection. Tap to adjust it."></canvas></div><div>`:''}<h2>Find: ${label(q)}</h2><div class="pips">${[1,2,3].map(i=>`<b class="${i>left?'x':''}"></b>`).join('')}${left===1?'Last try, 1 point':left+' points up for grabs'}</div>${Q.note?`<p>${Q.note}</p>`:''}${Q.pick?'<p class="soft">Tap the circle to adjust.</p></div></div>':''}`)
+ :`${Q.pick?`<div class="pick"><div class="lens"><canvas id="lens" width="372" height="372" aria-label="Magnified view of your selection. Tap to adjust it."></canvas></div><div>`:''}<h2>Find: ${label(q)}</h2><div class="pips">${[1,2,3].map(i=>`<b class="${i>left?'x':''}"></b>`).join('')}${left===1?'Last try, 1 point':left+' points up for grabs'}</div>${Q.note?`<p>${Q.note}</p>`:''}${Q.pick?'<p class="soft">Tap the circle to adjust.</p></div></div>':''}`)
  +(Q.done?''
  :Q.pick?''
  :Q.tries===2?`<p><b>Hint:</b> ${q.n?'The first digit is the quadrant: 1 upper right, 2 upper left, 3 lower left, 4 lower right. The second counts back from the midline.':P[k][2]}</p>`
@@ -571,7 +643,7 @@ function answer(id){const q=Q.l[Q.i];if(!q||Q.done||!id)return;
 const ray=new THREE.Raycaster();
 function hit(px,py){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(px-r.left)/r.width*2-1,y:1-(py-r.top)/r.height*2},cam);
  let bone=null;for(const h of ray.intersectObjects(cur().meshes.filter(m=>m.visible))){const u=h.object.userData;
-  if(u.cap){const i=Math.floor((h.point.x-CX)*CS),j=CH-1-Math.floor((h.point.y-CY)*CS),m=map[j*CW+i];if(m&&!off(ids[m-1]))return{id:ids[m-1],p:h.point.toArray()};continue}
+  if(u.cap){const m=pick2(h.point.x,h.point.y);if(m&&!off(m))return{id:m,p:h.point.toArray()};continue}
   if(u.clip&&cutOn&&h.point.z>-.001)continue;const o={id:u.id,p:h.point.toArray()};if(xray&&kind(u.id)==='b'){bone=bone||o;continue}return o}return bone}
 function tap(x,y,fine){const h=hit(x,y);if(!Q)return choose(!h||h.id===sel?'':h.id);if(Q.setup||Q.done||Q.i>=Q.l.length)return;
  const c=h?[h]:[];for(const r of fine?[2,4]:[6,12])for(let a=0;a<8;a++){const n=hit(x+r*Math.cos(a*.785),y+r*Math.sin(a*.785));if(n&&!c.some(q=>q.id===n.id))c.push(n)}
@@ -602,8 +674,8 @@ function frame(){requestAnimationFrame(frame);if(tw){const e=cl((performance.now
  const o=new THREE.Vector3(Math.sin(-yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)),r=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw)),up=new THREE.Vector3().crossVectors(o,r);
  const at=new THREE.Vector3(...c.c).addScaledVector(r,pan[0]).addScaledVector(up,pan[1]);
  camD=d;cam.position.copy(at).addScaledVector(o,d);cam.near=Math.max(.05,d-9);cam.far=d+12;cam.updateProjectionMatrix();cam.lookAt(at);cam.updateMatrixWorld();
- const L=$('lens');if(L&&Q&&Q.pt){const p=project(),w=stage.clientWidth,h=stage.clientHeight;cam.setViewOffset(w,h,p[0]-SPAN/2,p[1]-SPAN/2,SPAN,SPAN);R.render(scene,cam);const g=L.getContext('2d');g.clearRect(0,0,300,300);g.drawImage(cv,0,0,300,300);cam.clearViewOffset()}
- R.render(scene,cam);placeRings(d)}
+ const L=$('lens');if(L&&Q&&Q.pt){const p=project(),w=stage.clientWidth,h=stage.clientHeight;cam.setViewOffset(w,h,p[0]-SPAN/2,p[1]-SPAN/2,SPAN,SPAN);const S=Math.min(372,cv.height,cv.width),r=S/R.getPixelRatio();R.setViewport(0,0,r,r);R.render(scene,cam);const g=L.getContext('2d');g.clearRect(0,0,372,372);g.drawImage(cv,0,cv.height-S,S,S,0,0,372,372);R.setViewport(0,0,w,h);cam.clearViewOffset()}
+ R.render(scene,cam);labels(d);outline()}
 const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;draw()});
 setTimeout(()=>{buildTooth();toothMarks();buildMouth();scene.add(models.tooth.g,models.mouth.g,models.skull.g);setJaw();
  const boot=s=>{if(s&&s.M){if(s.Q&&s.Q.v!==2)s.Q={v:2,setup:true};qlen=s.qlen||qlen;M=s.M;cutOn=s.cutOn;$('jaw').value=s.jaw;setJaw();Q=s.Q;sel=s.sel;xray=!!s.xray;lay=s.lay||lay;(s.hidden||[]).forEach(h=>hidden.add(h))}view();sync();msg.hidden=true;ro.observe(stage);frame()};
@@ -611,5 +683,24 @@ setTimeout(()=>{buildTooth();toothMarks();buildMouth();scene.add(models.tooth.g,
  H&&H.ready?H.ready(boot):boot(H&&H.data)},30);
 window.__t={tap,hit,get Q(){return Q}};
 }
+}
+</script>
+<style>
+#a2hs{width:100%;margin-top:10px}#find[hidden]+#a2hs{display:none}
+#a2hs-help{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);max-width:340px;padding:22px}
+#a2hs-help::backdrop{background:#0008}#a2hs-help ol{margin:12px 0 18px;padding-left:22px}#a2hs-help li{margin:8px 0}#a2hs-help button{width:100%}
+</style>
+<dialog id="a2hs-help" aria-labelledby="a2hs-title"><h2 id="a2hs-title">Add to Home Screen</h2>
+<ol><li>Tap the <b>Share</b> button (a square with an upward arrow). In some versions of Safari it is inside the <b>•••</b> menu.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
+<form method="dialog"><button class="main">Got it</button></form></dialog>
+<script>
+{
+// iPadOS reports itself as a Mac, so touch support is what tells them apart.
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const installed=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+const open=document.getElementById('a2hs');
+// iOS has no API for installing a page, so the button can only show the steps.
+open.hidden=!ios||installed;
+open.onclick=()=>document.getElementById('a2hs-help').showModal();
 }
 </script></body></html>
