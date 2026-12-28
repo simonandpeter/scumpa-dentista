@@ -588,7 +588,7 @@ const TOPICS={
  names:['Name that tooth','Find each tooth by name',()=>of('mouth',isT)],
  fdi:['Tooth numbers','FDI system, such as 36',()=>of('mouth',isT).map(q=>({...q,n:1}))],
  gums:['Gums and support','What holds a tooth in',()=>[...pickT(['gum','inter','free','sulcus','je','mucosa','pdl','cementum','bone','lamina','crest','cej','furc']),...of('mouth',k=>['ugum','lgum','ulf','llf'].includes(k))]],
- soft:['Soft tissues','Tongue, palate, throat',()=>of('mouth',k=>!isT(k))],
+ soft:['Soft tissues (mouth, no teeth)','Tongue, palate, throat',()=>of('mouth',k=>!isT(k))],
  bones:['Bones','Skull and jaw landmarks',()=>of('skull',k=>SKULL[k][4]==='b'||['mfor','iof','mdfor'].includes(k))],
  muscles:['Muscles and glands','Chewing and saliva',()=>of('skull',k=>SKULL[k][4]==='m')],
  nerves:['Nerves and vessels','Key for anaesthetics',()=>[...of('skull',k=>SKULL[k][4]==='n'&&!['mfor','iof','mdfor'].includes(k)),...pickT(['nerve','artery','vein','foramen'])]],
