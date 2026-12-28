@@ -120,11 +120,10 @@ h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
 #hello[data-look=speed] span{font-style:italic;-webkit-text-stroke:10px #3a0f1f;animation:slam .5s .12s cubic-bezier(.2,1.8,.4,1) backwards}
 @keyframes cutin{from{transform:rotate(-5deg) scaleY(0)}}
 
-#hello[data-look=shout] div{--burst:polygon(98.8% 50.0%,87.5% 54.6%,96.6% 61.5%,85.2% 63.4%,94.0% 73.1%,80.6% 71.1%,84.0% 80.1%,74.1% 77.2%,76.2% 88.0%,67.5% 83.3%,66.8% 94.2%,59.0% 86.4%,55.9% 98.8%,50.0% 87.8%,44.1% 98.6%,41.3% 85.1%,33.7% 92.9%,33.1% 82.2%,23.9% 87.9%,25.1% 78.2%,13.7% 82.1%,19.8% 70.9%,9.0% 71.5%,16.1% 62.9%,5.7% 60.9%,12.4% 54.6%,3.0% 50.0%,13.6% 45.6%,3.9% 38.6%,14.8% 36.7%,7.8% 27.9%,18.9% 28.5%,16.1% 19.9%,25.9% 22.9%,23.2% 11.1%,32.6% 16.9%,33.9% 7.5%,41.2% 14.2%,44.5% 4.7%,50.0% 13.7%,55.7% 2.9%,58.9% 13.9%,66.7% 6.0%,67.3% 17.1%,77.9% 9.5%,74.8% 22.0%,84.4% 19.5%,81.2% 28.5%,94.1% 26.9%,84.4% 37.0%,97.2% 38.4%,86.7% 45.5%);width:min(98vw,820px);min-height:min(74vw,440px);padding:0 17%;animation:burst .45s cubic-bezier(.2,1.9,.4,1) backwards,shake .28s .42s linear 2}
-#hello[data-look=shout] div::before{content:"";background:#14060b;clip-path:var(--burst)}
-#hello[data-look=shout] div::after{content:"";inset:12px;background:radial-gradient(circle,#ffb400 28%,#ffb40000 32%) 0 0/14px 14px,radial-gradient(#fff 35%,#ffe98a 72%);clip-path:var(--burst)}
-#hello[data-look=shout] span{font-size:clamp(28px,7.4vw,60px);color:#14060b;-webkit-text-stroke:9px #fff;transform:rotate(-4deg)}
-@keyframes burst{from{transform:scale(0) rotate(-25deg)}}
+#hello[data-look=panel] div{width:min(84vw,740px);min-height:min(56vw,320px);padding:30px 6%;transform:rotate(3deg);border:7px solid #14060b;background:linear-gradient(112deg,#ff2f68 58%,#ff6a4d 58.3%);box-shadow:0 0 0 6px #fff,20px 20px 0 6px #19d3e6;animation:stamp .34s cubic-bezier(.3,1.3,.5,1) backwards,shake .26s .34s linear 2}
+#hello[data-look=panel] div::before{content:"";background:radial-gradient(circle,#ffd0dc 34%,#ffd0dc00 38%) 0 0/16px 16px;-webkit-mask:linear-gradient(to top left,#000,#0000 52%);mask:linear-gradient(to top left,#000,#0000 52%)}
+#hello[data-look=panel] span{-webkit-text-stroke:11px #14060b;transform:rotate(-5deg);animation:slam .42s .22s cubic-bezier(.2,1.8,.4,1) backwards}
+@keyframes stamp{from{transform:rotate(-16deg) scale(2.6);opacity:0}}
 @keyframes shake{25%{transform:translate(7px,-5px) rotate(1.5deg)}75%{transform:translate(-7px,5px) rotate(-1.5deg)}}
 
 #hello[data-look=sparkle] div{width:min(92vw,680px);min-height:min(70vw,380px);padding:0 9%;border-radius:50%;background:radial-gradient(closest-side,#ff9fd0 0 45%,#b98cffcc 72%,#b98cff00);animation:bloom .7s ease-out backwards}
@@ -157,7 +156,7 @@ h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
 {
 const HOUR=36e5,SHOW=3000,MIN=500,LOAD_LIMIT=10000,KEY='dental-seen';
 const LINES=['Bine ai venit, Soffia ;)','Good luck, darling','Noroc, scumpete','Fia, no fear.','Fear the Fia >.<','Have a good day, sunshine','Dentist, here I come',"Bet you can't get 100% ;P",'Go get it sweetie <3'];
-const LOOKS=['speed','shout','sparkle','slash','plunge'];
+const LOOKS=['speed','panel','sparkle','slash','plunge'];
 const box=document.getElementById('hello');
 const stamp=()=>{try{localStorage.setItem(KEY,Date.now())}catch(e){}};
 const away=()=>{try{return Date.now()-(+localStorage.getItem(KEY)||0)>HOUR}catch(e){return true}};
