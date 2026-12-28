@@ -137,24 +137,20 @@ h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
 @keyframes fromright{from{transform:translateX(100%)}}
 @keyframes dash{from{transform:rotate(-6deg) translateX(110vw) skewX(-40deg)}}
 
-#hello[data-look=party] div{width:min(96vw,860px);min-height:min(100vw,520px);padding:0 5%}
-#hello[data-look=party] div::before{content:"";inset:50% auto auto 50%;width:150vmax;height:150vmax;margin:-75vmax;background:repeating-conic-gradient(#ff5fa2 0 12deg,#ffb52e 12deg 24deg,#7c5cff 24deg 36deg);-webkit-mask:radial-gradient(#000 12%,#0000 58%);mask:radial-gradient(#000 12%,#0000 58%);animation:sunburst 9s linear infinite,flash .35s ease-out backwards}
-#hello[data-look=party] div::after{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff4d7e' stroke='%23fff' stroke-width='2' d='M12 20C2 13 1 8 3 4.500S10 2 12 6c2-4 7-4 9-1.500S22 13 12 20z'/%3E%3C/svg%3E") 8% 30%/46px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff4d7e' stroke='%23fff' stroke-width='2' d='M12 20C2 13 1 8 3 4.500S10 2 12 6c2-4 7-4 9-1.500S22 13 12 20z'/%3E%3C/svg%3E") 27% 82%/34px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff4d7e' stroke='%23fff' stroke-width='2' d='M12 20C2 13 1 8 3 4.500S10 2 12 6c2-4 7-4 9-1.500S22 13 12 20z'/%3E%3C/svg%3E") 50% 12%/30px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff4d7e' stroke='%23fff' stroke-width='2' d='M12 20C2 13 1 8 3 4.500S10 2 12 6c2-4 7-4 9-1.500S22 13 12 20z'/%3E%3C/svg%3E") 72% 90%/52px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff4d7e' stroke='%23fff' stroke-width='2' d='M12 20C2 13 1 8 3 4.500S10 2 12 6c2-4 7-4 9-1.500S22 13 12 20z'/%3E%3C/svg%3E") 93% 38%/40px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff4d7e' stroke='%23fff' stroke-width='2' d='M12 20C2 13 1 8 3 4.500S10 2 12 6c2-4 7-4 9-1.500S22 13 12 20z'/%3E%3C/svg%3E") 16% 62%/24px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill='%23ff4d7e' stroke='%23fff' stroke-width='2' d='M12 20C2 13 1 8 3 4.500S10 2 12 6c2-4 7-4 9-1.500S22 13 12 20z'/%3E%3C/svg%3E") 84% 66%/26px no-repeat;animation:floatup 3s ease-out backwards}
-#hello[data-look=party] span{font-size:clamp(40px,11.5vw,92px);-webkit-text-stroke:12px #2a0f45}
-#hello[data-look=party] b{display:inline-block;white-space:nowrap}
-#hello[data-look=party] i{display:inline-block;font-style:normal;color:hsl(calc(var(--n)*47 + 45) 100% 72%);animation:drop .55s calc(var(--n)*28ms + .1s) cubic-bezier(.3,1.7,.5,1) backwards,jump .5s calc(var(--n)*45ms + 1.4s) ease-in-out 2 alternate}
-@keyframes sunburst{to{transform:rotate(1turn)}}
-@keyframes flash{from{opacity:0}}
-@keyframes floatup{from{transform:translateY(60vh);opacity:0}30%{opacity:1}to{transform:translateY(-34px)}}
-@keyframes drop{from{transform:translateY(-70vh) rotate(-50deg)}}
-@keyframes jump{to{transform:translateY(-18px) rotate(6deg)}}
+#hello[data-look=plunge] div{width:190vmax;padding:44px 0;transform:rotate(26deg)}
+#hello[data-look=plunge] div::before{content:"";background:repeating-linear-gradient(60deg,#5a26d6 0 28px,#7440f5 28px 56px) 0 0/194px 100%;border:solid #c8ff3e;border-width:9px 0;animation:shoot .4s cubic-bezier(.1,.9,.3,1) backwards}
+#hello[data-look=plunge] div::after{content:"";inset:-34px 0;background:linear-gradient(#ff4d9e 0 0) 0 0/100% 15px no-repeat,linear-gradient(#ff4d9e 0 0) 0 100%/100% 15px no-repeat;animation:shoot .4s .14s cubic-bezier(.1,.9,.3,1) backwards}
+#hello[data-look=plunge] span{width:min(84vw,900px);font-style:italic;-webkit-text-stroke:11px #1c0a4a;animation:ride .6s .24s cubic-bezier(.15,1.25,.35,1) backwards,settle .35s .84s ease-in-out 2 alternate}
+@keyframes shoot{from{transform:translateX(-100%)}}
+@keyframes ride{from{transform:translateX(-110vmax) skewX(35deg)}}
+@keyframes settle{to{transform:scale(1.07)}}
 </style>
 <div id="hello" role="status" hidden></div>
 <script>
 {
 const HOUR=36e5,SHOW=3000,MIN=500,LOAD_LIMIT=10000,KEY='dental-seen';
 const LINES=['Bine ai venit, Soffia ;)','Good luck, darling','Noroc, scumpete','Fia, no fear.','Fear the Fia >.<','Have a good day, sunshine','Dentist, here I come',"Bet you can't get 100% ;P",'Go get it sweetie <3'];
-const LOOKS=['speed','shout','sparkle','slash','party'];
+const LOOKS=['speed','shout','sparkle','slash','plunge'];
 const box=document.getElementById('hello');
 const stamp=()=>{try{localStorage.setItem(KEY,Date.now())}catch(e){}};
 const away=()=>{try{return Date.now()-(+localStorage.getItem(KEY)||0)>HOUR}catch(e){return true}};
@@ -162,14 +158,9 @@ const away=()=>{try{return Date.now()-(+localStorage.getItem(KEY)||0)>HOUR}catch
 const pick=(key,list)=>{let last;try{last=localStorage.getItem(key)}catch(e){}
  const rest=list.filter(x=>x!==last),x=rest[Math.random()*rest.length|0];try{localStorage.setItem(key,x)}catch(e){}return x};
 const dim=()=>{box.replaceChildren();box.classList.remove('bye');box.hidden=false};
-// Each word is kept whole, so a line can only wrap between words.
-function letters(el,line){let n=0;line.split(' ').forEach((word,w)=>{const b=document.createElement('b');
- for(const c of word){const i=document.createElement('i');i.textContent=c;i.style.setProperty('--n',n++);b.append(i)}
- el.append(w?' ':'',b)})}
 function pop(){
  const band=document.createElement('div'),text=document.createElement('span'),t0=performance.now();
- const line=pick('dental-line',LINES);box.dataset.look=pick('dental-look',LOOKS);
- if(box.dataset.look==='party')letters(text,line);else text.textContent=line;band.append(text);box.append(band);
+ text.textContent=pick('dental-line',LINES);box.dataset.look=pick('dental-look',LOOKS);band.append(text);box.append(band);
  const close=()=>{clearTimeout(timer);box.onclick=null;box.classList.add('bye');setTimeout(()=>{box.hidden=true},250)};
  let timer=setTimeout(close,SHOW);
  box.onclick=()=>{clearTimeout(timer);timer=setTimeout(close,Math.max(0,MIN-(performance.now()-t0)))};
@@ -194,8 +185,8 @@ const $=i=>document.getElementById(i), msg=$('msg');
 const TOOTH={
  enamel:['Enamel','#f7f4ea','The hard outer shell of the crown, about 96% mineral by weight. It is the hardest tissue in the body.','It has no living cells once the tooth has erupted, so it cannot regrow. Acid starts dissolving it at around pH 5.5.'],
  dentine:['Dentine','#f2c14e','The living bulk of the tooth beneath enamel and cementum. Microscopic tubules run through it towards the pulp.','Exposed tubules let cold and sweet things trigger sharp sensitivity. Decay spreads faster here than in enamel.'],
- pulp:['Pulp chamber','#e2435f','The soft core inside the crown, holding nerves, blood vessels and the cells that make dentine. Its peaks under the cusps are called pulp horns.','Swelling has nowhere to go inside hard walls, which is part of why an inflamed pulp can hurt so much.'],
- canal:['Root canals','#ff8a4c','Narrow channels carrying pulp tissue from the chamber down to each root tip.','Root canal treatment cleans, shapes and seals these spaces. Real canals often branch and vary in number.'],
+ pulp:['Pulp chamber','#e2435f','The space inside the crown that holds the pulp: nerves, blood vessels and the cells that make dentine. Its peaks under the cusps are called pulp horns.','Swelling has nowhere to go inside hard walls, which is part of why an inflamed pulp can hurt so much.'],
+ canal:['Root canals','#ff8a4c','Narrow channels carrying pulp tissue from the chamber down to each root tip.','Root canal treatment cleans, shapes and seals these spaces. One canal per root is drawn here, but the mesial root of a lower first molar usually has two.'],
  cementum:['Cementum','#2fa79b','A thin, bone-like layer covering the root. The periodontal ligament fibres anchor into it.','It is softer than enamel, so roots exposed by gum recession wear and decay more easily.'],
  pdl:['Periodontal ligament','#8a63dc','Fibres that suspend the tooth in its socket, joining cementum to bone.','It cushions biting forces and senses pressure. Orthodontics works because bone remodels around this ligament.'],
  gum:['Attached gingiva','#ea6a86','Firm gum bound tightly to the bone and root beneath it, on the cheek and tongue sides of the teeth. Shown in rose. Spin the model around to see it.','Plaque causes gingivitis, inflammation of the gum, which is reversible before bone is lost.'],
@@ -207,11 +198,11 @@ const TOOTH={
  odj:['Dentino-enamel junction','#d98a1f','The scalloped boundary where enamel meets dentine.','Once decay has made a cavity, it can spread sideways through the softer dentine here, undermining the enamel above.'],
  odonto:['Odontoblast layer','#ff9fb0','Cells lining the outer edge of the pulp. They lay down dentine throughout life.','They respond to slow decay or wear by building extra (tertiary) dentine to protect the pulp.'],
  horn:['Pulp horn','#b3123c','A peak of the pulp reaching up beneath a cusp.','Pulp horns are the part most easily exposed when drilling a deep cavity, especially in young teeth.'],
- acc:['Accessory canal','#ff5a1f','A small side branch running from the main canal to the root surface.','These are hard to clean, so they can let infection pass between pulp and ligament.'],
+ acc:['Accessory canal','#ff5a1f','A small side branch running from the main canal to the root surface.','They link pulp and ligament, so infection can pass between the two, and they are hard to clean during root canal treatment.'],
  lamina:['Lamina dura','#f3e6bd','The thin plate of dense bone lining the socket.','It shows as a white line on X-rays. A break in it can suggest infection or bone loss.'],
  crest:['Alveolar crest','#a88f5c','The top edge of the bone around the tooth, normally about 1–2 mm below the cemento-enamel junction.','Dentists compare its height on X-rays to track periodontitis.'],
  inter:['Interdental gingiva','#8fe0bf','The gum filling the space between neighbouring teeth. It rises into a small peak, the interdental papilla. Shown in mint.','Plaque often collects here first because a toothbrush cannot reach it, which is why cleaning between teeth matters.'],
- free:['Free gingiva','#ff6f9c','The unattached collar of gum forming the outer wall of the sulcus. Its edge is the gingival margin.','Recession is when this margin moves down and exposes the root.'],
+ free:['Free gingiva','#ff6f9c','The unattached collar of gum forming the outer wall of the sulcus. Its edge is the gingival margin.','Recession is when this margin moves towards the root tip and exposes the root.'],
  sulcus:['Gingival sulcus','#4a2a6b','The shallow groove between the free gum and the tooth.','A periodontal probe measures its depth. Readings of 4 mm or more usually indicate a pocket.'],
  je:['Junctional epithelium','#ffd0a8','The seal attaching gum to the tooth at the base of the sulcus.','In periodontitis this seal migrates down the root, forming a pocket.'],
  mucosa:['Alveolar mucosa','#c93f5e','Loose, darker, movable tissue below the attached gum.','The line where it meets attached gum is called the mucogingival junction. Spin the model around to see it.'],
@@ -223,8 +214,8 @@ const SUB={odonto:'pulp',horn:'pulp',odj:'enamel',lamina:'bone',crest:'bone',fre
 const T=[ // name, class colour, function, [upper width, lower width], eruption u/l, roots u/l
  ['central incisor','#6cc5e8','Cuts food with a thin, straight edge.',[.85,.53],['7–8','6–7'],['1','1']],
  ['lateral incisor','#6cc5e8','Cuts food beside the central incisor. Upper laterals vary a lot in shape and are sometimes missing.',[.65,.58],['8–9','7–8'],['1','1']],
- ['canine','#f2a93b','Pierces and tears with a single pointed cusp. It usually has the longest root in the mouth and guides side-to-side jaw movement.',[.75,.69],['11–12','9–10'],['1','1']],
- ['first premolar','#7fc36a','Holds and crushes food, bridging the jobs of the canine and molars.',[.7,.7],['10–11','10–12'],['usually 2','1']],
+ ['canine','#f2a93b','Pierces and tears with a single pointed cusp. Canines have very long roots (the upper canine’s is usually the longest in the mouth) and guide side-to-side jaw movement.',[.75,.69],['11–12','9–10'],['1','1']],
+ ['first premolar','#7fc36a','Holds and crushes food, bridging the jobs of the canine and molars.',[.7,.7],['10–11','10–12'],['often 2, sometimes 1','1']],
  ['second premolar','#7fc36a','Crushes and grinds food in front of the molars.',[.68,.71],['10–12','11–12'],['usually 1','1']],
  ['first molar','#c58be6','The main grinding tooth, and often the first permanent tooth to erupt. Its deep grooves make it prone to early decay.',[1.02,1.1],['6–7','6–7'],['3','2']],
  ['second molar','#c58be6','Grinds food behind the first molar.',[.95,1.04],['12–13','11–13'],['3','2']],
@@ -233,7 +224,7 @@ const MOUTH={
  ugum:['Upper gingiva','#f0899c','Gum covering the upper alveolar bone and sealing around each tooth.','Healthy gum is firm and does not bleed with gentle brushing. Natural pigmentation varies between people.'],
  lgum:['Lower gingiva','#e67489','Gum covering the lower alveolar bone and sealing around each tooth.','Tartar builds readily behind the lower front teeth, near the salivary duct openings.'],
  hard:['Hard palate','#f4b79f','The bony front of the roof of the mouth, separating it from the nose.','The tongue presses against it when you swallow and form many speech sounds.'],
- soft:['Soft palate','#d9566f','The muscular back of the roof of the mouth. It lifts to seal off the nose when you swallow.','Its muscles are also involved in snoring.'],
+ soft:['Soft palate','#d9566f','The muscular back of the roof of the mouth. It lifts to seal off the nose when you swallow.','It can vibrate during sleep, a common source of snoring.'],
  uvula:['Uvula','#ad2f4d','The small tag hanging from the middle of the soft palate.','It should rise in the midline when someone says “ah”. Deviation can point to a nerve problem.'],
  tongue:['Tongue body (dorsum)','#e2435f','A muscular organ for moving food, tasting, swallowing and speech.','Its sides are a common site for oral cancer, so dentists check them during an examination.'],
  floor:['Floor of the mouth','#a8475e','The soft tissue under the tongue, where the submandibular salivary ducts open.','Dentists check here too. Infection in this space can become a serious airway emergency.'],
@@ -242,14 +233,14 @@ const MOUTH={
  vall:['Circumvallate papillae','#ffd34d','Large, round, taste-bud-bearing papillae in a V shape near the back of the tongue.','There are usually about 8–12. People sometimes mistake them for growths.'],
  sulc:['Median sulcus','#7d1430','The shallow groove along the midline of the tongue.','It marks where the two halves of the tongue fused during development.'],
  lingf:['Lingual frenulum','#ffc2c9','The fold tying the underside of the tongue to the floor of the mouth.','When short or tight it can restrict movement, known as tongue-tie.'],
- carun:['Sublingual caruncles','#ffe11a','Two small bumps beside the frenulum where the submandibular ducts open.','Saliva pooling here explains the tartar behind lower front teeth. Stones can lodge in these ducts.'],
+ carun:['Sublingual caruncles','#ffe11a','Two small bumps beside the frenulum where the submandibular ducts open.','Fresh saliva flowing from here helps explain why tartar builds up behind the lower front teeth. Stones can lodge in these ducts.'],
  raphe:['Median palatine raphe','#fff1d6','The ridge along the midline of the hard palate.','It lies over the suture joining the two halves of the palate. A bony lump here is often a harmless torus.'],
  rugae:['Palatine rugae','#c9785e','Ridges across the front of the hard palate.','They help grip food, and their pattern is distinctive enough to have been studied for identification.'],
  incp:['Incisive papilla','#b5179e','The small pad just behind the upper central incisors.','It covers the incisive foramen, where the nasopalatine nerve emerges. It is a landmark for anaesthetic injections.'],
  ulf:['Upper labial frenum','#ffd9de','The midline fold joining the upper lip to the gum.','A low, thick one can be associated with a gap between the front teeth.'],
  llf:['Lower labial frenum','#ffc9d1','The midline fold joining the lower lip to the gum.','A high attachment may pull on the gum and make cleaning harder.'],
  tuber:['Maxillary tuberosity','#e8a87c','The rounded end of the upper jaw behind the last molar.','It is a landmark for dentures and for posterior superior alveolar nerve blocks.'],
- pad:['Retromolar pad','#d97f59','The soft pad behind the last lower molar.','Lower dentures extend onto it, and it guides the height of the artificial bite.'],
+ pad:['Retromolar pad','#d97f59','The soft pad behind the last lower molar.','Lower dentures extend onto it, and it helps set the level of their biting surface.'],
  pga:['Palatoglossal arch','#ff5d73','The front fold running from soft palate to tongue.','It marks the boundary between mouth and throat.'],
  ppa:['Palatopharyngeal arch','#8c2f5b','The rear fold running from soft palate to the throat wall.','The palatine tonsil sits between this and the palatoglossal arch.'],
  tonsil:['Palatine tonsil','#ffb347','Lymphoid tissue on each side of the throat, between the two arches.','Tonsils swell in tonsillitis. A lasting difference in size between sides should be checked.']};
@@ -263,7 +254,7 @@ const SKULL={
  zygo:['Zygomatic bone','#f0a35e','The cheekbone. Its process joins the temporal bone to form the zygomatic arch.','Masseter begins along the arch. Cheekbone fractures can restrict mouth opening.','b'],
  maxilla:['Maxilla','#f2d64b','The upper jaw. It holds the upper teeth and forms most of the hard palate.','The maxillary sinus sits above the back teeth, so sinusitis can feel like toothache.','b'],
  nasal:['Nasal bones','#7fd0c0','Two small bones forming the bridge of the nose.','They are among the most commonly broken facial bones.','b'],
- plates:['Pterygoid plates','#9d7fe0','Two downward plates of the sphenoid on each side, behind the maxilla.','The pterygoid muscles arise here. Use X-ray to see them.','b'],
+ plates:['Pterygoid plates','#9d7fe0','Two downward plates of the sphenoid on each side, behind the maxilla.','Drawn here as one sheet per side. The pterygoid muscles arise here. Use X-ray to see them.','b'],
  mbody:['Body of the mandible','#8ecae6','The horizontal, horseshoe-shaped part of the lower jaw.','The inferior alveolar nerve runs in a canal through it, which matters for implants and extractions.','b'],
  malv:['Alveolar process of the mandible','#bde0fe','The ridge of the lower jaw that holds the tooth sockets.','It shrinks after teeth are lost.','b'],
  chin:['Mental protuberance','#4aa3df','The point of the chin.','A blow here can pass force up to the jaw joints and fracture a condyle.','b'],
@@ -288,18 +279,19 @@ const SKULL={
  parotid:['Parotid gland','#ffd166','The largest salivary gland, in front of the ear and over the masseter.','The facial nerve passes through it, so parotid tumours or misplaced anaesthetic can weaken the face.','m'],
  pduct:['Parotid duct','#f77f00','Carries parotid saliva across masseter and through buccinator.','It opens opposite the upper second molar.','m'],
  subm:['Submandibular gland','#e9c46a','Sits beneath the back of the jaw and makes most resting saliva.','Most salivary stones form in this gland or its duct.','m'],
- subl:['Sublingual gland','#f4a261','The smallest major salivary gland, just under the floor of the mouth.','It drains through many tiny ducts beside the tongue.','m'],
+ subl:['Sublingual gland','#f4a261','The smallest major salivary gland, just under the floor of the mouth.','It drains through many tiny ducts that open under the tongue.','m'],
  gang:['Trigeminal ganglion','#fff200','The sensory hub of cranial nerve V, where its three divisions separate.','Trigeminal neuralgia causes brief, electric-shock-like facial pain and is sometimes mistaken for toothache.','n'],
  v1:['Ophthalmic nerve (V1)','#b8f35a','Sensory supply to the forehead, upper eyelid and front of the scalp.','It reaches the forehead through the supraorbital notch.','n'],
  v2:['Maxillary nerve (V2)','#4cc9f0','Sensory supply to the upper teeth, palate and mid-face. It continues as the infraorbital nerve.','It is purely sensory.','n'],
- sup:['Superior alveolar nerves','#48bfe3','Branches of V2 (posterior, middle and anterior) to the upper teeth and gums.','The middle branch is absent in many people, which affects how upper premolars are numbed.','n'],
+ sup:['Superior alveolar nerves','#48bfe3','Branches of V2 (posterior, middle and anterior) to the upper teeth and the gum on their cheek side. The palate side is supplied by the greater palatine and nasopalatine nerves.','The middle branch is absent in many people, which affects how upper premolars are numbed.','n'],
  v3:['Mandibular nerve (V3)','#f9c80e','The largest division. It carries sensation from the lower face and powers the chewing muscles.','It is the only trigeminal division with motor fibres.','n'],
- ian:['Inferior alveolar nerve','#ff9f1c','A branch of V3 entering the mandibular foramen and running inside the lower jaw to supply the lower teeth.','It is the nerve targeted in a lower jaw block, and the one at risk when removing lower wisdom teeth.','n'],
- mental:['Mental nerve','#fb6f92','The end branch leaving the mental foramen to supply the lower lip and chin.','That is why your lip goes numb after a lower jaw block.','n'],
+ ian:['Inferior alveolar nerve','#ff9f1c','A branch of V3 entering the mandibular foramen and running inside the lower jaw to supply the lower teeth.','It is the nerve targeted in a lower jaw block. It and the lingual nerve are both at risk when lower wisdom teeth are removed.','n'],
+ mental:['Mental nerve','#fb6f92','An end branch of the inferior alveolar nerve, leaving the mental foramen to supply the lower lip and chin.','That is why your lip goes numb after a lower jaw block.','n'],
  lingual:['Lingual nerve','#9ef01a','A branch of V3 carrying general sensation from the front two thirds of the tongue.','It runs very close to the lower wisdom tooth. Taste fibres join it from the facial nerve.','n'],
  vii:['Facial nerve (VII)','#c77dff','Powers the muscles of facial expression through five groups of branches.','They are the temporal, zygomatic, buccal, marginal mandibular and cervical branches.','n'],
  eca:['External carotid artery','#9d0208','The main artery supplying the face, jaws and scalp.','It ends behind the jaw by dividing into the maxillary and superficial temporal arteries.','n'],
- maxa:['Maxillary artery','#e01e37','A deep branch supplying the teeth, jaws and chewing muscles.','It gives off the inferior alveolar artery. Aspirating before injecting helps avoid vessels in this region.','n'],
+ sta:['Superficial temporal artery','#c9184a','The upper end branch of the external carotid, climbing in front of the ear to the temple and scalp.','You can feel its pulse just in front of the ear.','n'],
+ maxa:['Maxillary artery','#e01e37','A deep branch supplying the teeth, jaws and chewing muscles.','It gives off the inferior alveolar artery. Aspirating before injecting helps avoid injecting into a vessel.','n'],
  fac:['Facial artery','#ff4d6d','Crosses the lower border of the jaw and climbs towards the inner corner of the eye.','You can feel its pulse at the jaw edge just in front of masseter.','n'],
  mfor:['Mental foramen','#1d3557','The opening on the outer jaw, usually near the lower premolars.','It can look like an abscess on an X-ray. Dentists must avoid it when placing implants.','n'],
  iof:['Infraorbital foramen','#3a0ca3','The opening below the eye socket where the infraorbital nerve and vessels emerge.','It is the landmark for an infraorbital nerve block.','n'],
@@ -485,7 +477,7 @@ function toothGeo(i,w,low,mir=1){ // y up = biting edge, z = towards cheek
   if(i<2)b*=1-.76*side*side;if(i===2){b*=1-.6*side*side;A*=1-.4*Math.max(0,side-.5)*2}if(pre||mol)b*=1-.14*side;
   const nx=c*rnd,nz=s*rnd;let y=H*side*.9;
   if(u>=.6){const e=1-Math.pow(rnd,4);y=H*.9;if(i<2)y+=.07*e;else if(i===2)y+=.3*(1-rnd);
-   else if(pre)y+=.26*Math.sin(Math.PI*Math.min(Math.abs(nz),1))**2*(nz>0?1:.7)*(1-nx*nx*.6);
+   else if(pre)y+=.26*Math.sin(Math.PI*Math.min(Math.abs(nz),1))**2*(nz>0?1:low?(i===3?.2:.75):i===3?.75:.95)*(1-nx*nx*.6);
    else if(low&&i===5)y+=FIVE.reduce((a,[p,q],n)=>a+(n===2?.19:.25)*Math.exp(-((nx*mir-p)**2+(nz-q)**2)/.065),0)*(1-.35*rnd**8)+.05*e-.03*(1-rnd);
    else y+=.24*Math.sin(Math.PI*Math.min(Math.abs(nx),1))**2*Math.sin(Math.PI*Math.min(Math.abs(nz),1))**2+.05*e-.03*(1-rnd)}
   return[A*nx,y,b*nz+(i<3?-.1*side:0)]})}
@@ -499,10 +491,10 @@ function buildMouth(){
   const end=f+.03;
   put('mouth',k?'lgum':'ugum',grid(120,28,(u,v)=>{const e=(u*2-1)*end,[x,z]=at(e),n=Math.atan2(Math.sin(e)/A,Math.cos(e)/B),t=v*Math.PI*2,c=Math.sqrt(Math.max(0,1-Math.abs(u*2-1)**14)),r=(.5+.16*ss(.5,1.1,Math.abs(e)))*Math.cos(t)*c,h=dir*(-.42+.62*Math.sin(t)*c);return[x+Math.sin(n)*r,h,z+Math.cos(n)*r]}),G);
   if(!k){ // palate
-   const D=(z,q)=>{const cz=cl((z-4.6+B)/B,0,1),hw=Math.max(.02,(A-.25)*Math.sqrt(1-cz*cz)-.1),back=z<.9?(.9-z):0;return[hw*q*(1-.05*back),.35+1.0*(1-q*q)*Math.min(1,hw/1.6)-.32*back*back*(1-.5*q*q),z]},dome=(z0,z1)=>grid(48,60,(u,v)=>D(z0+(z1-z0)*u,v*2-1)),P=(z,q)=>{const p=D(z,q);p[1]-=.03;return p};
-   put('mouth','hard',dome(4.25,.9),G);put('mouth','soft',dome(.9,-.75),G);
+   const D=(z,q)=>{const cz=cl((z-4.6+B)/B,0,1),hw=Math.max(.02,(A-.25)*Math.sqrt(1-cz*cz)-.1),back=z<0?-z:0;return[hw*q*(1-.11*back),.35+1.0*(1-q*q)*Math.min(1,hw/1.6)-1.549*back*back*(1-.5*q*q),z]},dome=(z0,z1)=>grid(48,60,(u,v)=>D(z0+(z1-z0)*u,v*2-1)),P=(z,q)=>{const p=D(z,q);p[1]-=.03;return p};
+   put('mouth','hard',dome(4.25,0),G);put('mouth','soft',dome(0,-.75),G);
    const uv=put('mouth','uvula',new THREE.SphereGeometry(.2,20,16),G);uv.scale.set(1,2.1,1);uv.position.set(0,.2,-.78);
-   tubeOf('mouth','raphe',[3.3,2.7,2.1,1.5,.95].map(z=>P(z,0)),.045,G);
+   tubeOf('mouth','raphe',[3.3,2.5,1.7,.9,.05].map(z=>P(z,0)),.045,G);
    [3.35,3.0,2.65].forEach(z=>[-1,1].forEach(s=>tubeOf('mouth','rugae',[.12,.3,.5,.66].map((q,i)=>P(z+(i%2?.06:-.04)-q*.25,s*q)),.05,G)));
    const ip=P(3.85,0);blob('mouth','incp',[0,ip[1]-.03,3.85],[.13,.1,.2],G);
    blob('mouth','ulf',[0,.62,5.05],[.05,.42,.16],G);
@@ -521,7 +513,7 @@ function buildMouth(){
    blob('mouth','llf',[0,-.62,5.05],[.05,.34,.16],G)}
  });
  upper.position.y=.62;lower.position.y=-.62;models.mouth.g.add(upper,lower)}
-function pose(a){lower.rotation.x=a;const h=-3.2;lower.position.set(0,-.72+h*Math.sin(a),h-h*Math.cos(a));upper.position.y=.72+a*.9;models.mouth.g.position.y=a*1.7;draw()}
+function pose(a){lower.rotation.x=a;const h=-3.2;lower.position.set(0,-.86+h*Math.sin(a),h-h*Math.cos(a)-.26);upper.position.y=.86+a*.9;models.mouth.g.position.y=a*1.7;draw()}
 const jawAngle=()=>+$('jaw').value/100*.55;
 function setJaw(){pose(jawAngle());if(marks.length)anchors()}
 
@@ -532,7 +524,7 @@ const JP=[[0,2.0],[.5,1.87],[.86,1.4],[1.04,.72],[1.55,-.15]],PD=(a,z,n)=>{let m
 const skullF=(x,y,z)=>{const a=Math.abs(x);let d=eli(x,y,z,[0,1.9,-1],[2.3,2.1,2.9]);
  d=smin(d,eli(x,y,z,[0,.15,1.25],[1.2,1.05,.88]),.35);d=smin(d,cap3(a,y,z,[.25,1.5,1.82],[1.3,1.42,1.38],.17),.2);d=smin(d,cap3(a,y,z,[1.36,1.35,1.36],[1.45,.45,1.4],.15),.15);
  d=smin(d,eli(a,y,z,[1.4,.3,1.42],[.42,.36,.36]),.25);d=smin(d,cap3(a,y,z,[1.7,.3,1.2],[2.25,.32,.3],.13),.12);d=smin(d,cap3(a,y,z,[2.25,.32,.3],[2.1,.5,-.75],.13),.1);d=smin(d,cap3(a,y,z,[2.1,.52,-.75],[1.7,.55,-1.3],.2),.2);
- d=smin(d,cap3(a,y,z,[1.6,.3,-1.75],[1.52,-.35,-1.6],.3),.2);d=smin(d,smax(PD(a,z,3)-.2,Math.abs(y+.6)-.38,.15),.2);
+ d=smin(d,cap3(a,y,z,[1.6,.3,-1.75],[1.52,-.35,-1.6],.3),.2);d=smin(d,smax(Math.min(PD(a,z,3),cap3(a,0,z,[1.04,0,.72],[1.07,0,.4],0))-.2,Math.abs(y+.6)-.38,.15),.2);
  d=smax(d,-eli(a,y,z,[.78,1.0,1.95],[.48,.42,.95]),.1);d=smax(d,-(Math.hypot(x/(.34-.16*ss(.1,.75,y)),(y-.2)/.5,(z-2.2)/.7)-1)*.3,.06);
  return smin(d,cap3(x,y,z,[0,1.35,1.9],[0,.72,2.2],.12),.12)};
 const jawF=(x,y,z)=>{const a=Math.abs(x);let d=smax(PD(a,z,4)-.19-.05*ss(-1.9,-2.4,y),Math.abs(y+2.07)-.44,.2);
@@ -546,14 +538,14 @@ let skullDone=false;
 function buildSkull(){skullDone=true;const S='skull';
  const reg=(x,y,z)=>{const a=Math.abs(x);
   if(a<.3&&y>.62&&y<1.32&&z>1.75)return'nasal';if(a>1.5&&z>.33&&y<.62||a>1.12&&z>.95&&y<.95&&y>-.25)return'zygo';
-  if(a>1.35&&y<.1&&z<-1.2&&z>-2.15)return'mast';if(z>.35&&y<.98&&a<1.2)return'maxilla';
+  if(a>1.35&&y<.1&&z<-1.2&&z>-2.15)return'mast';if(z>.35&&y<.98&&a<1.2||a>.8&&z>.15&&y<-.1)return'maxilla';
   if(a>.95&&z>.35&&z<1.15&&y<1.75)return y>.05?'sphenoid':'maxilla';if(y>.98&&z>.75-.35*(y-1))return'frontal';
   if(y<2.7&&z<-2.15-.5*y)return'occipital';if(a>1.05&&y<1.55-.35*((z+.9)/1.2)**2&&z<=.5)return'temporal';
   if(y<.35)return z>-.5?'sphenoid':'occipital';return'parietal'};
  const a=split(nets(skullF,-2.65,2.65,-1.2,4.2,-4.1,2.55,.08),reg);for(const k in a)put(S,k,a[k]);
  const jr=(x,y,z)=>{const a=Math.abs(x);if(y>-.28)return z<-.35?'condyle':'coron';if(a<.45&&y<-2.02&&z>1.7)return'chin';if(z<.3&&y<-1.75&&a>1.2)return'angle';if(z<.42&&a>1.25)return y>-.5&&z<-.4?'condyle':y>-.5&&z>-.1?'coron':'ramus';return y>-1.88?'malv':'mbody'};
  const b=split(nets(jawF,-2.3,2.3,-2.75,.4,-1.2,2.5,.062),jr);for(const k in b)put(S,k,b[k]);
- [[0,-.95,3,5.3],[1,-1.62,2.82,5.05]].forEach(([k,y,A,B])=>{const G=new THREE.Group();G.scale.setScalar(.345);G.position.set(0,y,.5);models.skull.g.add(G);arch(S,G,k,A,B,()=>k?'lteeth':'uteeth')});
+ [[0,-.95,3,5.3],[1,-1.62,2.82,5.05]].forEach(([k,y,A,B])=>{const G=new THREE.Group();G.scale.setScalar(.345);G.position.set(0,y,k?.42:.5);models.skull.g.add(G);arch(S,G,k,A,B,()=>k?'lteeth':'uteeth')});
  [-1,1].forEach(s=>{put(S,'plates',loft([s*.5,.0,.42],[s*.55,.0,.1],[s*.5,-.95,.35],[s*.62,-.95,.0],[0,0,0],[1,0,0],.07));
   const e=snap(skullF,[s*2.6,.28,-1.3],[-s,0,0]);const m=put(S,'meatus',new THREE.TorusGeometry(.12,.05,20,56));m.position.set(...e);m.rotation.y=Math.PI/2;ghost(S,'meatus',e,.16);
   blob(S,'disc',[s*1.82,.215,-.77],[.3,.05,.2])});
@@ -583,8 +575,8 @@ function buildSkull(){skullDone=true;const S='skull';
  N('lingual',.045,[-1.0,-.45,-.2],[-1.0,-1.1,.05],[-.72,-1.75,.5],[-.58,-1.72,1.0],[-.35,-1.45,1.5]);
  const st=[-1.5,-.45,-1.45],hub=[-2.05,-.75,-.75];N('vii',.055,st,[-1.85,-.65,-1.15],hub);
  [[[-2.42,.45,-.2],F(-2,1.2,.5,1,0),F(-1.6,1.7,1.0,.8,-.6)],[[-2.4,-.1,.3],F(-1.7,.35,1.5,.7,-.7)],[[-2.1,-.8,.4],[-1.5,-.9,1.2],F(-.8,-.8,1.8,.6,-.8)],[[-1.95,-1.7,-.3],F(-1.4,-2.2,.7,1,0),F(-.75,-2.3,1.7,.7,-.7)],[[-1.95,-1.9,-.6],[-1.6,-2.9,-.1]]].forEach(q=>N('vii',.032,hub,...q));
- N('eca',.085,[-1.25,-3.2,-.8],[-1.45,-2.2,-1.0],[-1.7,-1.1,-1.12],[-1.95,-.2,-1.12]);
- N('eca',.05,[-1.95,-.2,-1.12],[-2.22,.4,-1.2],F(-2.2,1.2,-1,1,0),F(-2.2,1.9,-.6,1,0));
+ N('eca',.085,[-1.25,-3.2,-.8],[-1.45,-2.2,-1.0],[-1.7,-1.1,-1.12],[-1.78,-.8,-1.12]);
+ N('sta',.05,[-1.78,-.8,-1.12],[-1.95,-.2,-1.1],[-2.24,.4,-1],F(-2.2,1.2,-.9,1,0),F(-2.2,1.9,-.6,1,0));
  N('maxa',.06,[-1.78,-.8,-1.12],[-1.5,-.5,-.65],[-1.3,-.35,.1],[-.85,-.1,.55]);
  N('fac',.055,[-1.42,-2.3,-1.0],[-1.35,-2.7,-.2],F(-1.5,-2.3,.45,1,0),[-1.35,-1.5,1.1],F(-.95,-.9,1.7,.6,-.8),F(-.5,.1,2.2,0.2,-.98),F(-.35,.85,2.2,0,-1));
  [['iof',io,0],['mfor',mf,-.8],['mdfor',[-1.5,-1.12,-.18],1.57]].forEach(([id,p,ry])=>{const m=put(S,id,new THREE.TorusGeometry(.1,.035,20,56));m.position.set(...p);m.rotation.y=ry;ghost(S,id,p,.13)});
@@ -691,11 +683,11 @@ const TOPICS={
  all:['Everything','All three models mixed',()=>[...of('tooth'),...of('mouth'),...of('skull')]],
  names:['Name that tooth','Find each tooth by name',()=>of('mouth',isT)],
  fdi:['Tooth numbers','FDI system, such as 36',()=>of('mouth',isT).map(q=>({...q,n:1}))],
- gums:['Gums and support','What holds a tooth in',()=>[...pickT(['gum','inter','free','sulcus','je','mucosa','pdl','cementum','bone','lamina','crest','cej','furc']),...of('mouth',k=>['ugum','lgum','ulf','llf'].includes(k))]],
+ gums:['Gums and support','What holds a tooth in',()=>[...pickT(['gum','inter','free','sulcus','je','mucosa','pdl','cementum','bone','lamina','crest','cej','furc']),...of('mouth',k=>['ugum','lgum'].includes(k))]],
  soft:['Mouth, no teeth','Tongue, palate, throat',()=>of('mouth',k=>!isT(k))],
- bones:['Bones','Skull and jaw landmarks',()=>of('skull',k=>SKULL[k][4]==='b'||['mfor','iof','mdfor'].includes(k))],
- muscles:['Muscles and glands','Chewing and saliva',()=>of('skull',k=>SKULL[k][4]==='m')],
- nerves:['Nerves and vessels','Key for anaesthetics',()=>[...of('skull',k=>SKULL[k][4]==='n'&&!['mfor','iof','mdfor'].includes(k)),...pickT(['nerve','artery','vein','foramen'])]],
+ bones:['Bones and joints','Skull and jaw landmarks',()=>of('skull',k=>SKULL[k][4]==='b'&&!['uteeth','lteeth'].includes(k)||['disc','mfor','iof','mdfor'].includes(k))],
+ muscles:['Muscles and glands','Chewing and saliva',()=>of('skull',k=>SKULL[k][4]==='m'&&k!=='disc')],
+ nerves:['Nerves and vessels','Key for anaesthetics',()=>[...of('skull',k=>SKULL[k][4]==='n'),...pickT(['nerve','artery','vein','foramen'])]],
  weak:['My weak spots','Parts you have missed',()=>weak().map(w=>{const[m,k]=w.split(':');return{m,k}})]};
 const GROUPS=[['Tooth',['tooth']],['Mouth',['mouth','soft','names','fdi']],['Skull',['skull','bones','muscles']],['Mixed',['all','gums','nerves','weak']]];
 let qlen=[10,20,999].includes(+store('dental-len'))?+store('dental-len'):999,auto=store('dental-auto')==='1',autoT=0,shown=0;
@@ -772,11 +764,14 @@ function project(){const v=V(...Q.pt).project(cam);return[(v.x+1)/2*stage.client
 function setPick(){const c=Q.c[Q.ci];Q.pick=sel=c.id;Q.pt=c.p;Q.note='';look();panel()}
 function unpick(){Q.pick=sel='';Q.c=[];look();panel()}
 function reveal(t){const q=Q.l[Q.i];Q.x=xray;Q.res[Q.i]=0;Q.streak=0;setWeak(q,true);Q.done=true;Q.note=t;Q.pick='';hidden.clear();choose(q.k);focus()}
+const PART={mast:'temporal',meatus:'temporal',plates:'sphenoid',malv:'mbody',chin:'mbody',mfor:'mbody',condyle:'ramus',coron:'ramus',angle:'ramus',mdfor:'ramus',iof:'maxilla',uvula:'soft',raphe:'hard',rugae:'hard',incp:'hard',sulc:'tongue',vall:'tongue',lamina:'bone',crest:'bone',horn:'pulp',odonto:'pulp',cusp:'enamel',fissure:'enamel'};
 function answer(id){const q=Q.l[Q.i];if(!q||Q.done||!id)return;
  if(id===q.k){const pts=3-Q.tries,b=cv.getBoundingClientRect(),p=project();Q.x=xray;Q.score+=pts;Q.res[Q.i]=pts;Q.streak=pts===3?Q.streak+1:0;Q.top=Math.max(Q.top,Q.streak);setWeak(q,pts<3);
   Q.done=true;Q.note=pts===1?'Got there. 1 point.':`Correct! ${pts} points.`;Q.pick='';choose(q.k);celebrate(pts,b.left+p[0],b.top+p[1]);
   if(M==='mouth'&&pts===3&&COMBOS.includes(Q.streak)&&!calm()){const e=Q.eye=eye();chomp(false,()=>{focus();Q.eye=e})}else focus();return}
- Q.tries++;const nm=full(M,id);
+ const nm=full(M,id);
+ if(PART[id]===q.k){Q.note=`That is: ${nm}, one part of it. Tap the main area.`;unpick();return}
+ Q.tries++;
  if(Q.tries>2)reveal(`That was: ${nm}. The right part is now highlighted.`);else{Q.streak=0;Q.note=`Not quite. That is: ${nm}.`;unpick()}}
 
 /* ---------- picking ---------- */
