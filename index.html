@@ -45,17 +45,20 @@ document.addEventListener('visibilitychange',paint);
 #load{--u:min(1vw,.5vh);position:fixed;inset:0;z-index:19;transition:opacity .35s}#load.bye{opacity:0;pointer-events:none}
 #load .scene{position:absolute;inset:0;overflow:hidden;isolation:isolate;display:grid;place-items:center}
 #load .in{display:grid;justify-items:center;width:100%;position:relative;z-index:1}
-#load .tooth{width:calc(58*var(--u));overflow:visible;display:block}
+/* Every animation here moves only transform or opacity, on its own element, so the browser can keep it going while scripts are busy. */
+#load .tooth{position:relative;width:calc(58*var(--u));aspect-ratio:200/205}#load .tooth svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#load :is(.tooth,.tooth .eyes,.brush,.cape,.name,.shadow,.spark,.bub,.streak,.hearts svg,.paste i,.paste b){will-change:transform}
 #load .name{width:calc(88*var(--u));margin-top:calc(3*var(--u));overflow:visible;font:400 58px "Mochiy Pop One",sans-serif;text-anchor:middle;stroke-linejoin:round;animation:ld-sway 1.8s ease-in-out infinite alternate}
-#load .eyes{transform-box:fill-box;transform-origin:center;animation:ld-blink 2.6s infinite}
+#load .eyes{transform-origin:50% 45%;animation:ld-blink 2.6s infinite}
 #load .shadow{width:calc(36*var(--u));height:calc(4.5*var(--u));border-radius:50%;background:var(--k);opacity:.22}
 @keyframes ld-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scale(1.03)}}
 @keyframes ld-blink{0%,90%,100%{transform:none}95%{transform:scaleY(.08)}}
 #load .spark{position:absolute;width:var(--s);left:var(--x);top:var(--y);animation:ld-twinkle 1.1s var(--d,0s) ease-in-out infinite alternate}
 @keyframes ld-twinkle{from{transform:scale(.4) rotate(-20deg);opacity:.2}to{transform:none}}
 
-#load .a{--k:#4a1140;--f:#ff4d8d;--f2:#9a5cff;background:radial-gradient(circle,#ffb3cf 26%,#ffb3cf00 30%) 0 0/20px 20px,linear-gradient(#ffe3ee,#ffc9dd);animation:ld-dots 1.4s linear infinite}
-@keyframes ld-dots{to{background-position:20px 20px,0 0}}
+#load .a{--k:#4a1140;--f:#ff4d8d;--f2:#9a5cff;background:linear-gradient(#ffe3ee,#ffc9dd)}
+#load .a::before{content:"";position:absolute;z-index:-1;inset:-20px 0 0 -20px;background:radial-gradient(circle,#ffb3cf 26%,#ffb3cf00 30%) 0 0/20px 20px;will-change:transform;animation:ld-dots 1.4s linear infinite}
+@keyframes ld-dots{to{transform:translate(20px,20px)}}
 #load .a .tooth{transform-origin:50% 100%;animation:ld-hop .75s cubic-bezier(.35,0,.65,1) infinite}
 @keyframes ld-hop{0%,100%{transform:scale(1.13,.86)}22%{transform:scale(.94,1.07) translateY(-6%)}50%{transform:translateY(-24%)}78%{transform:scale(.94,1.07) translateY(-6%)}}
 #load .a .shadow{animation:ld-shade .75s cubic-bezier(.35,0,.65,1) infinite}@keyframes ld-shade{50%{transform:scale(.6);opacity:.12}}
@@ -65,21 +68,22 @@ document.addEventListener('visibilitychange',paint);
 #load .b{--k:#0f3a55;--f:#17b8b0;--f2:#ff6f9f;background:linear-gradient(#d3fbf4,#a9e4ff)}
 #load .b .tooth{animation:ld-wiggle .5s ease-in-out infinite alternate}
 @keyframes ld-wiggle{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-#load .brush{animation:ld-scrub .5s ease-in-out infinite alternate}@keyframes ld-scrub{from{transform:translate(-16px,3px)}to{transform:translate(20px,-3px)}}
+#load .brush{animation:ld-scrub .5s ease-in-out infinite alternate}@keyframes ld-scrub{from{transform:translate(-8%,1.5%)}to{transform:translate(10%,-1.5%)}}
 #load .bub{position:absolute;left:var(--x);bottom:calc(-14*var(--u));width:var(--s);aspect-ratio:1;border-radius:50%;border:2.5px solid #fff;background:radial-gradient(circle at 32% 30%,#fff 0 13%,#ffffff55 16%);animation:ld-rise var(--t) var(--d) linear infinite}
 @keyframes ld-rise{to{transform:translate(calc(5*var(--u)),-125vh)}}
 #load .paste{width:calc(62*var(--u));height:calc(8.5*var(--u));margin-top:calc(8*var(--u));border:3px solid var(--k);border-radius:calc(9*var(--u));background:#fff;overflow:hidden}
-#load .paste i{display:block;height:100%;border-radius:calc(9*var(--u));background:repeating-linear-gradient(115deg,#ff6f9f 0 9px,#fff 9px 18px,#17b8b0 18px 27px,#fff 27px 36px) 0 0/39.72px 100%;animation:ld-fill 2.4s ease-in-out infinite,ld-stripe .8s linear infinite}
-@keyframes ld-fill{from{width:8%}80%,to{width:100%}}@keyframes ld-stripe{to{background-position:39.72px 0}}
+#load .paste i{display:block;position:relative;height:100%;border-radius:calc(9*var(--u));overflow:hidden;animation:ld-fill 2.4s ease-in-out infinite}
+#load .paste b{position:absolute;inset:0 0 0 -39.72px;background:repeating-linear-gradient(115deg,#ff6f9f 0 9px,#fff 9px 18px,#17b8b0 18px 27px,#fff 27px 36px) 0 0/39.72px 100%;animation:ld-stripe .8s linear infinite}
+@keyframes ld-fill{from{transform:translateX(-92%)}80%,to{transform:none}}@keyframes ld-stripe{to{transform:translateX(39.72px)}}
 
 #load .c{--k:#1c0a4a;--f:#ff4d9e;--f2:#7440f5;background:#3b1a9e}
 #load .c .lines{position:absolute;inset:-60%;background:repeating-linear-gradient(26deg,#4a23bd 0 26px,#5a2fd6 26px 40px,#4a23bd 40px 74px,#c8ff3e 74px 78px,#4a23bd 78px 118px,#ff4d9e 118px 128px,#4a23bd 128px 150px);transform:rotate(0deg)}
-#load .c .streak{position:absolute;height:calc(1.4*var(--u));width:calc(46*var(--u));border-radius:9px;background:#fff;opacity:.75;left:-50vw;top:var(--y);rotate:26deg;animation:ld-zoom var(--t) var(--d) linear infinite}
-@keyframes ld-zoom{to{transform:translateX(230vw)}}
+#load .c .streak{position:absolute;height:calc(1.4*var(--u));width:calc(46*var(--u));border-radius:9px;background:#fff;opacity:.75;left:-50vw;top:var(--y);animation:ld-zoom var(--t) var(--d) linear infinite}
+@keyframes ld-zoom{from{transform:rotate(26deg)}to{transform:rotate(26deg) translateX(230vw)}}
 #load .c .tooth{animation:ld-fly 1.1s ease-in-out infinite alternate}
 @keyframes ld-fly{from{transform:translate(-4%,-5%) rotate(-7deg)}to{transform:translate(4%,6%) rotate(2deg)}}
-#load .cape{transform-origin:100px 130px;animation:ld-flap .32s ease-in-out infinite alternate}@keyframes ld-flap{to{transform:skewY(7deg) scaleX(1.06)}}
-#load .go{margin-top:calc(8*var(--u));font:400 calc(5.4*var(--u)) "Mochiy Pop One",sans-serif;color:#fff}#load .go b{font-weight:400;animation:ld-dot 1.2s calc(var(--n)*.2s) infinite}@keyframes ld-dot{0%,100%{opacity:.15}50%{opacity:1}}
+#load .cape{transform-origin:50% 63%;animation:ld-flap .32s ease-in-out infinite alternate}@keyframes ld-flap{to{transform:skewY(7deg) scaleX(1.06)}}
+#load .go{margin-top:calc(8*var(--u));font:400 calc(5.4*var(--u)) "Mochiy Pop One",sans-serif;color:#fff}#load .go b{display:inline-block;font-weight:400;will-change:opacity;animation:ld-dot 1.2s calc(var(--n)*.2s) infinite}@keyframes ld-dot{0%,100%{opacity:.15}50%{opacity:1}}
 </style>
 <div id="load" role="status" aria-label="Loading Scumpa Dentista"><svg width="0" height="0" style="position:absolute"><defs>
  <linearGradient id="ld-bd" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#dfe6ff"/></linearGradient>
@@ -92,20 +96,20 @@ document.addEventListener('visibilitychange',paint);
 </defs></svg>
 <div class="scene a" hidden>
  <svg class="spark" style="--x:14%;--y:20%;--s:calc(11*var(--u));color:#ff4d8d"><use href="#ld-star"/></svg><svg class="spark" style="--x:76%;--y:15%;--s:calc(15*var(--u));--d:-.5s;color:#9a5cff"><use href="#ld-star"/></svg><svg class="spark" style="--x:82%;--y:42%;--s:calc(9*var(--u));--d:-.9s;color:#ff4d8d"><use href="#ld-star"/></svg><svg class="spark" style="--x:9%;--y:84%;--s:calc(13*var(--u));--d:-.7s;color:#9a5cff"><use href="#ld-star"/></svg>
- <div class="in"><svg class="tooth" viewBox="0 0 200 205"><use href="#ld-body"/><g class="eyes"><use href="#ld-eye" x="70" y="92"/><use href="#ld-eye" x="130" y="92"/></g><path d="M88 112Q100 116 112 112 111 130 100 130T88 112Z" fill="#e2315f" stroke="#2b1238" stroke-width="4" stroke-linejoin="round"/><path d="M94 126Q100 120 106 126" fill="#ff9dbf"/>
-  <g transform="translate(142 34) rotate(18)" stroke="#2b1238" stroke-width="5" stroke-linejoin="round" fill="#ff4d8d"><path d="M0 0L-26-14Q-32 0-26 14ZM0 0L26-14Q32 0 26 14Z"/><circle r="7.500" fill="#ff8fb8"/></g></svg>
+ <div class="in"><div class="tooth"><svg viewBox="0 0 200 205"><use href="#ld-body"/><path d="M88 112Q100 116 112 112 111 130 100 130T88 112Z" fill="#e2315f" stroke="#2b1238" stroke-width="4" stroke-linejoin="round"/><path d="M94 126Q100 120 106 126" fill="#ff9dbf"/>
+  <g transform="translate(142 34) rotate(18)" stroke="#2b1238" stroke-width="5" stroke-linejoin="round" fill="#ff4d8d"><path d="M0 0L-26-14Q-32 0-26 14ZM0 0L26-14Q32 0 26 14Z"/><circle r="7.500" fill="#ff8fb8"/></g></svg><svg class="eyes" viewBox="0 0 200 205"><use href="#ld-eye" x="70" y="92"/><use href="#ld-eye" x="130" y="92"/></svg></div>
  <div class="shadow"></div><svg class="name" viewBox="0 0 300 150" role="img" aria-label="Scumpa Dentista"><g stroke="var(--k)" fill="var(--k)" stroke-width="23"><text x="150" y="62">Scumpa</text><text x="150" y="122">Dentista</text></g><g stroke="#fff" fill="#fff" stroke-width="10"><text x="150" y="62">Scumpa</text><text x="150" y="122">Dentista</text></g><text x="150" y="62" fill="var(--f)">Scumpa</text><text x="150" y="122" fill="var(--f2)">Dentista</text></svg>
  <div class="hearts"><svg viewBox="0 0 26 24" style="--n:0"><use href="#ld-heart"/></svg><svg viewBox="0 0 26 24" style="--n:1"><use href="#ld-heart"/></svg><svg viewBox="0 0 26 24" style="--n:2"><use href="#ld-heart"/></svg></div></div></div>
 <div class="scene b" hidden>
  <i class="bub" style="--x:8%;--s:calc(13*var(--u));--t:5s;--d:-1s"></i><i class="bub" style="--x:28%;--s:calc(7*var(--u));--t:4s;--d:-3s"></i><i class="bub" style="--x:52%;--s:calc(10*var(--u));--t:6s;--d:-4.500s"></i><i class="bub" style="--x:74%;--s:calc(15*var(--u));--t:5.500s;--d:-2.400s"></i><i class="bub" style="--x:88%;--s:calc(6*var(--u));--t:3.600s;--d:-.6s"></i>
- <div class="in"><svg class="tooth" viewBox="0 0 200 205"><use href="#ld-body"/><g fill="none" stroke="#2b1238" stroke-width="6.500" stroke-linecap="round"><path d="M55 96Q70 78 85 96M115 96Q130 78 145 96"/></g><path d="M84 110Q100 116 116 110 114 134 100 134T84 110Z" fill="#e2315f" stroke="#2b1238" stroke-width="4" stroke-linejoin="round"/><path d="M92 129Q100 121 108 129" fill="#ff9dbf"/>
+ <div class="in"><div class="tooth"><svg viewBox="0 0 200 205"><use href="#ld-body"/><g fill="none" stroke="#2b1238" stroke-width="6.500" stroke-linecap="round"><path d="M55 96Q70 78 85 96M115 96Q130 78 145 96"/></g><path d="M84 110Q100 116 116 110 114 134 100 134T84 110Z" fill="#e2315f" stroke="#2b1238" stroke-width="4" stroke-linejoin="round"/><path d="M92 129Q100 121 108 129" fill="#ff9dbf"/>
   <g fill="#fff" stroke="#2b1238" stroke-width="4.500"><circle cx="38" cy="46" r="13"/><circle cx="163" cy="50" r="14"/><circle cx="146" cy="32" r="11"/><circle cx="56" cy="30" r="15"/></g>
-  <g class="brush"><g transform="rotate(-10 100 20)" stroke="#2b1238" stroke-width="5.500" stroke-linejoin="round"><path d="M62 18V36H70V18M78 18V36H86V18M94 18V36H102V18M110 18V36H118V18" fill="#fff"/><path d="M58 4H126Q142 4 154 8L226 4Q236 4 236 11T226 18L154 16Q142 20 126 20H58Q50 20 50 12T58 4Z" fill="#ff6f9f"/><path d="M62 9H118" stroke="#ffc4d8" stroke-width="4" stroke-linecap="round"/></g></g></svg>
- <svg class="name" viewBox="0 0 300 150" role="img" aria-label="Scumpa Dentista"><g stroke="var(--k)" fill="var(--k)" stroke-width="23"><text x="150" y="62">Scumpa</text><text x="150" y="122">Dentista</text></g><g stroke="#fff" fill="#fff" stroke-width="10"><text x="150" y="62">Scumpa</text><text x="150" y="122">Dentista</text></g><text x="150" y="62" fill="var(--f)">Scumpa</text><text x="150" y="122" fill="var(--f2)">Dentista</text></svg><div class="paste"><i></i></div></div></div>
+  </svg><svg class="brush" viewBox="0 0 200 205"><g transform="rotate(-10 100 20)" stroke="#2b1238" stroke-width="5.500" stroke-linejoin="round"><path d="M62 18V36H70V18M78 18V36H86V18M94 18V36H102V18M110 18V36H118V18" fill="#fff"/><path d="M58 4H126Q142 4 154 8L226 4Q236 4 236 11T226 18L154 16Q142 20 126 20H58Q50 20 50 12T58 4Z" fill="#ff6f9f"/><path d="M62 9H118" stroke="#ffc4d8" stroke-width="4" stroke-linecap="round"/></g></svg></div>
+ <svg class="name" viewBox="0 0 300 150" role="img" aria-label="Scumpa Dentista"><g stroke="var(--k)" fill="var(--k)" stroke-width="23"><text x="150" y="62">Scumpa</text><text x="150" y="122">Dentista</text></g><g stroke="#fff" fill="#fff" stroke-width="10"><text x="150" y="62">Scumpa</text><text x="150" y="122">Dentista</text></g><text x="150" y="62" fill="var(--f)">Scumpa</text><text x="150" y="122" fill="var(--f2)">Dentista</text></svg><div class="paste"><i><b></b></i></div></div></div>
 <div class="scene c" hidden><div class="lines"></div>
  <i class="streak" style="--y:2%;--t:.9s;--d:-.2s"></i><i class="streak" style="--y:34%;--t:.7s;--d:-.5s"></i><i class="streak" style="--y:-20%;--t:1.100s;--d:-.7s"></i><i class="streak" style="--y:56%;--t:.8s;--d:-.1s"></i>
- <div class="in"><svg class="tooth" viewBox="0 0 200 205"><g class="cape"><path d="M62 128Q10 96-42 34Q-40 62-54 78-34 84-34 104-14 108-12 130 12 134 24 156 52 164 100 150L138 130Z" fill="#ff4d9e" stroke="#2b1238" stroke-width="7" stroke-linejoin="round"/><path d="M46 126Q14 104-16 72M50 142Q26 130 8 112" fill="none" stroke="#c81f74" stroke-width="5" stroke-linecap="round"/></g><use href="#ld-body"/><path d="M42 134Q100 158 158 134L155 146Q100 170 45 146Z" fill="#ff4d9e" stroke="#2b1238" stroke-width="5" stroke-linejoin="round"/><path d="M100 144Q102 150 109 151 102 153 100 160 98 153 91 151 98 150 100 144Z" fill="#c8ff3e" stroke="#2b1238" stroke-width="3" stroke-linejoin="round" transform="translate(-50 -76) scale(1.500)"/>
-  <path d="M31 82Q66 66 100 82 134 66 169 82 168 116 132 114 108 112 100 100 92 112 68 114 32 116 31 82Z" fill="#7440f5" stroke="#2b1238" stroke-width="5" stroke-linejoin="round"/><g class="eyes"><use href="#ld-eye" transform="translate(70 93) scale(.82)"/><use href="#ld-eye" transform="translate(130 93) scale(.82)"/></g><path d="M89 122Q102 130 114 118" fill="none" stroke="#2b1238" stroke-width="5.500" stroke-linecap="round"/></svg>
+ <div class="in"><div class="tooth"><svg class="cape" viewBox="0 0 200 205"><path d="M62 128Q10 96-42 34Q-40 62-54 78-34 84-34 104-14 108-12 130 12 134 24 156 52 164 100 150L138 130Z" fill="#ff4d9e" stroke="#2b1238" stroke-width="7" stroke-linejoin="round"/><path d="M46 126Q14 104-16 72M50 142Q26 130 8 112" fill="none" stroke="#c81f74" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 200 205"><use href="#ld-body"/><path d="M42 134Q100 158 158 134L155 146Q100 170 45 146Z" fill="#ff4d9e" stroke="#2b1238" stroke-width="5" stroke-linejoin="round"/><path d="M100 144Q102 150 109 151 102 153 100 160 98 153 91 151 98 150 100 144Z" fill="#c8ff3e" stroke="#2b1238" stroke-width="3" stroke-linejoin="round" transform="translate(-50 -76) scale(1.500)"/>
+  <path d="M31 82Q66 66 100 82 134 66 169 82 168 116 132 114 108 112 100 100 92 112 68 114 32 116 31 82Z" fill="#7440f5" stroke="#2b1238" stroke-width="5" stroke-linejoin="round"/><path d="M89 122Q102 130 114 118" fill="none" stroke="#2b1238" stroke-width="5.500" stroke-linecap="round"/></svg><svg class="eyes" viewBox="0 0 200 205"><use href="#ld-eye" transform="translate(70 93) scale(.82)"/><use href="#ld-eye" transform="translate(130 93) scale(.82)"/></svg></div>
  <svg class="name" viewBox="0 0 300 150" role="img" aria-label="Scumpa Dentista"><g stroke="var(--k)" fill="var(--k)" stroke-width="23"><text x="150" y="62">Scumpa</text><text x="150" y="122">Dentista</text></g><g stroke="#fff" fill="#fff" stroke-width="10"><text x="150" y="62">Scumpa</text><text x="150" y="122">Dentista</text></g><text x="150" y="62" fill="var(--f)">Scumpa</text><text x="150" y="122" fill="var(--f2)">Dentista</text></svg><p class="go">Loading<b style="--n:0">.</b><b style="--n:1">.</b><b style="--n:2">.</b></p></div></div></div>
 <script>
 {
@@ -404,15 +408,15 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const tubeOf=(m,id,pts,r,par,k=40)=>put(m,id,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),Math.ceil(k*1.2),r,10),par);
 const blob=(m,id,p,sc,par)=>{const x=put(m,id,new THREE.SphereGeometry(1,28,20),par);x.position.set(...p);x.scale.set(...sc);return x};
 const ghost=(m,id,p,r,par)=>{const h=new THREE.Mesh(new THREE.SphereGeometry(r,8,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));h.position.set(...p);h.userData={id,ghost:1};(par||models[m].g).add(h);models[m].meshes.push(h)};
-function split(g,fn){ // cuts a mesh into named regions, refining triangles along the borders so they stay sharp
+function*split(g,fn){ // cuts a mesh into named regions, refining triangles along the borders so they stay sharp
  const P=Array.from(g.attributes.position.array),N=Array.from(g.attributes.normal.array),ix=g.index.array,o={},mids=new Map(),nm=[];
  const name=v=>nm[v]||(nm[v]=fn(P[v*3],P[v*3+1],P[v*3+2]));
  const mid=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;let m=mids.get(k);if(m===undefined){m=P.length/3;mids.set(k,m);for(let d=0;d<3;d++){P.push((P[a*3+d]+P[b*3+d])/2);N.push((N[a*3+d]+N[b*3+d])/2)}}return m};
  const tri=(a,b,c,d)=>{const x=name(a);if(!d||(x===name(b)&&x===name(c))){const k=d?x:fn((P[a*3]+P[b*3]+P[c*3])/3,(P[a*3+1]+P[b*3+1]+P[c*3+1])/3,(P[a*3+2]+P[b*3+2]+P[c*3+2])/3);(o[k]=o[k]||[]).push(a,b,c);return}
   const p=mid(a,b),q=mid(b,c),r=mid(c,a);tri(a,p,r,d-1);tri(p,b,q,d-1);tri(r,q,c,d-1);tri(p,q,r,d-1)};
- for(let i=0;i<ix.length;i+=3)tri(ix[i],ix[i+1],ix[i+2],4);
+ for(let i=0;i<ix.length;i+=3){tri(ix[i],ix[i+1],ix[i+2],4);if(i%600===0)yield}
  const pa=new THREE.Float32BufferAttribute(P,3),na=new THREE.Float32BufferAttribute(N,3);
- for(const k in o){const n=new THREE.BufferGeometry();n.setAttribute('position',pa);n.setAttribute('normal',na);n.setIndex(o[k]);n.boundingSphere=new THREE.Sphere().setFromPoints([...new Set(o[k])].map(i=>V(pa.getX(i),pa.getY(i),pa.getZ(i))));o[k]=n}return o}
+ for(const k in o){yield;const n=new THREE.BufferGeometry();n.setAttribute('position',pa);n.setAttribute('normal',na);n.setIndex(o[k]);n.boundingSphere=new THREE.Sphere().setFromPoints([...new Set(o[k])].map(i=>V(pa.getX(i),pa.getY(i),pa.getZ(i))));o[k]=n}return o}
 /* ---------- tooth fields (negative = inside) ---------- */
 const cl=(v,a,b)=>v<a?a:v>b?b:v, ss=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};
 const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25}, smax=(a,b,k)=>-smin(-a,-b,k);
@@ -439,23 +443,28 @@ const pick2=(x,y)=>{const pu=pulp(x,y,0);if(pu<0)return y>.62?'horn':pu>-.045&&y
  if(pdl(x,y,0)<0)return'pdl';if(gum(x,y,0)<0)return y>.04&&Math.abs(x)<1.4?'free':'inter';
  if(bone(x,y,0)<0)return root(x,y,0,.13)<.07?'lamina':y>-.68?'crest':'bone';return''};
 
+// Model building is written as generators that pause often. steps() runs one a few milliseconds at a time so the page
+// stays responsive; atOnce() runs one straight through.
+const atOnce=g=>{let r;do r=g.next();while(!r.done);return r.value};
+const breathe=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
+async function steps(g){for(;;){const end=performance.now()+6;let r;do r=g.next();while(!r.done&&performance.now()<end);if(r.done)return r.value;await breathe()}}
 /* surface nets: turns a field into a smooth mesh */
-function nets(f,x0,x1,y0,y1,z0,z1,s){
+function*nets(f,x0,x1,y0,y1,z0,z1,s){
  const nx=Math.ceil((x1-x0)/s)+1,ny=Math.ceil((y1-y0)/s)+1,nz=Math.ceil((z1-z0)/s)+1,v=new Float32Array(nx*ny*nz),id=new Int32Array(nx*ny*nz).fill(-1),pos=[],nor=[],idx=[];
  const I=(i,j,k)=>i+nx*(j+ny*k);
  // Samples one point per 4x4x4 block first. Fields change by at most about 2 per unit, so a block far from zero has no surface in it.
- for(let c=0;c<nz;c+=4)for(let b=0;b<ny;b+=4)for(let a=0;a<nx;a+=4){const far=f(x0+(a+2)*s,y0+(b+2)*s,z0+(c+2)*s),skip=Math.abs(far)>7*s;
+ for(let c=0;c<nz;c+=4)for(let b=0;b<ny;b+=4,yield)for(let a=0;a<nx;a+=4){const far=f(x0+(a+2)*s,y0+(b+2)*s,z0+(c+2)*s),skip=Math.abs(far)>7*s;
   for(let k=c;k<Math.min(c+4,nz);k++)for(let j=b;j<Math.min(b+4,ny);j++)for(let i=a;i<Math.min(a+4,nx);i++)v[I(i,j,k)]=skip?far:f(x0+i*s,y0+j*s,z0+k*s)}
  const C=[];for(let c=0;c<8;c++)C.push([c&1,c>>1&1,c>>2]);
  const E=[];for(let a=0;a<8;a++)for(let b=0;b<3;b++)if(!(a>>b&1))E.push([a,a|1<<b]);
- for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++,j%8||(yield))for(let i=0;i<nx-1;i++){
   const q=C.map(c=>v[I(i+c[0],j+c[1],k+c[2])]);let n=0,p=[0,0,0];
   for(const [a,b] of E)if(q[a]<0!==q[b]<0){const t=q[a]/(q[a]-q[b]);n++;for(let d=0;d<3;d++)p[d]+=C[a][d]+(C[b][d]-C[a][d])*t}
   if(!n)continue;
   const X=x0+(i+p[0]/n)*s,Y=y0+(j+p[1]/n)*s,Z=z0+(k+p[2]/n)*s,e=.02;id[I(i,j,k)]=pos.length/3;
   const g=[f(X+e,Y,Z)-f(X-e,Y,Z),f(X,Y+e,Z)-f(X,Y-e,Z),f(X,Y,Z+e)-f(X,Y,Z-e)],l=Math.hypot(...g)||1;const h=cl(f(X,Y,Z)*2*e/l,-s*.5,s*.5);pos.push(X-h*g[0]/l,Y-h*g[1]/l,Z-h*g[2]/l);nor.push(g[0]/l,g[1]/l,g[2]/l)}
  const st=[1,nx,nx*ny];
- for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const o=I(i,j,k);
+ for(let k=1;k<nz-1;k++,yield)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const o=I(i,j,k);
   for(let d=0;d<3;d++){const a=v[o]<0;if(a===v[o+st[d]]<0)continue;const u=st[(d+1)%3],w=st[(d+2)%3],q=[id[o],id[o-u],id[o-u-w],id[o-w]];if(q.some(n=>n<0))continue;
    a?idx.push(q[0],q[1],q[2],q[0],q[2],q[3]):idx.push(q[0],q[2],q[1],q[0],q[3],q[2])}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setIndex(idx);return g}
@@ -512,18 +521,18 @@ void main(){vec2 u=dFdx(q),v=dFdy(q);vec2 a=q+u*.125+v*.375,b=q-u*.375+v*.125,c=
  if(i!=j||i!=k||i!=l)g*=.72;gl_FragColor=vec4(g,1.);}`;
 // These sit wholly inside other parts, so they are drawn only when selected or when something has been hidden.
 const INNER=new Set(['dentine','pulp','canal','cementum','pdl']);
-function buildTooth(){
- const c={clippingPlanes:[clip]},s=.065,add=(id,f,...b)=>{const u=put('tooth',id,nets(f,...b,s),null,c).userData;u.clip=true;u.inner=INNER.has(id)},parts=o=>{for(const k in o)put('tooth',k,o[k],null,c).userData.clip=true};
- add('enamel',crown,-1.4,1.4,-.15,2.05,-1.25,1.25);
- add('dentine',dent,-1.2,1.2,-2.8,1.7,-1.1,1.1);
- add('pulp',pulp,-.8,.8,-.3,1.2,-.65,.65);
- add('canal',canal,-1.15,1.15,-2.9,.15,-.45,.45);
- add('cementum',(x,y,z)=>root(x,y,z,0),-1.2,1.2,-2.9,.15,-1.05,1.05);
- add('pdl',pdl,-1.35,1.35,-3.05,-.3,-1.25,1.25);
- parts(split(nets(gum,-2.4,2.4,-1.3,.8,-1.55,1.55,.055),(x,y,z)=>y>.04&&Math.hypot(x,z/.86)<1.4?'free':Math.abs(z)<.72&&y>-.52?'inter':'gum'));
- add('mucosa',mucosa,-2.4,2.4,-1.85,-1,-1.55,1.55);
- parts(split(nets(bone,-2.4,2.4,-3.6,-.35,-1.55,1.55,s),(x,y)=>y>-.68?'crest':'bone'));
- for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){const x=CX+(i+.5)/CS,y=CY+(CH-j-.5)/CS,id=pick2(x,y),p=j*CW+i;map[p]=id?ids.indexOf(id)+1:0}
+function*buildTooth(){
+ const c={clippingPlanes:[clip]},s=.065,add=function*(id,f,...b){const u=put('tooth',id,yield*nets(f,...b,s),null,c).userData;u.clip=true;u.inner=INNER.has(id)},parts=o=>{for(const k in o)put('tooth',k,o[k],null,c).userData.clip=true};
+ yield*add('enamel',crown,-1.4,1.4,-.15,2.05,-1.25,1.25);
+ yield*add('dentine',dent,-1.2,1.2,-2.8,1.7,-1.1,1.1);
+ yield*add('pulp',pulp,-.8,.8,-.3,1.2,-.65,.65);
+ yield*add('canal',canal,-1.15,1.15,-2.9,.15,-.45,.45);
+ yield*add('cementum',(x,y,z)=>root(x,y,z,0),-1.2,1.2,-2.9,.15,-1.05,1.05);
+ yield*add('pdl',pdl,-1.35,1.35,-3.05,-.3,-1.25,1.25);
+ parts(yield*split(yield*nets(gum,-2.4,2.4,-1.3,.8,-1.55,1.55,.055),(x,y,z)=>y>.04&&Math.hypot(x,z/.86)<1.4?'free':Math.abs(z)<.72&&y>-.52?'inter':'gum'));
+ yield*add('mucosa',mucosa,-2.4,2.4,-1.85,-1,-1.55,1.55);
+ parts(yield*split(yield*nets(bone,-2.4,2.4,-3.6,-.35,-1.55,1.55,s),(x,y)=>y>-.68?'crest':'bone'));
+ for(let j=0;j<CH;j++,yield)for(let i=0;i<CW;i++){const x=CX+(i+.5)/CS,y=CY+(CH-j-.5)/CS,id=pick2(x,y),p=j*CW+i;map[p]=id?ids.indexOf(id)+1:0}
  cap=new THREE.Mesh(new THREE.PlaneGeometry(CW/CS,CH/CS),new THREE.ShaderMaterial({uniforms:{pal:{value:palTex},ids:{value:null},only:{value:0}},side:THREE.DoubleSide,extensions:{derivatives:true},
   vertexShader:'varying vec2 q;void main(){vec4 w=modelMatrix*vec4(position,1.);q=w.xy;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:CAPF}));
  cap.position.set(CX+CW/CS/2,CY+CH/CS/2,0);cap.userData.cap=true;cap.renderOrder=1;models.tooth.g.add(cap);models.tooth.meshes.push(cap);
@@ -564,16 +573,16 @@ function toothGeo(i,w,low,mir=1){ // y up = biting edge, z = towards cheek
    else if(low&&i===5)y+=FIVE.reduce((a,[p,q],n)=>a+(n===2?.19:.25)*Math.exp(-((nx*mir-p)**2+(nz-q)**2)/.065),0)*(1-.35*rnd**8)+.05*e-.03*(1-rnd);
    else y+=.24*Math.sin(Math.PI*Math.min(Math.abs(nx),1))**2*Math.sin(Math.PI*Math.min(Math.abs(nz),1))**2+.05*e-.03*(1-rnd)}
   return[A*nx,y,b*nz+(i<3?-.1*side:0)]})}
-function arch(mod,G,k,A,B,idf){
+function*arch(mod,G,k,A,B,idf){
   const at=f=>[A*Math.sin(f),B*Math.cos(f)-B+4.6];let f=0;const walk=d=>{while(d>0){const h=.002;d-=h*Math.hypot(A*Math.cos(f),B*Math.sin(f));f+=h}};
-  T.forEach((t,i)=>{const w=t[3][k],geo=toothGeo(i,w,k);walk(w/2);const [x,z]=at(f),n=Math.atan2(Math.sin(f)/A,Math.cos(f)/B);walk(w/2);
-   [1,-1].forEach(s=>{const m=put(mod,idf(s,i),k&&i===5&&s<0?toothGeo(i,w,k,-1):geo,G,{shininess:80});m.position.set(s*x,0,z);m.rotation.order='YXZ';m.rotation.y=s*n;if(!k)m.rotation.z=Math.PI})});return f}
-function buildMouth(){
- [[upper,0,3.0,5.3,1,2],[lower,1,2.82,5.05,4,3]].forEach(([G,k,A,B,qr,ql])=>{
-  const at=f=>[A*Math.sin(f),B*Math.cos(f)-B+4.6],dir=k?1:-1,f=arch('mouth',G,k,A,B,(s,i)=>'t'+(s>0?ql:qr)+(i+1));
+  for(let i=0;i<T.length;i++){yield;const w=T[i][3][k],geo=toothGeo(i,w,k);walk(w/2);const [x,z]=at(f),n=Math.atan2(Math.sin(f)/A,Math.cos(f)/B);walk(w/2);
+   [1,-1].forEach(s=>{const m=put(mod,idf(s,i),k&&i===5&&s<0?toothGeo(i,w,k,-1):geo,G,{shininess:80});m.position.set(s*x,0,z);m.rotation.order='YXZ';m.rotation.y=s*n;if(!k)m.rotation.z=Math.PI})}return f}
+function*buildMouth(){
+ for(const [G,k,A,B,qr,ql] of [[upper,0,3.0,5.3,1,2],[lower,1,2.82,5.05,4,3]]){
+  const at=f=>[A*Math.sin(f),B*Math.cos(f)-B+4.6],dir=k?1:-1,f=yield*arch('mouth',G,k,A,B,(s,i)=>'t'+(s>0?ql:qr)+(i+1));yield;
   const end=f+.03;
   put('mouth',k?'lgum':'ugum',grid(120,28,(u,v)=>{const e=(u*2-1)*end,[x,z]=at(e),n=Math.atan2(Math.sin(e)/A,Math.cos(e)/B),t=v*Math.PI*2,c=Math.sqrt(Math.max(0,1-Math.abs(u*2-1)**14)),r=(.5+.16*ss(.5,1.1,Math.abs(e)))*Math.cos(t)*c,h=dir*(-.42+.62*Math.sin(t)*c);return[x+Math.sin(n)*r,h,z+Math.cos(n)*r]}),G);
-  if(!k){ // palate
+  yield;if(!k){ // palate
    const D=(z,q)=>{const cz=cl((z-4.6+B)/B,0,1),hw=Math.max(.02,(A-.25)*Math.sqrt(1-cz*cz)-.1),back=z<0?-z:0;return[hw*q*(1-.11*back),.35+1.0*(1-q*q)*Math.min(1,hw/1.6)-1.549*back*back*(1-.5*q*q),z]},dome=(z0,z1)=>grid(48,60,(u,v)=>D(z0+(z1-z0)*u,v*2-1)),P=(z,q)=>{const p=D(z,q);p[1]-=.03;return p};
    put('mouth','hard',dome(4.25,0),G);put('mouth','soft',dome(0,-.75),G);
    const uv=put('mouth','uvula',new THREE.SphereGeometry(.2,20,16),G);uv.scale.set(1,2.1,1);uv.position.set(0,.2,-.78);
@@ -587,14 +596,14 @@ function buildMouth(){
     blob('mouth','tonsil',[s*1.72,-.5,-.85],[.26,.46,.3],G)})}
   else{
    put('mouth','floor',grid(20,30,(u,v)=>{const r=u,t=v*Math.PI*2,x=Math.cos(t)*2.45*r,z=1.5+Math.sin(t)*2.6*r;return[x,-.75+.1*r*r,z]}),G);
-   const tg=(u,v)=>{const p=u*Math.PI,t=v*Math.PI*2,z=1.35+2.35*Math.cos(p),w=1.72*Math.sin(p)**.7*(1-.12*Math.cos(p)),x=w*Math.cos(t),s=Math.sin(t);let y=-.32+(s>0?.55:.35)*s*Math.sin(p)**.7+.22*Math.sin(p*.9);if(s>0)y-=.13*Math.exp(-((x/.16)**2))*Math.sin(p);return[x,y,z]},st=split(grid(72,64,tg),(x,y,z)=>z>2.95?'ttip':z<-.25?'troot':'tongue');for(const id in st)put('mouth',id,st[id],G);
+   const tg=(u,v)=>{const p=u*Math.PI,t=v*Math.PI*2,z=1.35+2.35*Math.cos(p),w=1.72*Math.sin(p)**.7*(1-.12*Math.cos(p)),x=w*Math.cos(t),s=Math.sin(t);let y=-.32+(s>0?.55:.35)*s*Math.sin(p)**.7+.22*Math.sin(p*.9);if(s>0)y-=.13*Math.exp(-((x/.16)**2))*Math.sin(p);return[x,y,z]},st=yield*split(grid(72,64,tg),(x,y,z)=>z>2.95?'ttip':z<-.25?'troot':'tongue');for(const id in st)put('mouth',id,st[id],G);
    const top=(z,x)=>{const u=Math.acos(cl((z-1.35)/2.35,-1,1))/Math.PI,w=1.72*Math.sin(u*Math.PI)**.7*(1-.12*Math.cos(u*Math.PI));return tg(u,Math.acos(cl(x/w,-1,1))/Math.PI/2)};
    tubeOf('mouth','sulc',[3.1,2.4,1.7,1,.35].map(z=>top(z,0)),.035,G);
    for(let i=-4;i<=4;i++){const p=top(-.12+Math.abs(i)*.13,i*.22);blob('mouth','vall',[p[0],p[1]+.02,p[2]],[.085,.07,.085],G)}
    blob('mouth','lingf',[0,-.55,3.55],[.05,.16,.42],G);
    [-1,1].forEach(s=>{blob('mouth','carun',[s*.16,-.6,3.92],[.1,.1,.12],G);ghost('mouth','carun',[s*.16,-.6,3.92],.16,G);const e=at(end);blob('mouth','pad',[s*e[0],-.32,e[1]-.25],[.54,.55,.52],G)});
    blob('mouth','llf',[0,-.62,5.05],[.05,.34,.16],G)}
- });
+ }
  upper.position.y=.62;lower.position.y=-.62;models.mouth.g.add(upper,lower)}
 function pose(a){lower.rotation.x=a;const h=-3.2;lower.position.set(0,-.86+h*Math.sin(a),h-h*Math.cos(a)-.26);upper.position.y=.86+a*.9;models.mouth.g.position.y=a*1.7;draw()}
 const jawAngle=()=>+$('jaw').value/100*.55;
@@ -625,10 +634,10 @@ function buildSkull(){skullDone=true;const S='skull';
   if(a>.95&&z>.35&&z<1.15&&y<1.75)return y>.05?'sphenoid':'maxilla';if(y>.98&&z>.75-.35*(y-1))return'frontal';
   if(y<2.7&&z<-2.15-.5*y)return'occipital';if(a>1.05&&y<1.55-.35*((z+.9)/1.2)**2&&z<=.5)return'temporal';
   if(y<.35)return z>-.5?'sphenoid':'occipital';return'parietal'};
- const a=split(nets(skullF,-2.65,2.65,-1.2,4.2,-4.1,2.55,.08),reg);for(const k in a)put(S,k,a[k]);
+ const a=atOnce(split(atOnce(nets(skullF,-2.65,2.65,-1.2,4.2,-4.1,2.55,.08)),reg));for(const k in a)put(S,k,a[k]);
  const jr=(x,y,z)=>{const a=Math.abs(x);if(y>-.28)return z<-.35?'condyle':'coron';if(a<.45&&y<-2.02&&z>1.7)return'chin';if(z<.3&&y<-1.75&&a>1.2)return'angle';if(z<.42&&a>1.25)return y>-.5&&z<-.4?'condyle':y>-.5&&z>-.1?'coron':'ramus';return y>-1.88?'malv':'mbody'};
- const b=split(nets(jawF,-2.3,2.3,-2.75,.4,-1.2,2.5,.062),jr);for(const k in b)put(S,k,b[k]);
- [[0,-.95,3,5.3],[1,-1.62,2.82,5.05]].forEach(([k,y,A,B])=>{const G=new THREE.Group();G.scale.setScalar(.345);G.position.set(0,y,k?.42:.5);models.skull.g.add(G);arch(S,G,k,A,B,()=>k?'lteeth':'uteeth')});
+ const b=atOnce(split(atOnce(nets(jawF,-2.3,2.3,-2.75,.4,-1.2,2.5,.062)),jr));for(const k in b)put(S,k,b[k]);
+ [[0,-.95,3,5.3],[1,-1.62,2.82,5.05]].forEach(([k,y,A,B])=>{const G=new THREE.Group();G.scale.setScalar(.345);G.position.set(0,y,k?.42:.5);models.skull.g.add(G);atOnce(arch(S,G,k,A,B,()=>k?'lteeth':'uteeth'))});
  [-1,1].forEach(s=>{put(S,'plates',loft([s*.5,.0,.42],[s*.55,.0,.1],[s*.5,-.95,.35],[s*.62,-.95,.0],[0,0,0],[1,0,0],.07));
   const e=snap(skullF,[s*2.6,.28,-1.3],[-s,0,0]);const m=put(S,'meatus',new THREE.TorusGeometry(.12,.05,20,56));m.position.set(...e);m.rotation.y=Math.PI/2;ghost(S,'meatus',e,.16);
   blob(S,'disc',[s*1.82,.215,-.77],[.3,.05,.2])});
@@ -1126,7 +1135,7 @@ function render(){if(tw){const e=cl((performance.now()-tw.t0)/tw.ms,0,1),k=e*e*(
  const L=$('lens');if(L&&Q&&Q.pt){const p=project(),w=stage.clientWidth,h=stage.clientHeight;cam.setViewOffset(w,h,p[0]-SPAN/2,p[1]-SPAN/2,SPAN,SPAN);const S=Math.min(372,cv.height,cv.width),r=S/R.getPixelRatio();R.setViewport(0,0,r,r);R.render(scene,cam);const g=L.getContext('2d');g.clearRect(0,0,372,372);g.drawImage(cv,0,cv.height-S,S,S,0,0,372,372);R.setViewport(0,0,w,h);cam.clearViewOffset()}
  R.render(scene,cam);labels(d);outline()}
 const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;draw()});
-setTimeout(()=>{buildTooth();bakeRegions();toothMarks();buildMouth();scene.add(models.tooth.g,models.mouth.g,models.skull.g);setJaw();
+setTimeout(async()=>{await steps(buildTooth());bakeRegions();await breathe();toothMarks();await steps(buildMouth());await breathe();scene.add(models.tooth.g,models.mouth.g,models.skull.g);setJaw();
  const boot=s=>{if(s&&s.M){if(s.Q&&s.Q.v!==2)s.Q={v:2,setup:true};qlen=s.qlen||qlen;M=s.M;cutOn=s.cutOn;$('jaw').value=s.jaw;setJaw();Q=s.Q;sel=s.sel;xray=!!s.xray;lay=s.lay||lay;(s.hidden||[]).forEach(h=>hidden.add(h))}view();sync();msg.hidden=true;ro.observe(stage);live=true;frame();requestAnimationFrame(()=>document.dispatchEvent(new Event('model-ready')))};
  const H=window.claude&&window.claude.hot;if(H&&H.snapshot)H.snapshot(()=>({M,cutOn,jaw:$('jaw').value,Q,qlen,sel,xray,lay,hidden:[...hidden]}));
  H&&H.ready?H.ready(boot):boot(H&&H.data)},30);
