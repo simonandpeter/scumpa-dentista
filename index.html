@@ -8,12 +8,16 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dental">
-<meta name="theme-color" content="#f6d3cb" media="(prefers-color-scheme:light)">
-<meta name="theme-color" content="#2c0c18" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#f6d3cb">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6d3cb,#2c0c18);--panel:light-dark(#fffaf7,#43172a);--ink:light-dark(#3a0f1f,#ffeae3);--soft:light-dark(#7a4252,#e3b3b4);--line:light-dark(#e6beb6,#6b3045);--hot:light-dark(#a3163c,#ff9d8a);--on:light-dark(#fff,#2c0c18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Two classes of specificity, so these win over the device light or dark setting above. */
+:root[data-time=morning][data-time]{color-scheme:light;--bg:#f6d3cb;--panel:#fffaf7;--ink:#3a0f1f;--soft:#7a4252;--line:#e6beb6;--hot:#a3163c;--on:#fff}
+:root[data-time=day][data-time]{color-scheme:light;--bg:#c9e6ec;--panel:#f7fcfd;--ink:#0f2f3a;--soft:#43626c;--line:#aed0d9;--hot:#0b6478;--on:#fff}
+:root[data-time=evening][data-time]{color-scheme:dark;--bg:#2c0c18;--panel:#43172a;--ink:#ffeae3;--soft:#e3b3b4;--line:#6b3045;--hot:#ff9d8a;--on:#2c0c18}
+:root[data-time=night][data-time]{color-scheme:dark;--bg:#0b1026;--panel:#171f42;--ink:#e6eaff;--soft:#aab3dc;--line:#36427a;--hot:#a9b8ff;--on:#0b1026}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
@@ -24,7 +28,16 @@ button[aria-pressed=true],button.main{background:var(--hot);border-color:var(--h
 #app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,40%);grid-template-columns:minmax(0,1fr)}
 @media(min-width:820px){#app{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr)}header{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><div id="app">
+</style>
+<script>
+{
+const paint=()=>{const h=new Date().getHours(),t=h>=5&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<21?'evening':'night',root=document.documentElement;
+ if(root.dataset.time===t)return;
+ root.dataset.time=t;document.querySelector('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--bg').trim()};
+paint();setInterval(paint,60000);
+document.addEventListener('visibilitychange',paint);
+}
+</script></head><body><div id="app">
 <style>
 header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 16px}
 h1{font-size:22px;line-height:1.1;font-weight:800;margin:0;flex:1 1 200px}
@@ -110,7 +123,8 @@ function pop(){
  let timer=setTimeout(close,SHOW);
  box.onclick=()=>{clearTimeout(timer);timer=setTimeout(close,Math.max(0,MIN-(performance.now()-t0)))};
 }
-if(away()){
+const refreshed=performance.getEntriesByType('navigation')[0]?.type==='reload';
+if(refreshed||away()){
  dim();
  const drawn=new Promise(r=>document.addEventListener('model-ready',r,{once:true}));
  // The limit stops a failed download from leaving the page dimmed and blocked.
