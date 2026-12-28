@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<title>Dental anatomy explorer</title>
+<meta name="claude:search" content="Interactive 3D dental anatomy model. Spin and zoom a cutaway molar, a full adult mouth or a skull with jaw muscles, nerves and glands. Tap a part to read about it, hide layers, or pick a quiz topic, preview each answer in a magnifier, and score 3, 2 or 1 points with confetti for right answers. Coloured 3D shapes on a blush or burgundy ground. Also a tooth anatomy study tool or labelled tooth diagram.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6d3cb,#2c0c18);--panel:light-dark(#fffaf7,#43172a);--ink:light-dark(#3a0f1f,#ffeae3);--soft:light-dark(#7a4252,#e3b3b4);--line:light-dark(#e6beb6,#6b3045);--hot:light-dark(#a3163c,#ff9d8a);--on:light-dark(#fff,#2c0c18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+button{font:600 15px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--hot);border-color:var(--hot);color:var(--on)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,40%);grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){#app{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr)}header{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 16px}
+h1{font-size:22px;line-height:1.1;font-weight:800;margin:0;flex:1 1 200px}
+.seg{display:flex;gap:6px}
+@media(max-width:600px){h1{display:none}.seg{flex:1}.seg:first-of-type{flex:3}.seg:last-of-type{flex:2}.seg button{flex:1 1 auto;padding:8px 3px;font-size:14px}.seg{gap:4px}header{gap:10px;flex-wrap:nowrap}}
+</style>
+<header><h1>Dental anatomy explorer</h1>
+<div class="seg" role="group" aria-label="Model"><button id="m-tooth" aria-pressed="true">Tooth</button><button id="m-mouth" aria-pressed="false">Mouth</button><button id="m-skull" aria-pressed="false">Skull</button></div>
+<div class="seg" role="group" aria-label="Mode"><button id="explore" aria-pressed="true">Explore</button><button id="quiz" aria-pressed="false">Quiz</button></div></header>
+<style>
+#stage{position:relative;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
+.tools{position:absolute;left:16px;right:16px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.tools>*{pointer-events:auto}
+.ring{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px #a3163c,inset 0 0 0 2px #a3163c}
+.ring::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:4px solid #a3163c;animation:pulse 1.2s ease-out infinite}@keyframes pulse{from{transform:scale(1);opacity:1}to{transform:scale(1.9);opacity:0}}
+.ring span{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:#a3163c;color:#fff;font-weight:600;font-size:15px;line-height:1.2;padding:6px 10px;border-radius:8px;white-space:nowrap}
+#jawbox{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;font-size:15px}
+#jaw{width:110px;accent-color:var(--hot);height:44px}
+</style>
+<main id="stage"><p id="msg">Building the model…</p>
+<div id="rings" aria-hidden="true"></div><div class="tools"><button id="cut" aria-pressed="true">Cutaway</button><label id="jawbox" hidden>Open jaw <input id="jaw" type="range" min="0" max="100" value="60"></label><button id="xray" aria-pressed="false">X-ray</button><button id="lay-m" aria-pressed="true">Muscles</button><button id="lay-n" aria-pressed="true">Nerves</button><button id="reset">Reset</button></div></main>
+<style>
+#panel{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#scroll{flex:1;overflow-y:auto;padding:14px 16px 16px}
+#act{display:flex;gap:8px;padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel)}
+#act button{min-height:52px;font-size:17px}#act .main{flex:1;position:relative;overflow:hidden}#act button:disabled{opacity:.55;cursor:default}
+#act .auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--on);opacity:.75;transform-origin:left;animation:fill 2.5s linear both}@keyframes fill{from{transform:scaleX(0)}}
+@media(min-width:820px){#panel{border-top:0;border-radius:18px 0 0 0}#scroll{padding:26px 24px}#act{padding:14px 24px 18px}}
+h2{font-size:25px;line-height:1.1;font-weight:800;margin:0 0 6px;display:flex;gap:10px;align-items:center}
+h2 i{width:20px;height:20px;border-radius:6px;flex:none;border:1px solid var(--soft)}
+#panel p{margin:0 0 8px;max-width:62ch}#panel .soft{color:var(--soft);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#chips button{display:flex;align-items:center;gap:8px;background:transparent;color:var(--ink)}
+#chips button[aria-pressed=true]{border:2px solid var(--hot)}#chips button.off{opacity:.5;text-decoration:line-through}
+#chips i{width:14px;height:14px;border-radius:4px;border:1px solid var(--soft)}
+#find{width:100%;font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pick{display:flex;gap:14px;align-items:center;margin:8px 0}.pick h2{font-size:20px}.pick p,.pick .pips{margin:0!important}.pick .row{margin:0;flex:1}
+.lens{position:relative;flex:none;width:124px;height:124px;border-radius:50%;overflow:hidden;border:3px solid var(--hot);background:var(--bg);cursor:crosshair;touch-action:manipulation}.lens canvas{width:100%;height:100%;display:block}
+#topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+#topics button{text-align:left;display:grid;gap:3px;align-content:center;min-height:60px;padding:9px 12px}#topics small{font-weight:400;font-size:13px;opacity:.85}#topics button:disabled{opacity:.5;cursor:default}
+h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
+.set{border:0;margin:0 0 14px;padding:0}.len{display:flex;padding:4px;gap:4px;background:var(--bg);border-radius:14px;margin-top:6px}.len button{flex:1;border:0;background:none}.len button:first-child{flex:1.6}.len button[aria-pressed=true]{background:var(--hot);color:var(--on)}
+#auto{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:8px 2px;text-align:left}#auto i{width:46px;height:28px;border-radius:14px;background:var(--line);padding:3px;flex:none}#auto i::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}#auto[aria-checked=true] i{background:var(--hot)}#auto[aria-checked=true] i::before{transform:translateX(18px)}
+.stat{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin:0 0 6px}
+.pips{display:inline-flex;gap:5px;align-items:center;font-weight:600;font-size:15px;margin:0 0 6px}.pips b{width:13px;height:13px;border-radius:50%;background:var(--hot)}.pips b.x{background:none;border:2px solid var(--line)}
+.won{font-weight:800;font-size:19px;color:var(--hot)}
+.final{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:4px 0 10px}.final strong{font-size:58px;line-height:1;font-weight:800}.final strong small{font-size:22px;font-weight:600}
+.stars{display:flex;gap:4px}.stars svg{width:42px;height:42px;fill:var(--line)}.stars svg.on{fill:#f7b500;animation:pop .55s cubic-bezier(.3,1.9,.5,1) backwards}.stars svg:nth-child(2){animation-delay:.3s}.stars svg:nth-child(3){animation-delay:.6s}
+@keyframes pop{from{transform:scale(0) rotate(-60deg)}}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;font-size:15px;margin:0 0 12px}.res i{height:12px;border-radius:6px;background:var(--hot);min-width:3px;display:block}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+#plus{position:fixed;z-index:10;pointer-events:none;transform:translate(-50%,-50%);font-size:64px;font-weight:800;line-height:1;color:#fff;-webkit-text-stroke:9px #a3163c;paint-order:stroke fill;text-align:center;white-space:nowrap}
+#plus small{display:block;font-size:24px;-webkit-text-stroke-width:6px}
+#plus.go{animation:plus 1.25s cubic-bezier(.2,1.6,.4,1) both}@keyframes plus{0%{transform:translate(-50%,-50%) scale(0) rotate(-14deg)}35%{transform:translate(-50%,-60%) scale(1.15) rotate(4deg)}70%{transform:translate(-50%,-75%) scale(1);opacity:1}100%{transform:translate(-50%,-150%) scale(.9);opacity:0}}
+@media(max-width:819px){#app.menu{grid-template-rows:auto minmax(0,24%) minmax(0,1fr)}}
+#bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 12px}#bar b{display:block;height:100%;background:var(--hot)}
+</style>
+<aside id="panel"><div id="scroll"><div id="info" aria-live="polite"></div><input id="find" type="search" placeholder="Search parts" aria-label="Search parts"><div id="chips" class="row"></div></div><div id="act" hidden></div></aside>
+</div><canvas id="fx" aria-hidden="true"></canvas><div id="plus" aria-hidden="true" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), msg=$('msg');
+/* ---------- content ---------- */
+const TOOTH={
+ enamel:['Enamel','#f7f4ea','The hard outer shell of the crown, about 96% mineral by weight. It is the hardest tissue in the body.','It has no living cells once the tooth has erupted, so it cannot regrow. Acid starts dissolving it at around pH 5.5.'],
+ dentine:['Dentine','#f2c14e','The living bulk of the tooth beneath enamel and cementum. Microscopic tubules run through it towards the pulp.','Exposed tubules let cold and sweet things trigger sharp sensitivity. Decay spreads faster here than in enamel.'],
+ pulp:['Pulp chamber','#e2435f','The soft core inside the crown, holding nerves, blood vessels and the cells that make dentine. Its peaks under the cusps are called pulp horns.','Swelling has nowhere to go inside hard walls, which is part of why an inflamed pulp can hurt so much.'],
+ canal:['Root canals','#ff8a4c','Narrow channels carrying pulp tissue from the chamber down to each root tip.','Root canal treatment cleans, shapes and seals these spaces. Real canals often branch and vary in number.'],
+ cementum:['Cementum','#2fa79b','A thin, bone-like layer covering the root. The periodontal ligament fibres anchor into it.','It is softer than enamel, so roots exposed by gum recession wear and decay more easily.'],
+ pdl:['Periodontal ligament','#8a63dc','Fibres that suspend the tooth in its socket, joining cementum to bone.','It cushions biting forces and senses pressure. Orthodontics works because bone remodels around this ligament.'],
+ gum:['Attached gingiva','#ea6a86','Firm gum bound tightly to the bone and root beneath it, on the cheek and tongue sides of the teeth. Shown in rose. Spin the model around to see it.','Plaque causes gingivitis, inflammation of the gum, which is reversible before bone is lost.'],
+ bone:['Alveolar bone','#cbb58c','The part of the jaw that forms the tooth sockets.','Periodontitis destroys it. It also shrinks after a tooth is removed, because it depends on the tooth for stimulation.'],
+ nerve:['Nerve','#ffe11a','Sensory fibres entering through the root tip. Lower teeth are supplied by the inferior alveolar nerve, a branch of the trigeminal nerve.','An inferior alveolar nerve block numbs the lower teeth on one side.'],
+ artery:['Artery','#d9142b','Brings oxygenated blood to the pulp. In the lower jaw it comes from the inferior alveolar artery.','A knock to a tooth can tear this supply at the root tip, and the pulp may die.'],
+ vein:['Vein','#2b6be4','Carries blood away from the pulp back into the jaw.','The pulp can cope with some swelling, and pressure often stays local. Severe or lasting inflammation can still cut off its blood flow.'],
+ foramen:['Apical foramen','#ff3df2','The small opening near each root tip where nerves and vessels enter the tooth.','Infection from a dead pulp exits here, which is why abscesses often form at the root tip.'],
+ odj:['Dentino-enamel junction','#d98a1f','The scalloped boundary where enamel meets dentine.','Once decay has made a cavity, it can spread sideways through the softer dentine here, undermining the enamel above.'],
+ odonto:['Odontoblast layer','#ff9fb0','Cells lining the outer edge of the pulp. They lay down dentine throughout life.','They respond to slow decay or wear by building extra (tertiary) dentine to protect the pulp.'],
+ horn:['Pulp horn','#b3123c','A peak of the pulp reaching up beneath a cusp.','Pulp horns are the part most easily exposed when drilling a deep cavity, especially in young teeth.'],
+ acc:['Accessory canal','#ff5a1f','A small side branch running from the main canal to the root surface.','These are hard to clean, so they can let infection pass between pulp and ligament.'],
+ lamina:['Lamina dura','#f3e6bd','The thin plate of dense bone lining the socket.','It shows as a white line on X-rays. A break in it can suggest infection or bone loss.'],
+ crest:['Alveolar crest','#a88f5c','The top edge of the bone around the tooth, normally about 1–2 mm below the cemento-enamel junction.','Dentists compare its height on X-rays to track periodontitis.'],
+ inter:['Interdental gingiva','#8fe0bf','The gum filling the space between neighbouring teeth. It rises into a small peak, the interdental papilla. Shown in mint.','Plaque often collects here first because a toothbrush cannot reach it, which is why cleaning between teeth matters.'],
+ free:['Free gingiva','#ff6f9c','The unattached collar of gum forming the outer wall of the sulcus. Its edge is the gingival margin.','Recession is when this margin moves down and exposes the root.'],
+ sulcus:['Gingival sulcus','#4a2a6b','The shallow groove between the free gum and the tooth.','A periodontal probe measures its depth. Readings of 4 mm or more usually indicate a pocket.'],
+ je:['Junctional epithelium','#ffd0a8','The seal attaching gum to the tooth at the base of the sulcus.','In periodontitis this seal migrates down the root, forming a pocket.'],
+ mucosa:['Alveolar mucosa','#c93f5e','Loose, darker, movable tissue below the attached gum.','The line where it meets attached gum is called the mucogingival junction. Spin the model around to see it.'],
+ cej:['Cemento-enamel junction','#00c2d1','The neck of the tooth, where enamel ends and cementum begins.','It is the fixed landmark for measuring attachment loss. In some people a sliver of dentine is exposed here.'],
+ furc:['Furcation','#9be15d','The point where the roots of a multi-rooted tooth divide.','If bone is lost down to here it becomes very difficult to keep clean.'],
+ fissure:['Occlusal fissure','#6b4a2b','The narrow groove between cusps on the biting surface.','Toothbrush bristles often cannot reach the bottom, which is why fissure sealants are used.'],
+ cusp:['Cusp tip','#3f8cff','A raised peak on the biting surface. Lower first molars usually have five.','Cusps fit into the fossae of the opposing tooth to crush food.']};
+const SUB={odonto:'pulp',horn:'pulp',odj:'enamel',lamina:'bone',crest:'bone',free:'gum',je:'gum',sulcus:'gum',acc:'dentine'};
+const T=[ // name, class colour, function, [upper width, lower width], eruption u/l, roots u/l
+ ['central incisor','#6cc5e8','Cuts food with a thin, straight edge.',[.85,.53],['7–8','6–7'],['1','1']],
+ ['lateral incisor','#6cc5e8','Cuts food beside the central incisor. Upper laterals vary a lot in shape and are sometimes missing.',[.65,.58],['8–9','7–8'],['1','1']],
+ ['canine','#f2a93b','Pierces and tears with a single pointed cusp. It usually has the longest root in the mouth and guides side-to-side jaw movement.',[.75,.69],['11–12','9–10'],['1','1']],
+ ['first premolar','#7fc36a','Holds and crushes food, bridging the jobs of the canine and molars.',[.7,.7],['10–11','10–12'],['usually 2','1']],
+ ['second premolar','#7fc36a','Crushes and grinds food in front of the molars.',[.68,.71],['10–12','11–12'],['usually 1','1']],
+ ['first molar','#c58be6','The main grinding tooth, and often the first permanent tooth to erupt. Its deep grooves make it prone to early decay.',[1.02,1.1],['6–7','6–7'],['3','2']],
+ ['second molar','#c58be6','Grinds food behind the first molar.',[.95,1.04],['12–13','11–13'],['3','2']],
+ ['third molar (wisdom tooth)','#8f74d8','The last tooth to erupt, if it does. It is often impacted or absent.',[.86,.98],['17–21','17–21'],['varies, often 3','varies, often 2']]];
+const MOUTH={
+ ugum:['Upper gingiva','#f0899c','Gum covering the upper alveolar bone and sealing around each tooth.','Healthy gum is firm and does not bleed with gentle brushing. Natural pigmentation varies between people.'],
+ lgum:['Lower gingiva','#e67489','Gum covering the lower alveolar bone and sealing around each tooth.','Tartar builds readily behind the lower front teeth, near the salivary duct openings.'],
+ hard:['Hard palate','#f4b79f','The bony front of the roof of the mouth, separating it from the nose.','The tongue presses against it when you swallow and form many speech sounds.'],
+ soft:['Soft palate','#d9566f','The muscular back of the roof of the mouth. It lifts to seal off the nose when you swallow.','Its muscles are also involved in snoring.'],
+ uvula:['Uvula','#ad2f4d','The small tag hanging from the middle of the soft palate.','It should rise in the midline when someone says “ah”. Deviation can point to a nerve problem.'],
+ tongue:['Tongue body (dorsum)','#e2435f','A muscular organ for moving food, tasting, swallowing and speech.','Its sides are a common site for oral cancer, so dentists check them during an examination.'],
+ floor:['Floor of the mouth','#a8475e','The soft tissue under the tongue, where the submandibular salivary ducts open.','Dentists check here too. Infection in this space can become a serious airway emergency.'],
+ ttip:['Tongue tip','#ff8796','The apex of the tongue, its most mobile and touch-sensitive part.','Every area with taste buds can detect all the basic tastes. The old “taste map” is a myth.'],
+ troot:['Tongue root','#a3213f','The rear third, facing the throat. It carries the lingual tonsil.','Taste and touch here are mostly supplied by the glossopharyngeal nerve (IX).'],
+ vall:['Circumvallate papillae','#ffd34d','Large, round, taste-bud-bearing papillae in a V shape near the back of the tongue.','There are usually about 8–12. People sometimes mistake them for growths.'],
+ sulc:['Median sulcus','#7d1430','The shallow groove along the midline of the tongue.','It marks where the two halves of the tongue fused during development.'],
+ lingf:['Lingual frenulum','#ffc2c9','The fold tying the underside of the tongue to the floor of the mouth.','When short or tight it can restrict movement, known as tongue-tie.'],
+ carun:['Sublingual caruncles','#ffe11a','Two small bumps beside the frenulum where the submandibular ducts open.','Saliva pooling here explains the tartar behind lower front teeth. Stones can lodge in these ducts.'],
+ raphe:['Median palatine raphe','#fff1d6','The ridge along the midline of the hard palate.','It lies over the suture joining the two halves of the palate. A bony lump here is often a harmless torus.'],
+ rugae:['Palatine rugae','#c9785e','Ridges across the front of the hard palate.','They help grip food, and their pattern is distinctive enough to have been studied for identification.'],
+ incp:['Incisive papilla','#b5179e','The small pad just behind the upper central incisors.','It covers the incisive foramen, where the nasopalatine nerve emerges. It is a landmark for anaesthetic injections.'],
+ ulf:['Upper labial frenum','#ffd9de','The midline fold joining the upper lip to the gum.','A low, thick one can be associated with a gap between the front teeth.'],
+ llf:['Lower labial frenum','#ffc9d1','The midline fold joining the lower lip to the gum.','A high attachment may pull on the gum and make cleaning harder.'],
+ tuber:['Maxillary tuberosity','#e8a87c','The rounded end of the upper jaw behind the last molar.','It is a landmark for dentures and for posterior superior alveolar nerve blocks.'],
+ pad:['Retromolar pad','#d97f59','The soft pad behind the last lower molar.','Lower dentures extend onto it, and it guides the height of the artificial bite.'],
+ pga:['Palatoglossal arch','#ff5d73','The front fold running from soft palate to tongue.','It marks the boundary between mouth and throat.'],
+ ppa:['Palatopharyngeal arch','#8c2f5b','The rear fold running from soft palate to the throat wall.','The palatine tonsil sits between this and the palatoglossal arch.'],
+ tonsil:['Palatine tonsil','#ffb347','Lymphoid tissue on each side of the throat, between the two arches.','Tonsils swell in tonsillitis. A lasting difference in size between sides should be checked.']};
+const FEAT=[['Its rounded bulge on the palatal side is the cingulum.','The smallest permanent tooth, and almost symmetrical.'],['It often has a pit on the palatal side that traps plaque.','Slightly wider than the lower central, with a crown that looks a little twisted on its root.'],['After third molars, it is the tooth most often impacted.','Narrower than the upper canine, with a flatter inner surface.'],['Two cusps, the cheek-side one larger. A groove on the mesial root surface makes it harder to clean.','A large buccal cusp and tiny lingual cusp make it look partly like a canine.'],['Two cusps of nearly equal height.','May have two or three cusps.'],['Four main cusps, sometimes with an extra cusp of Carabelli. Many have a second canal in the mesiobuccal root (MB2).','Usually five cusps, three on the cheek side and two on the tongue side.'],['Similar to the first molar but smaller, with roots closer together.','Four cusps divided by a cross-shaped groove.'],['Shape and root number vary widely.','Often tilts forward against the second molar. Its roots can lie close to the inferior alveolar nerve.']];
+const SKULL={
+ frontal:['Frontal bone','#e8cf9a','Forms the forehead and the roofs of the eye sockets.','It contains the frontal sinuses, which can cause forehead pain when inflamed.','b'],
+ parietal:['Parietal bone','#d9b8a0','The paired bones forming the roof and upper sides of the skull.','They meet at the midline in the sagittal suture.','b'],
+ temporal:['Temporal bone','#b9c98f','Forms the lower side of the skull, houses the ear and carries the socket for the jaw joint.','The mandibular fossa on its underside receives the condyle of the jaw.','b'],
+ occipital:['Occipital bone','#a8bccb','Forms the back and base of the skull.','The spinal cord passes through its large opening, the foramen magnum.','b'],
+ sphenoid:['Sphenoid bone','#c7a3d1','A butterfly-shaped bone spanning the skull base, seen at the temple as its greater wing.','V2 leaves through its foramen rotundum and V3 through its foramen ovale.','b'],
+ zygo:['Zygomatic bone','#f0a35e','The cheekbone. Its process joins the temporal bone to form the zygomatic arch.','Masseter begins along the arch. Cheekbone fractures can restrict mouth opening.','b'],
+ maxilla:['Maxilla','#f2d64b','The upper jaw. It holds the upper teeth and forms most of the hard palate.','The maxillary sinus sits above the back teeth, so sinusitis can feel like toothache.','b'],
+ nasal:['Nasal bones','#7fd0c0','Two small bones forming the bridge of the nose.','They are among the most commonly broken facial bones.','b'],
+ plates:['Pterygoid plates','#9d7fe0','Two downward plates of the sphenoid on each side, behind the maxilla.','The pterygoid muscles arise here. Use X-ray to see them.','b'],
+ mbody:['Body of the mandible','#8ecae6','The horizontal, horseshoe-shaped part of the lower jaw.','The inferior alveolar nerve runs in a canal through it, which matters for implants and extractions.','b'],
+ malv:['Alveolar process of the mandible','#bde0fe','The ridge of the lower jaw that holds the tooth sockets.','It shrinks after teeth are lost.','b'],
+ chin:['Mental protuberance','#4aa3df','The point of the chin.','A blow here can pass force up to the jaw joints and fracture a condyle.','b'],
+ ramus:['Ramus of the mandible','#5f9ea0','The flat, upright part of the lower jaw.','Its inner surface holds the mandibular foramen, the target area for an inferior alveolar nerve block.','b'],
+ angle:['Angle of the mandible','#3d7ea6','The corner where body meets ramus.','Masseter attaches outside and medial pterygoid inside. It is a common fracture site, especially near impacted wisdom teeth.','b'],
+ condyle:['Condyle (head of mandible)','#ef476f','The rounded knob that forms the moving half of the jaw joint.','On opening it first rotates, then slides forward. Sliding too far causes dislocation.','b'],
+ coron:['Coronoid process','#06a77d','The front projection at the top of the ramus.','Temporalis attaches here.','b'],
+ hyoid:['Hyoid bone','#e9edc9','A U-shaped bone in the neck, held up by muscles and ligaments.','It anchors the tongue and swallowing muscles, and does not form a joint with any other bone.','b'],
+ uteeth:['Upper teeth','#ffffff','The upper dental arch, held in the maxilla.','Supplied by branches of the maxillary nerve (V2).','b'],
+ lteeth:['Lower teeth','#f1f5f9','The lower dental arch, held in the mandible.','Supplied by the inferior alveolar nerve, a branch of V3.','b'],
+ disc:['Articular disc (TMJ)','#00d1b2','A pad of dense fibrous tissue between the condyle and the temporal bone.','When it slips forward the joint may click or lock.','m'],
+ meatus:['External acoustic meatus','#33272a','The bony opening of the ear canal.','It lies just behind the jaw joint, so joint pain is often felt as earache.','b'],
+ mast:['Mastoid process','#7b9e52','The bump of bone behind the ear.','The posterior belly of digastric starts just medial to it.','b'],
+ masseter:['Masseter','#c1121f','A thick muscle from the zygomatic arch to the angle and ramus. It closes the jaw powerfully.','Supplied by V3. Clenching and grinding can enlarge it or make it sore.','m'],
+ temporalis:['Temporalis','#e5383b','A fan-shaped muscle from the side of the skull to the coronoid process. It closes the jaw and pulls it back.','Supplied by V3. You can feel it at your temples when you clench.','m'],
+ medpt:['Medial pterygoid','#ff7b54','Runs from the pterygoid plates to the inner angle of the jaw, mirroring masseter from the inside.','Supplied by V3. Irritating it during a nerve block can cause trismus, difficulty opening.','m'],
+ latpt:['Lateral pterygoid','#ffb703','Runs from the sphenoid to the condyle neck and joint disc. It pulls the jaw forward and helps open it.','Supplied by V3. One side working alone swings the jaw to the opposite side.','m'],
+ bucc:['Buccinator','#f28482','The flat cheek muscle that keeps food between the teeth.','It is supplied by the facial nerve (VII), not by V3 like the chewing muscles.','m'],
+ myl:['Mylohyoid','#a4133c','A muscular sheet forming the floor of the mouth.','Supplied by V3. Whether an infection drains above or below it decides which space swells.','m'],
+ digant:['Digastric, anterior belly','#ff5d8f','Runs from the inside of the chin towards the hyoid. It helps open the jaw.','Supplied by V3, unlike its posterior belly.','m'],
+ digpost:['Digastric, posterior belly','#b5179e','Runs from near the mastoid process to the hyoid.','Supplied by the facial nerve (VII).','m'],
+ parotid:['Parotid gland','#ffd166','The largest salivary gland, in front of the ear and over the masseter.','The facial nerve passes through it, so parotid tumours or misplaced anaesthetic can weaken the face.','m'],
+ pduct:['Parotid duct','#f77f00','Carries parotid saliva across masseter and through buccinator.','It opens opposite the upper second molar.','m'],
+ subm:['Submandibular gland','#e9c46a','Sits beneath the back of the jaw and makes most resting saliva.','Most salivary stones form in this gland or its duct.','m'],
+ subl:['Sublingual gland','#f4a261','The smallest major salivary gland, just under the floor of the mouth.','It drains through many tiny ducts beside the tongue.','m'],
+ gang:['Trigeminal ganglion','#fff200','The sensory hub of cranial nerve V, where its three divisions separate.','Trigeminal neuralgia causes brief, electric-shock-like facial pain and is sometimes mistaken for toothache.','n'],
+ v1:['Ophthalmic nerve (V1)','#b8f35a','Sensory supply to the forehead, upper eyelid and front of the scalp.','It reaches the forehead through the supraorbital notch.','n'],
+ v2:['Maxillary nerve (V2)','#4cc9f0','Sensory supply to the upper teeth, palate and mid-face. It continues as the infraorbital nerve.','It is purely sensory.','n'],
+ sup:['Superior alveolar nerves','#48bfe3','Branches of V2 (posterior, middle and anterior) to the upper teeth and gums.','The middle branch is absent in many people, which affects how upper premolars are numbed.','n'],
+ v3:['Mandibular nerve (V3)','#f9c80e','The largest division. It carries sensation from the lower face and powers the chewing muscles.','It is the only trigeminal division with motor fibres.','n'],
+ ian:['Inferior alveolar nerve','#ff9f1c','A branch of V3 entering the mandibular foramen and running inside the lower jaw to supply the lower teeth.','It is the nerve targeted in a lower jaw block, and the one at risk when removing lower wisdom teeth.','n'],
+ mental:['Mental nerve','#fb6f92','The end branch leaving the mental foramen to supply the lower lip and chin.','That is why your lip goes numb after a lower jaw block.','n'],
+ lingual:['Lingual nerve','#9ef01a','A branch of V3 carrying general sensation from the front two thirds of the tongue.','It runs very close to the lower wisdom tooth. Taste fibres join it from the facial nerve.','n'],
+ vii:['Facial nerve (VII)','#c77dff','Powers the muscles of facial expression through five groups of branches.','They are the temporal, zygomatic, buccal, marginal mandibular and cervical branches.','n'],
+ eca:['External carotid artery','#9d0208','The main artery supplying the face, jaws and scalp.','It ends behind the jaw by dividing into the maxillary and superficial temporal arteries.','n'],
+ maxa:['Maxillary artery','#e01e37','A deep branch supplying the teeth, jaws and chewing muscles.','It gives off the inferior alveolar artery. Aspirating before injecting helps avoid vessels in this region.','n'],
+ fac:['Facial artery','#ff4d6d','Crosses the lower border of the jaw and climbs towards the inner corner of the eye.','You can feel its pulse at the jaw edge just in front of masseter.','n'],
+ mfor:['Mental foramen','#1d3557','The opening on the outer jaw, usually near the lower premolars.','It can look like an abscess on an X-ray. Dentists must avoid it when placing implants.','n'],
+ iof:['Infraorbital foramen','#3a0ca3','The opening below the eye socket where the infraorbital nerve and vessels emerge.','It is the landmark for an infraorbital nerve block.','n'],
+ mdfor:['Mandibular foramen','#2b2d42','The opening on the inner ramus where the inferior alveolar nerve and vessels enter.','Its position varies, one reason lower jaw blocks sometimes miss. Use X-ray to see it.','n']};
+const DEEP=new Set(['v1','plates','disc','medpt','latpt','myl','subl','ian','lingual','gang','v3','maxa','mdfor','sup','v2','digant']);
+[['u',1,2],['l',4,3]].forEach(([j,qr,ql])=>[[qr,'right'],[ql,'left']].forEach(([q,side])=>T.forEach((t,i)=>{
+ const k=j==='u'?0:1;MOUTH['t'+q+(i+1)]=[(k?'Lower ':'Upper ')+side+' '+t[0],t[1],t[2],`FDI number ${q}${i+1}. Erupts at about ${t[4][k]} years. Roots: ${t[5][k]}. ${FEAT[i][k]}`]})));
+
+if(!window.THREE)msg.textContent='The 3D library could not load. Check your connection and reload.';
+else start();
+
+function start(){
+/* ---------- renderer ---------- */
+let R;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){msg.textContent='This browser could not start 3D graphics.';return}
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.localClippingEnabled=true;
+const stage=$('stage'),cv=R.domElement;stage.prepend(cv);cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D model. Drag or use arrow keys to spin, pinch or plus and minus to zoom, tap a part to select it.');
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xffffff,0xc99a90,.72));
+const sun=new THREE.DirectionalLight(0xffffff,.55);cam.add(sun);sun.position.set(-3,4,3);scene.add(cam);
+const clip=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
+let dirty=true;const draw=()=>{dirty=true};
+const mat=(c,o={})=>new THREE.MeshPhongMaterial({color:c,shininess:40,specular:0x333333,side:THREE.DoubleSide,...o});
+const models={tooth:{g:new THREE.Group(),P:TOOTH,meshes:[],hw:2.35,hh:3.0,c:[0,-.75,0],yaw:-.38,pit:.18},mouth:{g:new THREE.Group(),P:MOUTH,meshes:[],hw:3.4,hh:3.7,c:[0,-.6,1.6],yaw:0,pit:.02},skull:{g:new THREE.Group(),P:SKULL,meshes:[],hw:3.1,hh:4.15,c:[0,.05,-.6],yaw:-.75,pit:.08}};
+const put=(m,id,geo,par,o)=>{const x=new THREE.Mesh(geo,mat(models[m].P[id][1],o));x.userData.id=id;(par||models[m].g).add(x);models[m].meshes.push(x);return x};
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const tubeOf=(m,id,pts,r,par,k=40)=>put(m,id,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),k,r,8),par);
+const blob=(m,id,p,sc,par)=>{const x=put(m,id,new THREE.SphereGeometry(1,24,18),par);x.position.set(...p);x.scale.set(...sc);return x};
+const ghost=(m,id,p,r,par)=>{const h=new THREE.Mesh(new THREE.SphereGeometry(r,8,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));h.position.set(...p);h.userData={id,ghost:1};(par||models[m].g).add(h);models[m].meshes.push(h)};
+function split(g,fn){const p=g.attributes.position,ix=g.index.array,o={};for(let i=0;i<ix.length;i+=3){const c=[0,1,2].map(d=>[0,1,2].reduce((s,j)=>s+p.array[ix[i+j]*3+d],0)/3);(o[fn(...c)]=o[fn(...c)]||[]).push(ix[i],ix[i+1],ix[i+2])}
+ for(const k in o){const n=new THREE.BufferGeometry();n.setAttribute('position',p);n.setAttribute('normal',g.attributes.normal);n.setIndex(o[k]);n.boundingSphere=new THREE.Sphere().setFromPoints([...new Set(o[k])].map(i=>V(p.getX(i),p.getY(i),p.getZ(i))));o[k]=n}return o}
+/* ---------- tooth fields (negative = inside) ---------- */
+const cl=(v,a,b)=>v<a?a:v>b?b:v, ss=(a,b,v)=>{v=cl((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25}, smax=(a,b,k)=>-smin(-a,-b,k);
+const width=y=>.98+.27*ss(0,.8,y)-.13*ss(.9,1.8,y);
+const topY=(x,z)=>{const a=Math.min(Math.abs(x)/1.2,1),b=Math.min(Math.abs(z)/1.05,1);return 1.42+.42*Math.sin(Math.PI*a)**2*(.6+.4*Math.sin(Math.PI*b)**2)};
+const crown=(x,y,z)=>smax(smax(Math.pow(Math.abs(x)**2.6+Math.abs(z/.86)**2.6,1/2.6)-width(y),(y-topY(x,z))*.8,.28),-.02-y,.02);
+const dcrown=(x,y,z)=>smax(smax(Math.pow(Math.abs(x)**2.6+Math.abs(z/.86)**2.6,1/2.6)-width(y)+.05+.27*ss(0,.8,y),(y-topY(x,z)+.4)*.8,.28),-.1-y,.05);
+const cx=y=>.45+.42*cl(-y/2.7,0,1)**.8, rr=y=>.16+.34*(1-cl(-y/2.7,0,1))**1.1;
+const root=(x,y,z,o)=>{const c=cx(y),r=rr(y)+o;return smax(smax(smin(Math.hypot(x-c,z*.62)-r,Math.hypot(x+c,z*.62)-r,.2),-2.7-o-y,.18),y-.0,.03)};
+const dent=(x,y,z)=>smin(dcrown(x,y,z),root(x,y,z,-.1),.12);
+const horn=(x,y,z)=>{const r=.2-.16*ss(.4,1,y);return Math.max(Math.hypot(Math.abs(x)-.38,(Math.abs(z)-.12)*.8)-r,y-1,.2-y)};
+const pulp=(x,y,z)=>Math.max(smin((Math.hypot(x/.58,(y-.2)/.45,z/.45)-1)*.45,horn(x,y,z),.15),-.12-y);
+const canal=(x,y,z)=>{const c=cx(y);return Math.max(Math.hypot(Math.abs(x)-c,z*.7)-(.075+.1*(1-cl(-y/2.7,0,1))),y+.0,-2.72-y)};
+const box=(x,y,z)=>smax(smax(Math.abs(x)-2.2,Math.abs(z)-1.35,.2),Math.abs(y+1.4)-2.05,.1);
+const gtop=(x,z)=>.32+.3*ss(1.05,2,Math.abs(x))*(1-ss(.3,.95,Math.abs(z)))-.22*ss(1.05,1.55,Math.abs(z)/.86);
+const gum=(x,y,z)=>{const t=gtop(x,z);return Math.max(smax(box(x,y,z),y-t,.12),Math.min(-.5-y,Math.max(1.17-Math.abs(z),-1.1-y)),-(crown(x,y,z)-.05*ss(0,.15,y)),-root(x,y,z,.0))};
+const mucosa=(x,y,z)=>Math.max(box(x,y,z),1.17-Math.abs(z),-1.7-y,y+1.1);
+const bone=(x,y,z)=>Math.max(smax(Math.abs(x)-2.2,Math.abs(z)-(y>-1.7?1.17:1.35),.1),y+.5,-3.45-y,-root(x,y,z,.13));
+const pdl=(x,y,z)=>Math.max(root(x,y,z,.13),y+.45);
+const pick2=(x,y)=>{const pu=pulp(x,y,0);if(pu<0)return y>.62?'horn':pu>-.045&&y>-.08?'odonto':'pulp';if(canal(x,y,0)<0)return'canal';
+ const c=crown(x,y,0),r=root(x,y,0,0);if(r<0&&x>cx(y)&&Math.abs(y+1.95+(x-cx(y))*.5)<.028)return'acc';
+ if(dent(x,y,0)<0)return'dentine';if(c<0)return dcrown(x,y,0)<.05?'odj':'enamel';if(r<0)return'cementum';
+ const t=gtop(x,0);if(y<t&&y>.16&&c<.065)return'sulcus';if(y<=.16&&y>-.02&&c<.075)return'je';if(y<-.1&&y>-.5&&Math.abs(x)<.45)return'pdl';
+ if(pdl(x,y,0)<0)return'pdl';if(gum(x,y,0)<0)return y>.04&&Math.abs(x)<1.5?'free':'inter';
+ if(bone(x,y,0)<0)return root(x,y,0,.13)<.07?'lamina':y>-.68?'crest':'bone';return''};
+
+/* surface nets: turns a field into a smooth mesh */
+function nets(f,x0,x1,y0,y1,z0,z1,s){
+ const nx=Math.ceil((x1-x0)/s)+1,ny=Math.ceil((y1-y0)/s)+1,nz=Math.ceil((z1-z0)/s)+1,v=new Float32Array(nx*ny*nz),id=new Int32Array(nx*ny*nz).fill(-1),pos=[],nor=[],idx=[];
+ const I=(i,j,k)=>i+nx*(j+ny*k);
+ for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)v[I(i,j,k)]=f(x0+i*s,y0+j*s,z0+k*s);
+ const C=[];for(let c=0;c<8;c++)C.push([c&1,c>>1&1,c>>2]);
+ const E=[];for(let a=0;a<8;a++)for(let b=0;b<3;b++)if(!(a>>b&1))E.push([a,a|1<<b]);
+ for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+  const q=C.map(c=>v[I(i+c[0],j+c[1],k+c[2])]);let n=0,p=[0,0,0];
+  for(const [a,b] of E)if(q[a]<0!==q[b]<0){const t=q[a]/(q[a]-q[b]);n++;for(let d=0;d<3;d++)p[d]+=C[a][d]+(C[b][d]-C[a][d])*t}
+  if(!n)continue;
+  const X=x0+(i+p[0]/n)*s,Y=y0+(j+p[1]/n)*s,Z=z0+(k+p[2]/n)*s,e=.02;id[I(i,j,k)]=pos.length/3;pos.push(X,Y,Z);
+  const g=[f(X+e,Y,Z)-f(X-e,Y,Z),f(X,Y+e,Z)-f(X,Y-e,Z),f(X,Y,Z+e)-f(X,Y,Z-e)],l=Math.hypot(...g)||1;nor.push(g[0]/l,g[1]/l,g[2]/l)}
+ const st=[1,nx,nx*ny];
+ for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const o=I(i,j,k);
+  for(let d=0;d<3;d++){const a=v[o]<0;if(a===v[o+st[d]]<0)continue;const u=st[(d+1)%3],w=st[(d+2)%3],q=[id[o],id[o-u],id[o-u-w],id[o-w]];if(q.some(n=>n<0))continue;
+   a?idx.push(q[0],q[1],q[2],q[0],q[2],q[3]):idx.push(q[0],q[2],q[1],q[0],q[3],q[2])}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setIndex(idx);return g}
+
+/* ---------- build tooth ---------- */
+const CS=150,CW=690,CH=840,CX=-2.3,CY=-3.55,ids=Object.keys(TOOTH),map=new Uint8Array(CW*CH),noise=new Uint8Array(CW*CH);
+const cc=document.createElement('canvas');cc.width=CW;cc.height=CH;const ctx=cc.getContext('2d'),img=ctx.createImageData(CW,CH);let cap,capTex;
+const hidden=new Set(),off=id=>hidden.has(id)||hidden.has(SUB[id]);
+function paintCap(){
+ const col=ids.map(i=>{const c=new THREE.Color(TOOTH[i][1]);return[c.r*255,c.g*255,c.b*255]}),d=img.data;
+ for(let p=0;p<map.length;p++){const m=map[p],o=p*4;if(!m||off(ids[m-1])){d[o+3]=0;continue}
+  const c=col[m-1];let s=1-noise[p]/255;if(map[p+1]!==m||map[p+CW]!==m)s*=.62;let w=0;if(sel){if(ids[m-1]!==sel)s*=Q&&Q.done?.34:.6;else if(map[p+2]!==m||map[p-2]!==m||map[p+2*CW]!==m||map[p-2*CW]!==m)w=1}
+  if(w)d[o]=d[o+1]=d[o+2]=255;else{d[o]=c[0]*s;d[o+1]=c[1]*s;d[o+2]=c[2]*s}d[o+3]=255}
+ ctx.putImageData(img,0,0);capTex.needsUpdate=true}
+function buildTooth(){
+ const c={clippingPlanes:[clip]},s=.065,add=(id,f,...b)=>{put('tooth',id,nets(f,...b,s),null,c).userData.clip=true};
+ add('enamel',crown,-1.4,1.4,-.15,2.05,-1.25,1.25);
+ add('dentine',dent,-1.2,1.2,-2.8,1.7,-1.1,1.1);
+ add('pulp',pulp,-.8,.8,-.3,1.2,-.65,.65);
+ add('canal',canal,-1.15,1.15,-2.9,.15,-.45,.45);
+ add('cementum',(x,y,z)=>root(x,y,z,0),-1.2,1.2,-2.9,.15,-1.05,1.05);
+ add('pdl',pdl,-1.35,1.35,-3.05,-.3,-1.25,1.25);
+ const gp=split(nets(gum,-2.4,2.4,-1.3,.8,-1.55,1.55,.045),(x,y,z)=>y>.04&&Math.hypot(x,z/.86)<1.4?'free':Math.abs(z)<.72&&y>-.52?'inter':'gum');for(const k in gp)put('tooth',k,gp[k],null,c).userData.clip=true;
+ add('mucosa',mucosa,-2.4,2.4,-1.85,-1,-1.55,1.55);
+ add('bone',bone,-2.4,2.4,-3.6,-.35,-1.55,1.55);
+ for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){const x=CX+(i+.5)/CS,y=CY+(CH-j-.5)/CS,id=pick2(x,y),p=j*CW+i;map[p]=id?ids.indexOf(id)+1:0;
+  if(id==='bone'){const n=Math.sin(x*19+Math.sin(y*13)*2)*Math.sin(y*21+Math.sin(x*11)*2);noise[p]=n>.35?55:0}
+  else if(id==='dentine')noise[p]=Math.sin(Math.atan2(y-.2,x)*70)>.6&&y>0?14:0;
+  else if(id==='pdl')noise[p]=Math.sin(y*60)>.2?35:0}
+ capTex=new THREE.CanvasTexture(cc);capTex.minFilter=THREE.LinearFilter;capTex.generateMipmaps=false;capTex.anisotropy=4;
+ cap=new THREE.Mesh(new THREE.PlaneGeometry(CW/CS,CH/CS),new THREE.MeshBasicMaterial({map:capTex,alphaTest:.5,side:THREE.DoubleSide}));
+ cap.position.set(CX+CW/CS/2,CY+CH/CS/2,0);cap.userData.cap=true;models.tooth.g.add(cap);models.tooth.meshes.push(cap);
+ [['artery',-3.02,-.05],['vein',-3.17,.05],['nerve',-3.32,0]].forEach(([id,y,o],n)=>{
+  const tube=(pts,r,k)=>put('tooth',id,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),k,r,8));
+  tube([V(-2.2,y,.05),V(0,y+.03,.05),V(2.2,y,.05)],.06,24);
+  [-1,1].forEach(q=>{const pts=[V(q*.87+o-.25,y,.06+n*.03),V(q*.87+o*.8-.03,-2.92,.08+n*.02)];
+   for(let h=-2.65;h<0;h+=.4)pts.push(V(q*cx(h)+o,h,.04));pts.push(V(q*.42+o,.25,.04),V(q*.38+o*.6,.72-n*.06,.03));tube(pts,.024,50)})});
+ [-1,1].forEach(q=>{const m=put('tooth','foramen',new THREE.TorusGeometry(.13,.045,10,24));m.position.set(q*.87,-2.74,.07);m.rotation.x=1.15;
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.15,8,8),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));h.position.copy(m.position);h.userData.id='foramen';h.userData.ghost=1;models.tooth.g.add(h);models.tooth.meshes.push(h)});
+}
+
+function toothMarks(){const m=(id,x,y,z,r=.06)=>{blob('tooth',id,[x,y,z],[r,r,r]);ghost('tooth',id,[x,y,z],r*1.8)};
+ m('cej',-.99,0,.03);m('cej',.99,0,.03);let y=-.3;while(root(0,y,0,0)<0)y-=.02;m('furc',0,y,.03);
+ const top=(x,z)=>{let h=2.1;while(crown(x,h,z)>0&&h>0)h-=.01;return h};m('fissure',0,top(0,0),0);[-1,1].forEach(q=>m('cusp',q*.6,top(q*.6,-.48),-.48))}
+/* ---------- build mouth ---------- */
+const lower=new THREE.Group(),upper=new THREE.Group();
+function grid(nu,nv,fn){const p=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++)p.push(...fn(i/nu,j/nv));
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;ix.push(a,b,a+1,b,b+1,a+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();
+ const n=g.attributes.normal;for(let i=0;i<=nu;i++){const a=i*(nv+1),b=a+nv;if(Math.hypot(p[a*3]-p[b*3],p[a*3+1]-p[b*3+1],p[a*3+2]-p[b*3+2])<1e-5){const v=new THREE.Vector3(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z)}}return g}
+const FIVE=[[-.55,.52],[.08,.58],[.7,.28],[-.48,-.52],[.4,-.52]];
+function toothGeo(i,w,low,mir=1){ // y up = biting edge, z = towards cheek
+ const a=w/2*.98,mol=i>4,pre=i===3||i===4,H=[1,.9,1.02,.82,.76,.7,.66,.62][i],B=[.36,.33,.4,.45,.46,.55,.54,.5][i]*(low&&i<3?.88:1);
+ return grid(26,40,(u,v)=>{const t=v*Math.PI*2,pw=mol?.62:.8,sg=(q,e)=>Math.sign(q)*Math.abs(q)**e,c=sg(Math.cos(t),pw),s=sg(Math.sin(t),pw);
+  const side=Math.min(u/.6,1),k=u<.6?1:1-(u-.6)/.4,rnd=u<.6?1:Math.pow(Math.max(k,0),.8);
+  let A=a*(.78+.22*Math.sin(Math.min(side*1.25,1)*Math.PI/2)),b=B*(.86+.14*Math.sin(side*Math.PI));
+  if(i<2)b*=1-.76*side*side;if(i===2){b*=1-.6*side*side;A*=1-.4*Math.max(0,side-.5)*2}if(pre||mol)b*=1-.14*side;
+  const nx=c*rnd,nz=s*rnd;let y=H*side*.9;
+  if(u>=.6){const e=1-Math.pow(rnd,4);y=H*.9;if(i<2)y+=.07*e;else if(i===2)y+=.3*(1-rnd);
+   else if(pre)y+=.26*Math.sin(Math.PI*Math.min(Math.abs(nz),1))**2*(nz>0?1:.7)*(1-nx*nx*.6);
+   else if(low&&i===5)y+=FIVE.reduce((a,[p,q],n)=>a+(n===2?.19:.25)*Math.exp(-((nx*mir-p)**2+(nz-q)**2)/.065),0)*(1-.35*rnd**8)+.05*e-.03*(1-rnd);
+   else y+=.24*Math.sin(Math.PI*Math.min(Math.abs(nx),1))**2*Math.sin(Math.PI*Math.min(Math.abs(nz),1))**2+.05*e-.03*(1-rnd)}
+  return[A*nx,y,b*nz+(i<3?-.1*side:0)]})}
+function arch(mod,G,k,A,B,idf){
+  const at=f=>[A*Math.sin(f),B*Math.cos(f)-B+4.6];let f=0;const walk=d=>{while(d>0){const h=.002;d-=h*Math.hypot(A*Math.cos(f),B*Math.sin(f));f+=h}};
+  T.forEach((t,i)=>{const w=t[3][k],geo=toothGeo(i,w,k);walk(w/2);const [x,z]=at(f),n=Math.atan2(Math.sin(f)/A,Math.cos(f)/B);walk(w/2);
+   [1,-1].forEach(s=>{const m=put(mod,idf(s,i),k&&i===5&&s<0?toothGeo(i,w,k,-1):geo,G,{shininess:80});m.position.set(s*x,0,z);m.rotation.order='YXZ';m.rotation.y=s*n;if(!k)m.rotation.z=Math.PI})});return f}
+function buildMouth(){
+ [[upper,0,3.0,5.3,1,2],[lower,1,2.82,5.05,4,3]].forEach(([G,k,A,B,qr,ql])=>{
+  const at=f=>[A*Math.sin(f),B*Math.cos(f)-B+4.6],dir=k?1:-1,f=arch('mouth',G,k,A,B,(s,i)=>'t'+(s>0?ql:qr)+(i+1));
+  const end=f+.03;
+  put('mouth',k?'lgum':'ugum',grid(90,20,(u,v)=>{const e=(u*2-1)*end,[x,z]=at(e),n=Math.atan2(Math.sin(e)/A,Math.cos(e)/B),t=v*Math.PI*2,c=Math.sqrt(Math.max(0,1-Math.abs(u*2-1)**14)),r=(.5+.16*ss(.5,1.1,Math.abs(e)))*Math.cos(t)*c,h=dir*(-.42+.62*Math.sin(t)*c);return[x+Math.sin(n)*r,h,z+Math.cos(n)*r]}),G);
+  if(!k){ // palate
+   const D=(z,q)=>{const cz=cl((z-4.6+B)/B,0,1),hw=Math.max(.02,(A-.25)*Math.sqrt(1-cz*cz)-.1),back=z<.9?(.9-z):0;return[hw*q*(1-.05*back),.35+1.0*(1-q*q)*Math.min(1,hw/1.6)-.32*back*back*(1-.5*q*q),z]},dome=(z0,z1)=>grid(24,30,(u,v)=>D(z0+(z1-z0)*u,v*2-1)),P=(z,q)=>{const p=D(z,q);p[1]-=.03;return p};
+   put('mouth','hard',dome(4.25,.9),G);put('mouth','soft',dome(.9,-.75),G);
+   const uv=put('mouth','uvula',new THREE.SphereGeometry(.2,20,16),G);uv.scale.set(1,2.1,1);uv.position.set(0,.2,-.78);
+   tubeOf('mouth','raphe',[3.3,2.7,2.1,1.5,.95].map(z=>P(z,0)),.045,G);
+   [3.35,3.0,2.65].forEach(z=>[-1,1].forEach(s=>tubeOf('mouth','rugae',[.12,.3,.5,.66].map((q,i)=>P(z+(i%2?.06:-.04)-q*.25,s*q)),.05,G)));
+   const ip=P(3.85,0);blob('mouth','incp',[0,ip[1]-.03,3.85],[.13,.1,.2],G);
+   blob('mouth','ulf',[0,.62,5.05],[.05,.42,.16],G);
+   const e=at(end);[-1,1].forEach(s=>{blob('mouth','tuber',[s*e[0],.38,e[1]-.25],[.56,.55,.5],G);
+    tubeOf('mouth','pga',[[s*.45,.5,-.5],[s*1.2,.3,-.5],[s*1.75,-.35,-.4],[s*1.75,-1.1,-.2]],.12,G);
+    tubeOf('mouth','ppa',[[s*.3,.25,-.85],[s*1.0,.05,-1.15],[s*1.5,-.5,-1.25],[s*1.55,-1.3,-1.2]],.12,G);
+    blob('mouth','tonsil',[s*1.72,-.5,-.85],[.26,.46,.3],G)})}
+  else{
+   put('mouth','floor',grid(20,30,(u,v)=>{const r=u,t=v*Math.PI*2,x=Math.cos(t)*2.45*r,z=1.5+Math.sin(t)*2.6*r;return[x,-.75+.1*r*r,z]}),G);
+   const tg=(u,v)=>{const p=u*Math.PI,t=v*Math.PI*2,z=1.35+2.35*Math.cos(p),w=1.72*Math.sin(p)**.7*(1-.12*Math.cos(p)),x=w*Math.cos(t),s=Math.sin(t);let y=-.32+(s>0?.55:.35)*s*Math.sin(p)**.7+.22*Math.sin(p*.9);if(s>0)y-=.13*Math.exp(-((x/.16)**2))*Math.sin(p);return[x,y,z]},st=split(grid(48,40,tg),(x,y,z)=>z>2.95?'ttip':z<-.25?'troot':'tongue');for(const id in st)put('mouth',id,st[id],G);
+   const top=(z,x)=>{const u=Math.acos(cl((z-1.35)/2.35,-1,1))/Math.PI,w=1.72*Math.sin(u*Math.PI)**.7*(1-.12*Math.cos(u*Math.PI));return tg(u,Math.acos(cl(x/w,-1,1))/Math.PI/2)};
+   tubeOf('mouth','sulc',[3.1,2.4,1.7,1,.35].map(z=>top(z,0)),.035,G);
+   for(let i=-4;i<=4;i++){const p=top(-.12+Math.abs(i)*.13,i*.22);blob('mouth','vall',[p[0],p[1]+.02,p[2]],[.085,.07,.085],G)}
+   blob('mouth','lingf',[0,-.55,3.55],[.05,.16,.42],G);
+   [-1,1].forEach(s=>{blob('mouth','carun',[s*.16,-.6,3.92],[.1,.1,.12],G);ghost('mouth','carun',[s*.16,-.6,3.92],.16,G);const e=at(end);blob('mouth','pad',[s*e[0],-.32,e[1]-.25],[.54,.55,.52],G)});
+   blob('mouth','llf',[0,-.62,5.05],[.05,.34,.16],G)}
+ });
+ upper.position.y=.62;lower.position.y=-.62;models.mouth.g.add(upper,lower)}
+function setJaw(){const a=+$('jaw').value/100*.55;lower.rotation.x=a;const h=-3.2;lower.position.set(0,-.72+h*Math.sin(a),h-h*Math.cos(a));upper.position.y=.72+a*.9;models.mouth.g.position.y=a*1.7;if(marks.length)anchors();draw()}
+
+/* ---------- build skull ---------- */
+const cap3=(x,y,z,a,b,r)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],p=[x-a[0],y-a[1],z-a[2]],h=cl((p[0]*d[0]+p[1]*d[1]+p[2]*d[2])/(d[0]**2+d[1]**2+d[2]**2),0,1);return Math.hypot(p[0]-d[0]*h,p[1]-d[1]*h,p[2]-d[2]*h)-r};
+const eli=(x,y,z,c,r)=>(Math.hypot((x-c[0])/r[0],(y-c[1])/r[1],(z-c[2])/r[2])-1)*Math.min(...r);
+const JP=[[0,2.0],[.5,1.87],[.86,1.4],[1.04,.72],[1.55,-.15]],PD=(a,z,n)=>{let m=9;for(let i=0;i<n;i++)m=Math.min(m,cap3(a,0,z,[JP[i][0],0,JP[i][1]],[JP[i+1][0],0,JP[i+1][1]],0));return m};
+const skullF=(x,y,z)=>{const a=Math.abs(x);let d=eli(x,y,z,[0,1.9,-1],[2.3,2.1,2.9]);
+ d=smin(d,eli(x,y,z,[0,.15,1.25],[1.2,1.05,.88]),.35);d=smin(d,cap3(a,y,z,[.25,1.5,1.82],[1.3,1.42,1.38],.17),.2);d=smin(d,cap3(a,y,z,[1.36,1.35,1.36],[1.45,.45,1.4],.15),.15);
+ d=smin(d,eli(a,y,z,[1.4,.3,1.42],[.42,.36,.36]),.25);d=smin(d,cap3(a,y,z,[1.7,.3,1.2],[2.25,.32,.3],.13),.12);d=smin(d,cap3(a,y,z,[2.25,.32,.3],[2.1,.5,-.75],.13),.1);d=smin(d,cap3(a,y,z,[2.1,.52,-.75],[1.7,.55,-1.3],.2),.2);
+ d=smin(d,cap3(a,y,z,[1.6,.3,-1.75],[1.52,-.35,-1.6],.3),.2);d=smin(d,smax(PD(a,z,3)-.2,Math.abs(y+.6)-.38,.15),.2);
+ d=smax(d,-eli(a,y,z,[.78,1.0,1.95],[.48,.42,.95]),.1);d=smax(d,-(Math.hypot(x/(.34-.16*ss(.1,.75,y)),(y-.2)/.5,(z-2.2)/.7)-1)*.3,.06);
+ return smin(d,cap3(x,y,z,[0,1.35,1.9],[0,.72,2.2],.12),.12)};
+const jawF=(x,y,z)=>{const a=Math.abs(x);let d=smax(PD(a,z,4)-.19-.05*ss(-1.9,-2.4,y),Math.abs(y+2.07)-.44,.2);
+ const xr=1.55+.2*ss(-2,-.4,y),zc=-.12-.13*ss(-2.2,-.4,y);d=smin(d,smax(Math.abs(a-xr)-.1,smax(Math.abs(z-zc)-.52,Math.abs(y+1.35)-.95,.35),.1),.2);
+ d=smin(d,cap3(a,y,z,[1.74,-.6,.08],[1.72,.12,.16],.12),.15);d=smin(d,cap3(a,y,z,[1.75,-.6,-.6],[1.82,-.05,-.78],.12),.15);d=smin(d,cap3(a,y,z,[1.62,.03,-.8],[2.0,.03,-.8],.14),.08);
+ return smin(d,eli(x,y,z,[0,-2.3,2.12],[.42,.24,.2]),.2)};
+function snap(f,o,d){const p=[...o];for(let i=0;i<300&&f(...p)>.01;i++)for(let k=0;k<3;k++)p[k]+=d[k]*.015;return p}
+function loft(O1,O2,I1,I2,mid,n,th,arc=0){const L=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);return grid(28,24,(t,v)=>{const w=v*Math.PI*2,u=.5+.5*Math.cos(w),a=L(O1,O2,u),b=L(I1,I2,u),k=4*t*(1-t),e=th*Math.sin(w)*(.25+.75*Math.sqrt(k)),p=L(a,b,t).map((q,i)=>q+mid[i]*k+n[i]*e+(i===1?arc*4*u*(1-u)*(1-t):0));
+ const q=Math.hypot(p[0]/2.3,(p[1]-1.9)/2.1,(p[2]+1)/2.9),m=arc?1.05+.04*Math.sin(w):1.035;if(q<m&&p[1]>.55){const g=m/q;p[0]*=g;p[1]=1.9+(p[1]-1.9)*g;p[2]=-1+(p[2]+1)*g}return p})}
+let skullDone=false;
+function buildSkull(){skullDone=true;const S='skull';
+ const reg=(x,y,z)=>{const a=Math.abs(x);
+  if(a<.3&&y>.62&&y<1.32&&z>1.75)return'nasal';if(a>1.5&&z>.33&&y<.62||a>1.12&&z>.95&&y<.95&&y>-.25)return'zygo';
+  if(a>1.35&&y<.1&&z<-1.2&&z>-2.15)return'mast';if(z>.35&&y<.98&&a<1.2)return'maxilla';
+  if(a>.95&&z>.35&&z<1.15&&y<1.75)return y>.05?'sphenoid':'maxilla';if(y>.98&&z>.75-.35*(y-1))return'frontal';
+  if(y<2.7&&z<-2.15-.5*y)return'occipital';if(a>1.05&&y<1.55-.35*((z+.9)/1.2)**2&&z<=.5)return'temporal';
+  if(y<.35)return z>-.5?'sphenoid':'occipital';return'parietal'};
+ const a=split(nets(skullF,-2.65,2.65,-1.2,4.2,-4.1,2.55,.075),reg);for(const k in a)put(S,k,a[k]);
+ const jr=(x,y,z)=>{const a=Math.abs(x);if(y>-.28)return z<-.35?'condyle':'coron';if(a<.45&&y<-2.02&&z>1.7)return'chin';if(z<.3&&y<-1.75&&a>1.2)return'angle';if(z<.42&&a>1.25)return y>-.5&&z<-.4?'condyle':y>-.5&&z>-.1?'coron':'ramus';return y>-1.88?'malv':'mbody'};
+ const b=split(nets(jawF,-2.3,2.3,-2.75,.4,-1.2,2.5,.06),jr);for(const k in b)put(S,k,b[k]);
+ [[0,-.95,3,5.3],[1,-1.62,2.82,5.05]].forEach(([k,y,A,B])=>{const G=new THREE.Group();G.scale.setScalar(.345);G.position.set(0,y,.5);models.skull.g.add(G);arch(S,G,k,A,B,()=>k?'lteeth':'uteeth')});
+ [-1,1].forEach(s=>{put(S,'plates',loft([s*.5,.0,.42],[s*.55,.0,.1],[s*.5,-.95,.35],[s*.62,-.95,.0],[0,0,0],[1,0,0],.07));
+  const e=snap(skullF,[s*2.6,.28,-1.3],[-s,0,0]);const m=put(S,'meatus',new THREE.TorusGeometry(.12,.05,10,24));m.position.set(...e);m.rotation.y=Math.PI/2;ghost(S,'meatus',e,.16);
+  blob(S,'disc',[s*1.82,.215,-.77],[.3,.05,.2])});
+ tubeOf(S,'hyoid',[[-.62,-2.85,-.1],[-.5,-3,.4],[0,-3.05,.68],[.5,-3,.4],[.62,-2.85,-.1]],.085);
+ const M=(id,...q)=>put(S,id,loft(...q)); // muscles and glands: patient's left
+ M('temporalis',[1.7,1.35,.6],[2.0,1.15,-2.0],[1.76,.05,.28],[1.76,.0,-.12],[.35,.1,0],[1,0,0],.1,1.35);
+ M('masseter',[2.1,.2,1.0],[2.3,.25,-.05],[1.72,-1.95,.35],[1.8,-2.05,-.45],[.12,0,0],[1,0,0],.17);
+ M('medpt',[.7,-.2,.4],[.68,-.75,.15],[1.45,-1.55,-.3],[1.42,-2.1,.1],[0,0,0],[.5,.2,.8],.14);
+ M('latpt',[.8,.05,.6],[.7,-.5,.3],[1.66,-.02,-.66],[1.68,-.25,-.6],[0,0,0],[.6,0,.7],.15);
+ M('bucc',[1.32,-.8,.5],[1.32,-1.75,.5],[.78,-1.12,2.0],[.78,-1.5,1.98],[.2,0,.1],[.9,0,.4],.05);
+ M('myl',[.45,-2.1,1.7],[1.2,-2.05,.25],[.03,-2.6,1.75],[.03,-2.9,.65],[0,-.1,0],[.3,1,0],.05);
+ M('digant',[.12,-2.5,1.85],[.35,-2.5,1.8],[.32,-2.95,.55],[.45,-2.93,.5],[0,-.12,0],[0,1,0],.09);
+ M('digpost',[1.42,-.45,-1.75],[1.5,-.45,-1.5],[.42,-2.95,.45],[.5,-2.9,.35],[.1,-.35,-.25],[1,0,.4],.1);
+ const par=blob(S,'parotid',[2.0,-.75,-.72],[.24,.72,.42]);par.rotation.x=.12;
+ tubeOf(S,'pduct',[[2.15,-.5,-.4],[2.33,-.5,.2],[2.12,-.6,.95],[1.6,-.85,1.02],[1.14,-.95,.78]],.05);
+ blob(S,'subm',[1.15,-2.5,.1],[.26,.24,.42]);blob(S,'subl',[.55,-1.95,1.2],[.14,.16,.42]);
+ const N=(id,r,...p)=>tubeOf(S,id,p,r); // nerves and vessels: patient's right
+ const F=(x,y,z,dx,dz)=>{const f=(a,b,c)=>Math.min(skullF(a,b,c),jawF(a,b,c)),p=snap(f,[x-dx*1.5,y,z-dz*1.5],[dx,0,dz]);return[p[0]-dx*.05,y,p[2]-dz*.05]};
+ const io=F(-.78,.38,2.2,0,-1),mf=F(-.72,-2.0,1.7,.7,-.7),so=F(-.7,1.48,2,0,-1),fh=F(-.75,2.1,2,0,-1);
+ blob(S,'gang',[-.65,.4,-.35],[.17,.14,.24]);
+ N('v1',.045,[-.65,.45,-.2],[-.65,.85,.6],[-.72,1.05,1.1],[-.72,1.36,1.5],so,fh,F(-.9,2.7,1.8,0,-1));
+ N('v2',.05,[-.65,.38,-.2],[-.68,.3,.4],[-.75,.42,1.0],io,[io[0]+.12,io[1]-.35,io[2]+.05]);
+ [[-1.02,-.9,.85,.7],[-.95,-.9,1.35,1.0],[-.55,-.9,1.95,1.3]].forEach(q=>N('sup',.03,[-.72,.33,q[3]],[q[0]*1.15,-.35,(q[2]+q[3])/2],[q[0],q[1],q[2]]));
+ N('v3',.07,[-.68,.35,-.4],[-.8,-.05,-.25],[-1.0,-.45,-.2]);
+ N('ian',.05,[-1.0,-.45,-.2],[-1.3,-.8,-.2],[-1.48,-1.1,-.2],[-1.55,-1.5,-.15],[-1.45,-1.95,.1],[-1.04,-2.1,.75],[-.86,-2.1,1.4],mf);
+ [[-.5,-1.85],[-.25,-2.2],[-.62,-2.35]].forEach(([x,y])=>N('mental',.03,mf,F(x-.08,(y-2)/2,1.9,.5,-.86),F(x,y,2,0.2,-.98)));
+ N('lingual',.045,[-1.0,-.45,-.2],[-1.0,-1.1,.05],[-.72,-1.75,.5],[-.58,-1.72,1.0],[-.35,-1.45,1.5]);
+ const st=[-1.5,-.45,-1.45],hub=[-2.05,-.75,-.75];N('vii',.055,st,[-1.85,-.65,-1.15],hub);
+ [[[-2.42,.45,-.2],F(-2,1.2,.5,1,0),F(-1.6,1.7,1.0,.8,-.6)],[[-2.4,-.1,.3],F(-1.7,.35,1.5,.7,-.7)],[[-2.1,-.8,.4],[-1.5,-.9,1.2],F(-.8,-.8,1.8,.6,-.8)],[[-1.95,-1.7,-.3],F(-1.4,-2.2,.7,1,0),F(-.75,-2.3,1.7,.7,-.7)],[[-1.95,-1.9,-.6],[-1.6,-2.9,-.1]]].forEach(q=>N('vii',.032,hub,...q));
+ N('eca',.085,[-1.25,-3.2,-.8],[-1.45,-2.2,-1.0],[-1.7,-1.1,-1.12],[-1.95,-.2,-1.12]);
+ N('eca',.05,[-1.95,-.2,-1.12],[-2.22,.4,-1.2],F(-2.2,1.2,-1,1,0),F(-2.2,1.9,-.6,1,0));
+ N('maxa',.06,[-1.78,-.8,-1.12],[-1.5,-.5,-.65],[-1.3,-.35,.1],[-.85,-.1,.55]);
+ N('fac',.055,[-1.42,-2.3,-1.0],[-1.35,-2.7,-.2],F(-1.5,-2.3,.45,1,0),[-1.35,-1.5,1.1],F(-.95,-.9,1.7,.6,-.8),F(-.5,.1,2.2,0.2,-.98),F(-.35,.85,2.2,0,-1));
+ [['iof',io,0],['mfor',mf,-.8],['mdfor',[-1.5,-1.12,-.18],1.57]].forEach(([id,p,ry])=>{const m=put(S,id,new THREE.TorusGeometry(.1,.035,10,24));m.position.set(...p);m.rotation.y=ry;ghost(S,id,p,.13)});
+}
+/* ---------- state ---------- */
+let M='tooth',sel='',cutOn=true,xray=false,lay={m:true,n:true,b:true},Q=null,yaw=0,pit=0,zoom=1,pan=[0,0];
+const cur=()=>models[M],kind=id=>SKULL[id]&&M==='skull'?SKULL[id][4]:'';
+const view=()=>{tw=null;yaw=cur().yaw;pit=cur().pit;zoom=1;pan=[0,0];draw()};
+// while a question asks for a tooth, every tooth is ivory so colour cannot give away its type
+const plain=()=>{const q=Q&&!Q.setup&&!Q.done&&Q.l[Q.i];return!!q&&M==='mouth'&&isT(q.k)};
+function look(){const ivory=plain();
+ clip.constant=cutOn?0:99;cap.visible=cutOn;
+ for(const m of cur().meshes){const id=m.userData.id;if(!id)continue;const kd=kind(id);m.visible=!off(id)&&(!kd||lay[kd]);if(m.userData.ghost)continue;
+  const hue=ivory&&isT(id)?'#efe6d2':cur().P[id][1];m.material.color.set(hue);m.material.emissive.set(0);if(sel)id===sel?m.material.emissive.set(hue).multiplyScalar(.28):m.material.color.multiplyScalar(.64)}
+ const spot=!!(Q&&Q.done);for(const m of cur().meshes){const u=m.userData;if(u.ghost||u.cap)continue;const bone=xray&&kind(u.id)==='b',out=spot&&u.id!==sel&&!u.clip,g=bone||out,t=m.material;if(t.transparent!==g){t.transparent=g;t.depthWrite=!g;t.needsUpdate=true}t.opacity=!g?1:u.id===sel?.9:out?.12:.16}
+ anchors();
+ if(M==='tooth')paintCap();draw()}
+/* rings that point at small parts */
+let marks=[],tw=null;
+function anchors(){marks=[];$('rings').innerHTML='';if(!sel||(Q&&(Q.setup||Q.i>=Q.l.length)))return;
+ const n=ids.indexOf(sel)+1;
+ if(M==='tooth'&&cutOn&&n&&map.includes(n)){for(const side of[0,1]){let c=0,X=0,Y=0,x0=1e9,x1=-1,y0=1e9,y1=-1;const L=[];
+   for(let j=0;j<CH;j+=2)for(let i=side*CW/2;i<(side+1)*CW/2;i+=2)if(map[j*CW+i]===n){c++;X+=i;Y+=j;L.push(i,j);x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j)}
+   if(c<4)continue;X/=c;Y/=c;let b=0,d=1e9;for(let k=0;k<L.length;k+=2){const e=Math.hypot(L[k]-X,L[k+1]-Y);if(e<d){d=e;b=k}}
+   marks.push({p:V(CX+L[b]/CS,CY+(CH-L[b+1])/CS,0),r:Math.hypot(x1-x0,y1-y0)/2/CS})}}
+ else{scene.updateMatrixWorld();for(const m of cur().meshes){if(m.userData.id!==sel||m.userData.ghost)continue;const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+   const c=g.boundingSphere.center.clone(),a=g.attributes.position;if(g.type==='TubeGeometry'){let d=1e9,b=0;for(let i=0;i<a.count;i++){const e=Math.hypot(a.getX(i)-c.x,a.getY(i)-c.y,a.getZ(i)-c.z);if(e<d){d=e;b=i}}c.fromBufferAttribute(a,b)}
+   marks.push({p:c.applyMatrix4(m.matrixWorld),r:g.boundingSphere.radius*m.matrixWorld.getMaxScaleOnAxis()})}}
+ if(marks.length>4){const p=V(0,0,0);marks.forEach(m=>p.add(m.p));p.divideScalar(marks.length);marks=[{p,r:Math.max(...marks.map(m=>m.p.distanceTo(p)+m.r))}]}
+ const named=!Q||Q.done;$('rings').innerHTML=marks.map((m,i)=>`<div class="ring" hidden>${named&&!i?`<span>${cur().P[sel][0]}</span>`:''}</div>`).join('')}
+function placeRings(d){const w=stage.clientWidth,h=stage.clientHeight,k=h/2/Math.tan(16*Math.PI/180)/d;[...$('rings').children].forEach((e,i)=>{const m=marks[i];if(!m)return;const v=m.p.clone().project(cam),R=m.r*k,x=(v.x+1)/2*w,y=(1-v.y)/2*h,R2=Math.max(R+9,20);
+ e.hidden=R>62||x<0||x>w||y<0||y>h;e.style.width=e.style.height=R2*2+'px';e.style.transform=`translate(${x-R2}px,${y-R2}px)`;
+ const l=e.firstElementChild;if(l){const hw=l.offsetWidth/2;l.style.marginLeft=cl(x,hw+8,Math.max(hw+8,w-hw-8))-x+'px'}})}
+const eye=()=>[yaw,pit,zoom,...pan];
+function glide(to){const from=eye();if(calm()){[yaw,pit,zoom,pan[0],pan[1]]=to;draw();return}tw={from,to,t0:performance.now()};draw()}
+function focus(){if(!marks.length)return;const at=V(0,0,0);marks.forEach(m=>at.add(m.p));at.divideScalar(marks.length);const R=Math.max(...marks.map(m=>m.p.distanceTo(at)+m.r)),z=cl(.42*cur().hh/R,1,M==='tooth'?2.8:isT(sel)?1.5:2);
+ let y=yaw,q=pit;if(M==='tooth'){y=sel==='mucosa'||sel==='gum'?2.7:sel==='inter'?-.5:-.2;q=sel==='inter'?.5:.12}else if(M==='skull'&&Math.abs(at.x)>.4){y=at.x>0?-.75:.75;q=.08}
+ Q.eye=eye();if(z<1.25){glide([y,q,1,0,0]);return}
+ const o=V(Math.sin(-y)*Math.cos(q),Math.sin(q),Math.cos(y)*Math.cos(q)),rt=V(Math.cos(y),0,Math.sin(y)),up=V(0,0,0).crossVectors(o,rt);at.sub(V(...cur().c));glide([y,q,z,at.dot(rt),at.dot(up)])}
+const sw=c=>`<i style="background:${c}"></i>`;
+function panel(){
+ const P=cur().P;$('chips').hidden=$('find').hidden=!!Q;$('act').hidden=true;clearTimeout(autoT);
+ if(Q)return quizPanel();
+ const p=P[sel];
+ $('info').innerHTML=p?`<h2>${sw(p[1])}${p[0]}</h2><p>${p[2]}</p><p>${p[3]}</p><div class="row"><button id="hide">${hidden.has(sel)?'Show':'Hide'} this part</button>${hidden.size?'<button id="all">Show all</button>':''}<button id="clear">Clear</button></div>`
+ :`<h2>${M==='tooth'?'Inside a lower molar':M==='mouth'?'The adult mouth':'Skull, jaws and nerves'}</h2><p>Drag to spin, pinch to zoom, and tap any coloured part to learn about it.</p><p class="soft">${M==='skull'?'Muscles and glands are on the patient’s left, nerves and vessels on the right. Turn on X-ray to see through bone. Simplified shapes and positions.':M==='tooth'?'Simplified study model. Thin layers are drawn thicker so you can tap them.':'Left and right mean the patient’s, so they are mirrored when you face the mouth. Simplified shapes.'}</p>${hidden.size?'<div class="row"><button id="all">Show all</button></div>':''}`;
+ $('chips').innerHTML=Object.keys(P).filter(k=>P[k][0].toLowerCase().includes($('find').value.trim().toLowerCase())).map(k=>`<button data-k="${k}" class="${hidden.has(k)?'off':''}" aria-pressed="${k===sel}">${sw(P[k][1])}${P[k][0]}</button>`).join('');
+ if($('hide'))$('hide').onclick=()=>{hidden.has(sel)?hidden.delete(sel):hidden.add(sel);if(hidden.has(sel))sel='';look();panel()};
+ if($('all'))$('all').onclick=()=>{hidden.clear();look();panel()};
+ if($('clear'))$('clear').onclick=()=>choose('')}
+$('find').oninput=()=>panel();
+function choose(id){sel=id;if(id&&M==='skull'){lay[kind(id)]=true;if(DEEP.has(id))xray=true;tools()}look();panel();$('scroll').scrollTop=0}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){hidden.delete(b.dataset.k);choose(b.dataset.k)}};
+
+/* ---------- quiz ---------- */
+const store=(k,v)=>{try{if(v!=null)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
+const weak=()=>{try{const a=JSON.parse(store('dental-weak')||'[]');return Array.isArray(a)?a.filter(w=>{const[m,k]=String(w).split(':');return models[m]&&models[m].P[k]}):[]}catch(e){return[]}};
+const setWeak=(it,bad)=>{const id=it.m+':'+it.k,a=weak().filter(x=>x!==id);if(bad)a.push(id);store('dental-weak',JSON.stringify(a))};
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const of=(m,f=()=>true)=>Object.keys(models[m].P).filter(f).map(k=>({m,k})),isT=k=>/^t\d\d$/.test(k),pickT=a=>of('tooth',k=>a.includes(k));
+const TOPICS={
+ tooth:['Tooth','Inside a lower molar',()=>of('tooth')],
+ mouth:['Mouth','Teeth and soft tissues',()=>of('mouth')],
+ skull:['Skull','Bones, muscles, nerves',()=>of('skull')],
+ all:['Everything','All three models mixed',()=>[...of('tooth'),...of('mouth'),...of('skull')]],
+ names:['Name that tooth','Find each tooth by name',()=>of('mouth',isT)],
+ fdi:['Tooth numbers','FDI system, such as 36',()=>of('mouth',isT).map(q=>({...q,n:1}))],
+ gums:['Gums and support','What holds a tooth in',()=>[...pickT(['gum','inter','free','sulcus','je','mucosa','pdl','cementum','bone','lamina','crest','cej','furc']),...of('mouth',k=>['ugum','lgum','ulf','llf'].includes(k))]],
+ soft:['Soft tissues','Tongue, palate, throat',()=>of('mouth',k=>!isT(k))],
+ bones:['Bones','Skull and jaw landmarks',()=>of('skull',k=>SKULL[k][4]==='b'||['mfor','iof','mdfor'].includes(k))],
+ muscles:['Muscles and glands','Chewing and saliva',()=>of('skull',k=>SKULL[k][4]==='m')],
+ nerves:['Nerves and vessels','Key for anaesthetics',()=>[...of('skull',k=>SKULL[k][4]==='n'&&!['mfor','iof','mdfor'].includes(k)),...pickT(['nerve','artery','vein','foramen'])]],
+ weak:['My weak spots','Parts you have missed',()=>weak().map(w=>{const[m,k]=w.split(':');return{m,k}})]};
+let qlen=[10,20,999].includes(+store('dental-len'))?+store('dental-len'):999,auto=store('dental-auto')==='1',autoT=0,shown=0;
+const label=q=>q.n?'Tooth '+q.k.slice(1):models[q.m].P[q.k][0];
+const full=(m,k)=>models[m].P[k][0]+(isT(k)?` (${k.slice(1)})`:'');
+function menu(){Q={v:2,setup:true};sel='';hidden.clear();sync();$('scroll').scrollTop=0}
+function startQuiz(topic,only){const l=shuffle(only||TOPICS[topic][2]()).slice(0,only?999:qlen);if(!l.length)return;
+ Q={v:2,topic,len:qlen,retry:!!only,l,i:0,score:0,res:[],streak:0,top:0,tries:0,done:false,note:'',pick:'',c:[],ci:0,pt:null,x:false};lay={m:true,n:true,b:true};cutOn=true;ask(true)}
+function ask(first){const q=Q.l[Q.i],back=Q.eye;Q.eye=null;Object.assign(Q,{tries:0,done:false,note:'',pick:'',c:[]});sel='';hidden.clear();xray=Q.x;
+ if(!q){finish();return}
+ if(first||q.m!==M){M=q.m;xray=Q.x=false;if(M==='mouth'){$('jaw').value=70;setJaw()}view()}
+ else if(back)glide(back);
+ sync();$('scroll').scrollTop=0}
+function finish(){const max=Q.l.length*3,pc=Math.round(Q.score/max*100),key='dental-pts-'+Q.topic+'-'+Q.len;
+ Q.pc=pc;Q.old=+(store(key)||0);if(!Q.retry&&pc>Q.old)store(key,pc);sync();$('scroll').scrollTop=0;
+ const el=$('total');if(calm()||!el)return;const t0=performance.now(),to=Q.score,step=t=>{const e=cl((t-t0)/1100,0,1);if(!el.isConnected)return;el.textContent=Math.round(to*(1-(1-e)**3));if(e<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+ if(pc>=50)for(let i=0;i<(pc>=90?6:pc>=75?4:2);i++)setTimeout(()=>burst(innerWidth*(.15+.7*Math.random()),innerHeight*(.12+.25*Math.random()),45),250+i*280)}
+function quizPanel(){clearTimeout(autoT);const act=h=>{$('act').innerHTML=h;$('act').hidden=!h};act('');const on=(i,f)=>{if($(i))$(i).onclick=f},go=$('info');
+ if(Q.setup){const card=k=>{const t=TOPICS[k],n=t[2]().length,b=store('dental-pts-'+k+'-'+qlen);return`<button data-t="${k}" ${n?'':'disabled'}>${t[0]}<small>${k==='weak'&&!n?'Nothing missed yet':`${t[1]}. ${n>qlen?`${qlen} of ${n} parts`:n===1?'1 part':`All ${n} parts`}${b?`, best ${b}%`:''}`}</small></button>`};
+  go.innerHTML=`<h2>Choose a quiz</h2><p>Right first time earns 3 points, second try 2, third try 1.</p><fieldset class="set"><legend>1. How many questions?</legend><div class="len">${[[999,'Every part'],[20,'20'],[10,'10']].map(([n,t])=>`<button data-n="${n}" aria-pressed="${n===qlen}">${t}</button>`).join('')}</div><button id="auto" role="switch" aria-checked="${auto}"><span>Auto-next after a right answer</span><i></i></button></fieldset><h3>2. Pick a topic to start</h3><div id="topics">${Object.keys(TOPICS).map(card).join('')}</div>`;
+  on('auto',()=>{auto=!auto;store('dental-auto',auto?'1':'0');panel()});go.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{qlen=+b.dataset.n;store('dental-len',qlen);panel()});go.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.t));return}
+ const n=Q.l.length;
+ if(Q.i>=n){const c=[3,2,1,0].map(v=>Q.res.filter(x=>x===v).length),miss=Q.l.filter((q,i)=>Q.res[i]<3),st=Q.pc>=90?3:Q.pc>=75?2:Q.pc>=50?1:0;
+  go.innerHTML=`<h2>${['Good start, keep going','Solid work','Great round','Outstanding'][st]}</h2><div class="final"><strong><span id="total">${Q.score}</span><small> / ${n*3} points</small></strong><div class="stars" role="img" aria-label="${st} of 3 stars">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=st?'on':''}"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg>`).join('')}</div></div>
+  <p class="soft">${TOPICS[Q.topic][0]}${Q.retry?' practice':''}: ${Q.pc}%. Longest first-try streak: ${Q.top}.${Q.retry?'':Q.pc>Q.old&&Q.old?` New best, up from ${Q.old}%.`:Q.old?` Best: ${Math.max(Q.old,Q.pc)}%.`:''}</p>
+  <div class="res">${['First try','Second try','Third try','Missed'].map((t,i)=>`<span>${t}</span><i style="width:${c[i]/n*100}%"></i><b>${c[i]}</b>`).join('')}</div>
+  ${miss.length?`<h3>Worth another look</h3><p>${miss.map(q=>full(q.m,q.k)).join(', ')}.</p>`:''}`;
+  act(`<button id="other">Topics</button>${miss.length?'<button id="fresh">Replay</button>':''}<button class="main" id="${miss.length?'again':'fresh'}">${miss.length?`Practise missed (${miss.length})`:'Play again'}</button>`);const t=Q.topic,again=Q.retry?Q.l.slice():null;on('again',()=>startQuiz(t,miss));on('fresh',()=>startQuiz(t,again));on('other',menu);return}
+ const P=cur().P,q=Q.l[Q.i],k=q.k,left=3-Q.tries;
+ go.innerHTML=`<div id="bar"><b style="width:${(Q.i+(Q.done?1:0))/n*100}%"></b></div><div class="stat"><span>${Q.i+1} of ${n}</span><span>${Q.streak>1?Q.streak+' in a row':''}</span><span>${Q.score} point${Q.score===1?'':'s'}</span></div>`
+ +(Q.done?`<h2>${sw(P[k][1])}${full(M,k)}</h2><p class="${Q.res[Q.i]?'won':''}">${Q.note}</p><p>${P[k][2]}</p><p>${P[k][3]}</p>`
+ :`${Q.pick?`<div class="pick"><div class="lens"><canvas id="lens" width="300" height="300" aria-label="Magnified view of your selection. Tap to adjust it."></canvas></div><div>`:''}<h2>Find: ${label(q)}</h2><div class="pips">${[1,2,3].map(i=>`<b class="${i>left?'x':''}"></b>`).join('')}${left===1?'Last try, 1 point':left+' points up for grabs'}</div>${Q.note?`<p>${Q.note}</p>`:''}${Q.pick?'<p class="soft">Tap the circle to adjust.</p></div></div>':''}`)
+ +(Q.done?''
+ :Q.pick?''
+ :Q.tries===2?`<p><b>Hint:</b> ${q.n?'The first digit is the quadrant: 1 upper right, 2 upper left, 3 lower left, 4 lower right. The second counts back from the midline.':P[k][2]}</p>`
+ :`<p class="soft">${M==='mouth'?'Left and right are the patient’s. Spin to reach hidden parts.':M==='skull'?'Muscles are on the patient’s left, nerves on the right. Try X-ray for deep parts.':'Tap a part to preview it, then submit.'}</p>`)
+ +(Q.done?'':`<div class="row">${Q.pick?'<button id="qhide">Hide this</button>':''}<button id="show">Give up</button>${hidden.size?'<button id="qall">Show hidden</button>':''}<button id="quit">End quiz</button></div>`);
+ const fast=auto&&Q.done&&Q.res[Q.i]>0;
+ act(Q.done?`<button class="main${fast?' auto':''}" id="next">${Q.i+1<n?'Next':'See my score'}</button>`:Q.pick?`${Q.c.length>1?`<button id="near">Nearby ${Q.ci+1}/${Q.c.length}</button>`:''}<button class="main" id="submit">Submit</button>`:'<button class="main" disabled>Tap a part to pick it</button>');
+ const next=()=>{clearTimeout(autoT);Q.i++;ask()};if(Q.done)shown=performance.now();if(fast)autoT=setTimeout(next,2500);
+ on('next',()=>{if(performance.now()-shown>350)next()}); // ignore an accidental double tap on Submit
+on('show',()=>reveal('Here it is. No points this time.'));on('submit',()=>answer(Q.pick));on('quit',menu);
+ on('near',()=>{Q.ci=(Q.ci+1)%Q.c.length;setPick()});
+ on('qhide',()=>{hidden.add(Q.pick);unpick()});on('qall',()=>{hidden.clear();look();panel()});
+ on('lens',e=>{const b=$('lens').getBoundingClientRect(),c=cv.getBoundingClientRect(),p=project();tap(c.left+p[0]+((e.clientX-b.left)/b.width-.5)*SPAN,c.top+p[1]+((e.clientY-b.top)/b.height-.5)*SPAN,1)});draw()}
+
+/* ---------- celebration ---------- */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,FC=['#ffc21a','#ff4d7e','#22c1a7','#4aa8ff','#a06bff','#ff8a3c','#ffffff'];
+let bits=[],fxOn=false,kick=0,plusT;
+const toothPath=new Path2D('M-6-7C-3-9-1-7 0-7S3-9 6-7C9-4 7 0 6 3S5 9 3 9 1 3 0 3-1 9-3 9-5 6-6 3-9-4-6-7Z'),starPath=new Path2D('M0-9L2.6-3 9-2.6 4.2 1.8 5.6 8 0 4.8-5.6 8-4.2 1.8-9-2.6-2.6-3Z');
+function burst(x,y,n){if(calm())return;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=3+Math.random()*9;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,r:Math.random()*6,w:(Math.random()-.5)*.35,s:.7+Math.random()*.9,c:FC[i%7],k:i%4,l:1})}
+ bits.push({x,y,ring:1,l:1,c:FC[i0++%6]});if(!fxOn){fxOn=true;const c=$('fx'),d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;last=performance.now();requestAnimationFrame(fly)}}
+let last=0,i0=0;
+function fly(t){const c=$('fx'),g=c.getContext('2d'),d=c.width/innerWidth,f=cl((t-last)/16.7,0,3);last=t;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+ bits=bits.filter(b=>b.l>0&&b.y<innerHeight+30);
+ for(const b of bits){if(b.ring){b.l-=.035*f;g.setTransform(d,0,0,d,b.x*d,b.y*d);g.globalAlpha=Math.max(b.l,0);g.strokeStyle=b.c;g.lineWidth=10*Math.max(b.l,0)+.1;g.beginPath();g.arc(0,0,(1-b.l)*130+5,0,7);g.stroke();continue}
+  b.vy+=.32*f;b.vx*=.985;b.x+=b.vx*f;b.y+=b.vy*f;b.r+=b.w*f;b.l-=.011*f;const C=Math.cos(b.r)*b.s*d,S=Math.sin(b.r)*b.s*d;g.setTransform(C,S,-S,C,b.x*d,b.y*d);g.globalAlpha=cl(b.l*3,0,1);g.fillStyle=b.k===0?'#fff':b.c;
+  if(b.k===0){g.fill(toothPath);g.strokeStyle='#a3163c';g.lineWidth=1.2;g.stroke(toothPath)}else if(b.k===1)g.fill(starPath);else if(b.k===2)g.fillRect(-4,-7,8,14);else{g.beginPath();g.arc(0,0,5,0,7);g.fill()}}
+ if(kick>0){kick=Math.max(0,kick-.03*f);draw()}
+ if(bits.length||kick>0)requestAnimationFrame(fly);else{fxOn=false;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height)}}
+function celebrate(pts,x,y){const e=$('plus'),w=pts===3?(Q.streak>=3?Q.streak+' in a row!':'First try!'):pts===2?'Nice!':'Got it!';
+ e.innerHTML=`+${pts}<small>${w}</small>`;e.style.left=cl(x,90,innerWidth-90)+'px';e.style.top=Math.max(y,130)+'px';e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');clearTimeout(plusT);plusT=setTimeout(()=>{e.hidden=true},1250);
+ if(calm())return;kick=1;burst(x,y,[0,22,40,70][pts]+Math.min(Q.streak,8)*6);if(Q.streak>=3)setTimeout(()=>{burst(innerWidth*.15,innerHeight*.3,25);burst(innerWidth*.85,innerHeight*.3,25)},220)}
+const SPAN=46;
+function project(){const v=V(...Q.pt).project(cam);return[(v.x+1)/2*stage.clientWidth,(1-v.y)/2*stage.clientHeight]}
+function setPick(){const c=Q.c[Q.ci];Q.pick=sel=c.id;Q.pt=c.p;Q.note='';look();panel()}
+function unpick(){Q.pick=sel='';Q.c=[];look();panel()}
+function reveal(t){const q=Q.l[Q.i];Q.x=xray;Q.res[Q.i]=0;Q.streak=0;setWeak(q,true);Q.done=true;Q.note=t;Q.pick='';hidden.clear();choose(q.k);focus()}
+function answer(id){const q=Q.l[Q.i];if(!q||Q.done||!id)return;
+ if(id===q.k){const pts=3-Q.tries,b=cv.getBoundingClientRect(),p=project();Q.x=xray;Q.score+=pts;Q.res[Q.i]=pts;Q.streak=pts===3?Q.streak+1:0;Q.top=Math.max(Q.top,Q.streak);setWeak(q,pts<3);
+  Q.done=true;Q.note=pts===1?'Got there. 1 point.':`Correct! ${pts} points.`;Q.pick='';choose(q.k);celebrate(pts,b.left+p[0],b.top+p[1]);focus();return}
+ Q.tries++;const nm=full(M,id);
+ if(Q.tries>2)reveal(`That was: ${nm}. The right part is now highlighted.`);else{Q.streak=0;Q.note=`Not quite. That is: ${nm}.`;unpick()}}
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster();
+function hit(px,py){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(px-r.left)/r.width*2-1,y:1-(py-r.top)/r.height*2},cam);
+ let bone=null;for(const h of ray.intersectObjects(cur().meshes.filter(m=>m.visible))){const u=h.object.userData;
+  if(u.cap){const i=Math.floor((h.point.x-CX)*CS),j=CH-1-Math.floor((h.point.y-CY)*CS),m=map[j*CW+i];if(m&&!off(ids[m-1]))return{id:ids[m-1],p:h.point.toArray()};continue}
+  if(u.clip&&cutOn&&h.point.z>-.001)continue;const o={id:u.id,p:h.point.toArray()};if(xray&&kind(u.id)==='b'){bone=bone||o;continue}return o}return bone}
+function tap(x,y,fine){const h=hit(x,y);if(!Q)return choose(!h||h.id===sel?'':h.id);if(Q.setup||Q.done||Q.i>=Q.l.length)return;
+ const c=h?[h]:[];for(const r of fine?[2,4]:[6,12])for(let a=0;a<8;a++){const n=hit(x+r*Math.cos(a*.785),y+r*Math.sin(a*.785));if(n&&!c.some(q=>q.id===n.id))c.push(n)}
+ if(!c.length)return Q.pick?unpick():0;Q.c=c;Q.ci=0;setPick()}
+
+/* ---------- controls ---------- */
+let camD=15; // camera distance, so panning keeps up with the fingers at any zoom
+const pts=new Map();let moved=0,gap=0,mid=null;
+cv.onpointerdown=e=>{tw=null;cv.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,[e.clientX,e.clientY]);gap=0;mid=null};
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.hypot(dx,dy);
+ if(pts.size===1){if(moved>6){yaw+=dx*.008;pit=cl(pit+dy*.008,-1.45,1.45)}}
+ else{moved=99;const [a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(gap){zoom=cl(zoom*g/gap,.6,6);const u=1.25*2*camD*Math.tan(16*Math.PI/180)/stage.clientHeight;pan[0]-=(c[0]-mid[0])*u;pan[1]+=(c[1]-mid[1])*u}gap=g;mid=c}draw()};
+cv.onpointerup=e=>{const one=pts.size===1;pts.delete(e.pointerId);gap=0;if(one&&moved<=6)tap(e.clientX,e.clientY)};
+cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=cl(zoom*Math.exp(-e.deltaY*.0012),.6,6);draw()},{passive:false});
+cv.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){yaw+=k[0];pit=cl(pit+k[1],-1.45,1.45)}else if(e.key==='+'||e.key==='=')zoom=Math.min(6,zoom*1.15);else if(e.key==='-')zoom=Math.max(.6,zoom/1.15);else return;e.preventDefault();draw()};
+function tools(){const k=M==='skull';for(const i of['xray','lay-m','lay-n'])$(i).hidden=!k;$('xray').setAttribute('aria-pressed',xray);$('lay-m').setAttribute('aria-pressed',lay.m);$('lay-n').setAttribute('aria-pressed',lay.n)}
+$('xray').onclick=()=>{xray=!xray;tools();look()};for(const k of['m','n'])$('lay-'+k).onclick=()=>{lay[k]=!lay[k];tools();look()};
+function sync(){if(M==='skull'&&!skullDone)buildSkull();tools();const run=Q&&!Q.setup&&Q.i<Q.l.length,men=Q&&!run;$('app').classList.toggle('menu',!!men);document.querySelector('.tools').hidden=!!men;$('m-tooth').parentNode.hidden=!!Q;for(const m in models){models[m].g.visible=m===M;$('m-'+m).setAttribute('aria-pressed',m===M)}
+ $('explore').setAttribute('aria-pressed',!Q);$('quiz').setAttribute('aria-pressed',!!Q);$('cut').hidden=M!=='tooth'||!!Q;$('cut').setAttribute('aria-pressed',cutOn);$('jawbox').hidden=M!=='mouth';look();panel()}
+function go(m){if(m===M)return;M=m;sel='';xray=false;$('find').value='';hidden.clear();view();sync()}
+$('m-tooth').onclick=()=>go('tooth');$('m-mouth').onclick=()=>go('mouth');$('m-skull').onclick=()=>go('skull');
+$('explore').onclick=()=>{Q=null;sel='';sync()};for(const el of[$('scroll'),cv])el.addEventListener('pointerdown',()=>{const b=$('next');if(b&&b.classList.contains('auto')){clearTimeout(autoT);b.classList.remove('auto')}});
+$('quiz').onclick=()=>{if(!Q)menu()};
+$('cut').onclick=()=>{cutOn=!cutOn;sync()};$('jaw').oninput=setJaw;$('reset').onclick=view;
+function frame(){requestAnimationFrame(frame);if(tw){const e=cl((performance.now()-tw.t0)/650,0,1),k=e*e*(3-2*e),v=tw.from.map((a,i)=>a+(tw.to[i]-a)*k);[yaw,pit,zoom,pan[0],pan[1]]=v;dirty=true;if(e>=1)tw=null}if(!dirty)return;dirty=false;
+ const c=cur(),t=Math.tan(16*Math.PI/180),d=Math.max(c.hh/t,c.hw/(t*cam.aspect))*1.08/zoom*(1-.13*Math.sin(kick*Math.PI))+(M==='mouth'?2.6/zoom:M==='skull'?1.6/zoom:.6/zoom);
+ const o=new THREE.Vector3(Math.sin(-yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)),r=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw)),up=new THREE.Vector3().crossVectors(o,r);
+ const at=new THREE.Vector3(...c.c).addScaledVector(r,pan[0]).addScaledVector(up,pan[1]);
+ camD=d;cam.position.copy(at).addScaledVector(o,d);cam.near=Math.max(.05,d-9);cam.far=d+12;cam.updateProjectionMatrix();cam.lookAt(at);cam.updateMatrixWorld();
+ const L=$('lens');if(L&&Q&&Q.pt){const p=project(),w=stage.clientWidth,h=stage.clientHeight;cam.setViewOffset(w,h,p[0]-SPAN/2,p[1]-SPAN/2,SPAN,SPAN);R.render(scene,cam);const g=L.getContext('2d');g.clearRect(0,0,300,300);g.drawImage(cv,0,0,300,300);cam.clearViewOffset()}
+ R.render(scene,cam);placeRings(d)}
+const ro=new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;draw()});
+setTimeout(()=>{buildTooth();toothMarks();buildMouth();scene.add(models.tooth.g,models.mouth.g,models.skull.g);setJaw();
+ const boot=s=>{if(s&&s.M){if(s.Q&&s.Q.v!==2)s.Q={v:2,setup:true};qlen=s.qlen||qlen;M=s.M;cutOn=s.cutOn;$('jaw').value=s.jaw;setJaw();Q=s.Q;sel=s.sel;xray=!!s.xray;lay=s.lay||lay;(s.hidden||[]).forEach(h=>hidden.add(h))}view();sync();msg.hidden=true;ro.observe(stage);frame()};
+ const H=window.claude&&window.claude.hot;if(H&&H.snapshot)H.snapshot(()=>({M,cutOn,jaw:$('jaw').value,Q,qlen,sel,xray,lay,hidden:[...hidden]}));
+ H&&H.ready?H.ready(boot):boot(H&&H.data)},30);
+window.__t={tap,hit,get Q(){return Q}};
+}
+}
+</script></body></html>
