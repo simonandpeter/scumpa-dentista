@@ -63,8 +63,9 @@ h2 i{width:20px;height:20px;border-radius:6px;flex:none;border:1px solid var(--s
 #find{width:100%;font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .pick{display:flex;gap:14px;align-items:center;margin:8px 0}.pick h2{font-size:20px}.pick p,.pick .pips{margin:0!important}.pick .row{margin:0;flex:1}
 .lens{position:relative;flex:none;width:124px;height:124px;border-radius:50%;overflow:hidden;border:3px solid var(--hot);background:var(--bg);cursor:crosshair;touch-action:manipulation}.lens canvas{width:100%;height:100%;display:block}
-#topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 16px}
-#topics button{text-align:left;display:grid;gap:3px;align-content:center;min-height:60px;padding:9px 12px}#topics small{font-weight:400;font-size:13px;opacity:.85}#topics button:disabled{opacity:.5;cursor:default}
+h4{margin:18px 0 8px;font-size:15px;color:var(--soft,inherit)}.topics>:last-child:nth-child(odd){grid-column:1/-1}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.topics button{text-align:left;display:grid;gap:3px;align-content:center;min-height:60px;padding:9px 12px}.topics small{font-weight:400;font-size:13px;opacity:.85}.topics button:disabled{opacity:.5;cursor:default}
 h3,.set legend{font-size:17px;font-weight:800;margin:6px 0;padding:0}
 .set{border:0;margin:0 0 14px;padding:0}.len{display:flex;padding:4px;gap:4px;background:var(--bg);border-radius:14px;margin-top:6px}.len button{flex:1;border:0;background:none}.len button:first-child{flex:1.6}.len button[aria-pressed=true]{background:var(--hot);color:var(--on)}
 #auto{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:8px 2px;text-align:left}#auto i{width:46px;height:28px;border-radius:14px;background:var(--line);padding:3px;flex:none}#auto i::before{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}#auto[aria-checked=true] i{background:var(--hot)}#auto[aria-checked=true] i::before{transform:translateX(18px)}
@@ -591,11 +592,12 @@ const TOPICS={
  names:['Name that tooth','Find each tooth by name',()=>of('mouth',isT)],
  fdi:['Tooth numbers','FDI system, such as 36',()=>of('mouth',isT).map(q=>({...q,n:1}))],
  gums:['Gums and support','What holds a tooth in',()=>[...pickT(['gum','inter','free','sulcus','je','mucosa','pdl','cementum','bone','lamina','crest','cej','furc']),...of('mouth',k=>['ugum','lgum','ulf','llf'].includes(k))]],
- soft:['Soft tissues (mouth, no teeth)','Tongue, palate, throat',()=>of('mouth',k=>!isT(k))],
+ soft:['Mouth, no teeth','Tongue, palate, throat',()=>of('mouth',k=>!isT(k))],
  bones:['Bones','Skull and jaw landmarks',()=>of('skull',k=>SKULL[k][4]==='b'||['mfor','iof','mdfor'].includes(k))],
  muscles:['Muscles and glands','Chewing and saliva',()=>of('skull',k=>SKULL[k][4]==='m')],
  nerves:['Nerves and vessels','Key for anaesthetics',()=>[...of('skull',k=>SKULL[k][4]==='n'&&!['mfor','iof','mdfor'].includes(k)),...pickT(['nerve','artery','vein','foramen'])]],
  weak:['My weak spots','Parts you have missed',()=>weak().map(w=>{const[m,k]=w.split(':');return{m,k}})]};
+const GROUPS=[['Tooth',['tooth']],['Mouth',['mouth','soft','names','fdi']],['Skull',['skull','bones','muscles']],['Mixed',['all','gums','nerves','weak']]];
 let qlen=[10,20,999].includes(+store('dental-len'))?+store('dental-len'):999,auto=store('dental-auto')==='1',autoT=0,shown=0;
 const label=q=>q.n?'Tooth '+q.k.slice(1):models[q.m].P[q.k][0];
 const full=(m,k)=>models[m].P[k][0]+(isT(k)?` (${k.slice(1)})`:'');
@@ -613,7 +615,7 @@ function finish(){const max=Q.l.length*3,pc=Math.round(Q.score/max*100),key='den
  if(pc>=50)for(let i=0;i<(pc>=90?6:pc>=75?4:2);i++)setTimeout(()=>burst(innerWidth*(.15+.7*Math.random()),innerHeight*(.12+.25*Math.random()),45),250+i*280)}
 function quizPanel(){clearTimeout(autoT);const act=h=>{$('act').innerHTML=h;$('act').hidden=!h};act('');const on=(i,f)=>{if($(i))$(i).onclick=f},go=$('info');
  if(Q.setup){const card=k=>{const t=TOPICS[k],n=t[2]().length,b=store('dental-pts-'+k+'-'+qlen);return`<button data-t="${k}" ${n?'':'disabled'}>${t[0]}<small>${k==='weak'&&!n?'Nothing missed yet':`${t[1]}. ${n>qlen?`${qlen} of ${n} parts`:n===1?'1 part':`All ${n} parts`}${b?`, best ${b}%`:''}`}</small></button>`};
-  go.innerHTML=`<h2>Choose a quiz</h2><p>Right first time earns 3 points, second try 2, third try 1.</p><fieldset class="set"><legend>1. How many questions?</legend><div class="len">${[[999,'Every part'],[20,'20'],[10,'10']].map(([n,t])=>`<button data-n="${n}" aria-pressed="${n===qlen}">${t}</button>`).join('')}</div><button id="auto" role="switch" aria-checked="${auto}"><span>Auto-next after a right answer</span><i></i></button></fieldset><h3>2. Pick a topic to start</h3><div id="topics">${Object.keys(TOPICS).map(card).join('')}</div>`;
+  go.innerHTML=`<h2>Choose a quiz</h2><p>Right first time earns 3 points, second try 2, third try 1.</p><fieldset class="set"><legend>1. How many questions?</legend><div class="len">${[[999,'Full Quiz'],[20,'20'],[10,'10']].map(([n,t])=>`<button data-n="${n}" aria-pressed="${n===qlen}">${t}</button>`).join('')}</div><button id="auto" role="switch" aria-checked="${auto}"><span>Auto-next after a right answer</span><i></i></button></fieldset><h3>2. Pick a topic to start</h3>${GROUPS.map(([g,ks])=>`<h4>${g}</h4><div class="topics">${ks.map(card).join('')}</div>`).join('')}`;
   on('auto',()=>{auto=!auto;store('dental-auto',auto?'1':'0');panel()});go.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{qlen=+b.dataset.n;store('dental-len',qlen);panel()});go.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.t));return}
  const n=Q.l.length;
  if(Q.i>=n){const c=[3,2,1,0].map(v=>Q.res.filter(x=>x===v).length),miss=Q.l.filter((q,i)=>Q.res[i]<3),st=Q.pc>=90?3:Q.pc>=75?2:Q.pc>=50?1:0;
