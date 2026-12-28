@@ -221,7 +221,7 @@ const clip=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
 let dirty=true;const draw=()=>{dirty=true};
 const mat=(c,o={})=>new THREE.MeshPhongMaterial({color:c,shininess:40,specular:0x333333,side:THREE.DoubleSide,...o});
 const models={tooth:{g:new THREE.Group(),P:TOOTH,meshes:[],hw:2.35,hh:3.0,c:[0,-.75,0],yaw:-.38,pit:.18},mouth:{g:new THREE.Group(),P:MOUTH,meshes:[],hw:3.4,hh:3.7,c:[0,-.6,1.6],yaw:0,pit:.02},skull:{g:new THREE.Group(),P:SKULL,meshes:[],hw:3.1,hh:4.15,c:[0,.05,-.6],yaw:-.75,pit:.08}};
-const put=(m,id,geo,par,o)=>{const x=new THREE.Mesh(geo,mat(models[m].P[id][1],o));x.userData.id=id;(par||models[m].g).add(x);models[m].meshes.push(x);return x};
+const put=(m,id,geo,par,o)=>{const x=new THREE.Mesh(geo,mat(models[m].P[id][1],o));x.userData.id=id;x.raycast=quickRay;(par||models[m].g).add(x);models[m].meshes.push(x);return x};
 
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const tubeOf=(m,id,pts,r,par,k=40)=>put(m,id,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),k*2,r,16),par);
@@ -517,16 +517,23 @@ bandM.blending=THREE.NormalBlending;bandM.transparent=true;
 const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),seedM);quad.frustumCulled=false;const flatScene=new THREE.Scene();flatScene.add(quad);
 const maskM=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),maskC=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,clippingPlanes:[clip]});
 const maskK=new THREE.MeshBasicMaterial({color:0,side:THREE.DoubleSide,clippingPlanes:[clip]});
-function outline(){if(!marks.length)return;const pr=R.getPixelRatio(),q=Math.min(1,2/pr),W=Math.max(1,Math.round(cv.width*q)),H=Math.max(1,Math.round(cv.height*q));
- if(!rtA){const o={minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,generateMipmaps:false};rtA=new THREE.WebGLRenderTarget(W,H,o);rtB=new THREE.WebGLRenderTarget(W,H,o)}
+// The outline is rebuilt only when the picture changes. While it pulses over a still view, a saved copy of the scene is
+// put back and just the band is redrawn. During movement it is traced at lower resolution, then sharpened once still.
+const rts=[],copyM=flat({t:{value:null},size:{value:new THREE.Vector2()}},'void main(){gl_FragColor=texture2D(t,gl_FragCoord.xy/size);}');
+let shot=null,pulsing=false,coarse=false,drawn=-1e9;
+function snapshot(){const w=cv.width,h=cv.height;if(!shot||shot.image.width!==w||shot.image.height!==h){if(shot)shot.dispose();shot=new THREE.DataTexture(null,w,h,THREE.RGBAFormat);shot.minFilter=shot.magFilter=THREE.NearestFilter;shot.generateMipmaps=false;shot.needsUpdate=true}
+ R.copyFramebufferToTexture(new THREE.Vector2(),shot);copyM.uniforms.t.value=shot;copyM.uniforms.size.value.set(w,h)}
+function band(){const age=performance.now()-pulse0;pulsing=!calm()&&age<2600;bandM.uniforms.pul.value=pulsing?(age%1300)/1300:-1;quad.material=bandM;R.setRenderTarget(null);R.autoClear=false;R.render(flatScene,cam);R.autoClear=true}
+function pulse(){quad.material=copyM;R.setRenderTarget(null);R.render(flatScene,cam);band()}
+function outline(){pulsing=false;if(!marks.length)return;if(!coarse&&!calm()&&performance.now()-pulse0<2600)snapshot();const pr=R.getPixelRatio(),q=Math.min(1,(coarse?1:2)/pr),W=Math.max(1,Math.round(cv.width*q)),H=Math.max(1,Math.round(cv.height*q));
+ [rtA,rtB]=rts[+coarse]||[];if(!rtA){const o={minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,generateMipmaps:false};rtA=new THREE.WebGLRenderTarget(W,H,o);rtB=new THREE.WebGLRenderTarget(W,H,o);rts[+coarse]=[rtA,rtB]}
  if(rtA.width!==W||rtA.height!==H){rtA.setSize(W,H);rtB.setSize(W,H)}
  const keep=[];for(const m of cur().meshes){keep.push([m,m.visible,m.material]);if(m.userData.cap){m.visible=cutOn;m.material.uniforms.only.value=ids.indexOf(sel)+1}
   else if(m.userData.id===sel&&!m.userData.ghost)m.material=m.userData.clip?maskC:maskM;else if(m.userData.clip&&cutOn)m.material=maskK;else m.visible=false} // in the cutaway, nearer parts hide what is behind them
  R.setRenderTarget(rtA);R.clear();R.render(scene,cam);cap.material.uniforms.only.value=0;for(const [m,v,t] of keep){m.visible=v;m.material=t}
  const pass=(m,from,to)=>{quad.material=m;m.uniforms.t.value=from.texture;m.uniforms.size.value.set(W,H);R.setRenderTarget(to);R.render(flatScene,cam)};
- let a=rtA,b=rtB;pass(seedM,a,b);[a,b]=[b,a];for(let k=32;k>=1;k/=2){jumpM.uniforms.step_.value=k;pass(jumpM,a,b);[a,b]=[b,a]}
- const age=performance.now()-pulse0,on=!calm()&&age<2600,u=bandM.uniforms;u.full.value.set(cv.width,cv.height);u.px.value=pr*q;u.gap.value=ogap;u.pul.value=on?(age%1300)/1300:-1;
- R.autoClear=false;pass(bandM,a,null);R.autoClear=true;if(on)dirty=true}
+ let a=rtA,b=rtB;pass(seedM,a,b);[a,b]=[b,a];for(let k=coarse?16:32;k>=1;k/=2){jumpM.uniforms.step_.value=k;pass(jumpM,a,b);[a,b]=[b,a]}
+ const u=bandM.uniforms;u.t.value=a.texture;u.size.value.set(W,H);u.full.value.set(cv.width,cv.height);u.px.value=pr*q;u.gap.value=ogap;band()}
 const eye=()=>[yaw,pit,zoom,...pan];
 function glide(to){const from=eye();if(calm()){[yaw,pit,zoom,pan[0],pan[1]]=to;draw();return}tw={from,to,t0:performance.now()};draw()}
 function focus(){if(!marks.length)return;const at=V(0,0,0);marks.forEach(m=>at.add(m.p));at.divideScalar(marks.length);const R=Math.max(...marks.map(m=>m.p.distanceTo(at)+m.r)),z=cl(.42*cur().hh/R,1,M==='tooth'?2.8:isT(sel)?1.5:2);
@@ -641,6 +648,12 @@ function answer(id){const q=Q.l[Q.i];if(!q||Q.done||!id)return;
 
 /* ---------- picking ---------- */
 const ray=new THREE.Raycaster();
+// Taps test small batches of triangles, skipping batches the ray misses, because testing whole meshes stalls the page.
+const BATCH=192,inv=new THREE.Matrix4(),near=new THREE.Ray(),testMesh=THREE.Mesh.prototype.raycast;
+function batches(g){if(g.batches)return g.batches;const p=g.attributes.position,ix=g.index,out=[],b=new THREE.Box3(),v=V(0,0,0);
+ for(let s=0;s<ix.count;s+=BATCH){b.makeEmpty();for(let i=s;i<Math.min(s+BATCH,ix.count);i++)b.expandByPoint(v.fromBufferAttribute(p,ix.getX(i)));out.push([s,b.clone().expandByScalar(1e-4)])}return g.batches=out}
+function quickRay(rc,hits){const g=this.geometry;near.copy(rc.ray).applyMatrix4(inv.copy(this.matrixWorld).invert());
+ for(const [s,b] of batches(g))if(near.intersectsBox(b)){g.setDrawRange(s,BATCH);testMesh.call(this,rc,hits)}g.setDrawRange(0,Infinity)}
 function hit(px,py){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(px-r.left)/r.width*2-1,y:1-(py-r.top)/r.height*2},cam);
  let bone=null;for(const h of ray.intersectObjects(cur().meshes.filter(m=>m.visible))){const u=h.object.userData;
   if(u.cap){const m=pick2(h.point.x,h.point.y);if(m&&!off(m))return{id:m,p:h.point.toArray()};continue}
@@ -652,10 +665,13 @@ function tap(x,y,fine){const h=hit(x,y);if(!Q)return choose(!h||h.id===sel?'':h.
 /* ---------- controls ---------- */
 let camD=15; // camera distance, so panning keeps up with the fingers at any zoom
 const pts=new Map();let moved=0,gap=0,mid=null;
-cv.onpointerdown=e=>{tw=null;cv.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,[e.clientX,e.clientY]);gap=0;mid=null};
+const slide=(dx,dy)=>{const u=1.25*2*camD*Math.tan(16*Math.PI/180)/stage.clientHeight;pan[0]-=dx*u;pan[1]+=dy*u};
+cv.onmousedown=e=>{if(e.button===1)e.preventDefault()}; // stops the browser's own wheel-button autoscroll
+cv.onpointerdown=e=>{tw=null;cv.setPointerCapture(e.pointerId);if(!pts.size)moved=e.button===1?99:0;pts.set(e.pointerId,[e.clientX,e.clientY]);gap=0;mid=null};
 cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.hypot(dx,dy);
- if(pts.size===1){if(moved>6){yaw+=dx*.008;pit=cl(pit+dy*.008,-1.45,1.45)}}
- else{moved=99;const [a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(gap){zoom=cl(zoom*g/gap,.6,6);const u=1.25*2*camD*Math.tan(16*Math.PI/180)/stage.clientHeight;pan[0]-=(c[0]-mid[0])*u;pan[1]+=(c[1]-mid[1])*u}gap=g;mid=c}draw()};
+ if(e.buttons&4){moved=99;slide(dx,dy)}
+ else if(pts.size===1){if(moved>6){yaw+=dx*.008;pit=cl(pit+dy*.008,-1.45,1.45)}}
+ else{moved=99;const [a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(gap){zoom=cl(zoom*g/gap,.6,6);slide(c[0]-mid[0],c[1]-mid[1])}gap=g;mid=c}draw()};
 cv.onpointerup=e=>{const one=pts.size===1;pts.delete(e.pointerId);gap=0;if(one&&moved<=6)tap(e.clientX,e.clientY)};
 cv.onpointercancel=e=>pts.delete(e.pointerId);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=cl(zoom*Math.exp(-e.deltaY*.0012),.6,6);draw()},{passive:false});
@@ -669,7 +685,7 @@ $('m-tooth').onclick=()=>go('tooth');$('m-mouth').onclick=()=>go('mouth');$('m-s
 $('explore').onclick=()=>{Q=null;sel='';sync()};for(const el of[$('scroll'),cv])el.addEventListener('pointerdown',()=>{const b=$('next');if(b&&b.classList.contains('auto')){clearTimeout(autoT);b.classList.remove('auto')}});
 $('quiz').onclick=()=>{if(!Q)menu()};
 $('cut').onclick=()=>{cutOn=!cutOn;sync()};$('jaw').oninput=setJaw;$('reset').onclick=view;
-function frame(){requestAnimationFrame(frame);if(tw){const e=cl((performance.now()-tw.t0)/650,0,1),k=e*e*(3-2*e),v=tw.from.map((a,i)=>a+(tw.to[i]-a)*k);[yaw,pit,zoom,pan[0],pan[1]]=v;dirty=true;if(e>=1)tw=null}if(!dirty)return;dirty=false;
+function frame(){requestAnimationFrame(frame);if(tw){const e=cl((performance.now()-tw.t0)/650,0,1),k=e*e*(3-2*e),v=tw.from.map((a,i)=>a+(tw.to[i]-a)*k);[yaw,pit,zoom,pan[0],pan[1]]=v;dirty=true;if(e>=1)tw=null}const now=performance.now(),still=now-drawn>120;if(!dirty&&!(coarse&&still)){if(pulsing&&!coarse)pulse();return}dirty=false;coarse=!still;drawn=now;
  const c=cur(),t=Math.tan(16*Math.PI/180),d=Math.max(c.hh/t,c.hw/(t*cam.aspect))*1.08/zoom*(1-.13*Math.sin(kick*Math.PI))+(M==='mouth'?2.6/zoom:M==='skull'?1.6/zoom:.6/zoom);
  const o=new THREE.Vector3(Math.sin(-yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)),r=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw)),up=new THREE.Vector3().crossVectors(o,r);
  const at=new THREE.Vector3(...c.c).addScaledVector(r,pan[0]).addScaledVector(up,pan[1]);
