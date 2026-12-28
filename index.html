@@ -136,18 +136,20 @@ h1{font-size:22px;line-height:1.1;font-weight:800;margin:0;flex:1 1 200px}
 #msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
 .tools{position:absolute;left:16px;right:16px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
 .tools>*{pointer-events:auto}
+#nmarks{position:absolute;inset:0;pointer-events:none}#nmarks svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1px #0009)}#nmarks span{position:absolute;background:#ffffffee;color:#12323a;border-radius:7px;padding:3px 8px;font-size:13px;font-weight:600;white-space:nowrap}#nmarks .go{background:#d81b60;color:#fff}
+.key{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px}.key i{display:inline-block;width:20px;height:7px;border-radius:4px;margin-right:6px;vertical-align:2px}
 .tag{position:absolute;left:0;top:0;pointer-events:none;background:#a3163c;color:#fff;font-weight:600;font-size:15px;line-height:1.2;padding:6px 10px;border-radius:8px;white-space:nowrap}
 #jawbox{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;font-size:15px}
 #jaw{width:110px;accent-color:var(--hot);height:44px}
 </style>
 <main id="stage"><p id="msg">Building the model…</p>
-<div id="rings" aria-hidden="true"></div><div class="tools"><button id="cut" aria-pressed="true">Cutaway</button><label id="jawbox" hidden>Open jaw <input id="jaw" type="range" min="0" max="100" value="60"></label><button id="xray" aria-pressed="false">X-ray</button><button id="lay-m" aria-pressed="true">Muscles</button><button id="lay-n" aria-pressed="true">Nerves</button><button id="see-front" hidden>Front</button><button id="see-side" hidden>Side</button><button id="see-upper" hidden>Upper</button><button id="see-lower" hidden>Lower</button><button id="reset">Reset</button></div></main>
+<div id="rings" aria-hidden="true"></div><div class="tools"><button id="cut" aria-pressed="true">Cutaway</button><label id="jawbox" hidden>Open jaw <input id="jaw" type="range" min="0" max="100" value="60"></label><button id="xray" aria-pressed="false">X-ray</button><button id="lay-m" aria-pressed="true">Muscles</button><button id="lay-n" aria-pressed="true">Nerves</button><button id="numb-1" hidden>1. Where to inject</button><button id="numb-2" hidden>2. What goes numb</button><button id="see-front" hidden>Front</button><button id="see-side" hidden>Side</button><button id="see-upper" hidden>Upper</button><button id="see-lower" hidden>Lower</button><button id="reset">Reset</button></div></main>
 <style>
 #panel{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 #scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);contain:content;padding:14px 16px 16px}
 #act{display:flex;gap:8px;padding:10px 16px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel)}
 #act button{min-height:52px;font-size:17px}#act .main{flex:1;position:relative;overflow:hidden}#act button:disabled{opacity:.55;cursor:default}
-#act .auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--on);opacity:.75;transform-origin:left;animation:fill 2.5s linear both}@keyframes fill{from{transform:scaleX(0)}}
+#act .auto::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--on);opacity:.75;transform-origin:left;animation:fill 2.5s linear both}#act .slow::after{animation-duration:8s}@keyframes fill{from{transform:scaleX(0)}}
 @media(min-width:820px){#panel{border-top:0;border-radius:18px 0 0 0}#scroll{padding:26px 24px}#act{padding:14px 24px 18px}}
 h2{font-size:25px;line-height:1.1;font-weight:800;margin:0 0 6px;display:flex;gap:10px;align-items:center}
 h2 i{width:20px;height:20px;border-radius:6px;flex:none;border:1px solid var(--soft)}
@@ -590,7 +592,6 @@ function*buildMouth(){
    [3.35,3.0,2.65].forEach(z=>[-1,1].forEach(s=>tubeOf('mouth','rugae',[.12,.3,.5,.66].map((q,i)=>P(z+(i%2?.06:-.04)-q*.25,s*q)),.05,G)));
    const ip=P(3.85,0);blob('mouth','incp',[0,ip[1]-.03,3.85],[.13,.1,.2],G);
    blob('mouth','ulf',[0,.62,5.05],[.05,.42,.16],G);
-   addSpot('np',[-.2,ip[1]-.12,3.7],G);const gp=P(.85,-.74);addSpot('gp',[gp[0],gp[1]-.08,gp[2]],G);
    const e=at(end);[-1,1].forEach(s=>{blob('mouth','tuber',[s*e[0],.38,e[1]-.25],[.56,.55,.5],G);
     tubeOf('mouth','pga',[[s*.45,.5,-.5],[s*1.2,.3,-.5],[s*1.75,-.35,-.4],[s*1.75,-1.1,-.2]],.12,G);
     tubeOf('mouth','ppa',[[s*.3,.25,-.85],[s*1.0,.05,-1.15],[s*1.5,-.5,-1.25],[s*1.55,-1.3,-1.2]],.12,G);
@@ -605,10 +606,6 @@ function*buildMouth(){
    [-1,1].forEach(s=>{blob('mouth','carun',[s*.16,-.6,3.92],[.1,.1,.12],G);ghost('mouth','carun',[s*.16,-.6,3.92],.16,G);const e=at(end);blob('mouth','pad',[s*e[0],-.32,e[1]-.25],[.54,.55,.52],G)});
    blob('mouth','llf',[0,-.62,5.05],[.05,.34,.16],G)}
  }
- const by=(a,b,out,y)=>{const [p,q]=[a,b].map(k=>models.mouth.meshes.find(m=>m.userData.id===k)),n=(p.rotation.y+q.rotation.y)/2;return[(p.position.x+q.position.x)/2+Math.sin(n)*out,y,(p.position.z+q.position.z)/2+Math.cos(n)*out]};
- addSpot('ui',by('t11','t12',.5,.85),upper);addSpot('uc',by('t13','t13',.52,.85),upper);addSpot('up',by('t14','t15',.56,.85),upper);addSpot('um',by('t16','t16',.64,.8),upper);addSpot('psa',by('t18','t18',.55,1.12),upper);
- addSpot('li',by('t41','t42',.5,-.85),lower);addSpot('ll',by('t41','t42',-.52,-.35),lower);addSpot('mi',by('t44','t45',.58,-.85),lower);addSpot('lb',by('t48','t48',.56,-.3),lower);
- const j=by('t48','t48',-.35,.75);addSpot('ianb',[j[0],j[1],j[2]-.95],lower);
  upper.position.y=.62;lower.position.y=-.62;models.mouth.g.add(upper,lower)}
 function pose(a){lower.rotation.x=a;const h=-3.2;lower.position.set(0,-.86+h*Math.sin(a),h-h*Math.cos(a)-.26);upper.position.y=.86+a*.9;models.mouth.g.position.y=a*1.7;draw()}
 const jawAngle=()=>+$('jaw').value/100*.55;
@@ -689,7 +686,7 @@ function look(){const ivory=plain();
  for(const m of cur().meshes){const id=m.userData.id;if(!id)continue;const kd=kind(id);m.visible=!off(id)&&(!kd||lay[kd])&&(!m.userData.inner||hidden.size>0||id===sel);if(m.userData.ghost)continue;
   const hue=ivory&&isT(id)?'#efe6d2':cur().P[id][1];m.material.color.set(hue);m.material.emissive.set(0);if(sel)id===sel?m.material.emissive.set(hue).multiplyScalar(.28):m.material.color.multiplyScalar(.64)}
  const spot=!!(Q&&Q.done)&&!party&&!isTray()&&!isNumb();for(const m of cur().meshes){const u=m.userData;if(u.ghost||u.cap)continue;const bone=xray&&kind(u.id)==='b',out=spot&&u.id!==sel&&!u.clip,g=bone||out,t=m.material;if(t.transparent!==g){t.transparent=g;t.depthWrite=!g;t.needsUpdate=true}t.opacity=!g?1:u.id===sel?.9:out?.12:.16}
- paintSpots();anchors();
+ anchors();
  if(M==='tooth')paintCap();draw()}
 /* outline and label for the selected part */
 let lastSel='',pulse0=0;
@@ -865,20 +862,20 @@ function shelfPanel(){const t=TRAYS[job],find=$('find').value.trim().toLowerCase
  $('shelf').innerHTML=lists.map(([name,ks])=>`<h4>${name}</h4><ul class="kit">${ks.map(item).join('')}</ul>`).join('')||'<p>No tools match that search.</p>'}
 
 /* ---------- numbing ---------- */
-// Injection spots on the patient's right: [name, what goes numb, teeth that go numb].
+// Injections on the patient's right: [name, what goes numb, where it goes in, direction, depth].
 const SITES={
- ui:['Upper incisor infiltration','Numbs the pulp and front gum of the upper incisors next to it.',['t11','t12']],
- uc:['Upper canine infiltration','Numbs the pulp and front gum of the upper canine.',['t13']],
- up:['Upper premolar infiltration','Numbs the upper premolars and their cheek-side gum. It can also help with the front cheek-side root of the first molar.',['t14','t15']],
- um:['Upper first molar infiltration','Numbs the upper first molar and its cheek-side gum.',['t16']],
- psa:['Posterior superior alveolar block','Given high behind the upper molars. Numbs the upper molars and their cheek-side gum, but it can miss one root of the first molar.',['t16','t17','t18']],
- np:['Nasopalatine block','Given beside the incisive papilla. Numbs the palate behind the front teeth, canine to canine. It does not numb the teeth.',[]],
- gp:['Greater palatine block','Numbs the palate on that side from the molars forward to the first premolar. It does not numb the teeth.',[]],
- ianb:['Inferior alveolar nerve block','Given on the inner side of the ramus, behind the last lower molar (this model has no ramus, so the spot floats). Numbs all the lower teeth on that side, the lower lip and chin. The lingual nerve is usually numbed with it, which covers the tongue and tongue-side gum.',['t41','t42','t43','t44','t45','t46','t47','t48']],
- lb:['Long buccal block','Given beside the last lower molar. Numbs the cheek-side gum of the lower molars, which the inferior alveolar block misses.',[]],
- mi:['Mental and incisive block','Given near the mental foramen, by the lower premolars. Numbs the premolars, canine, lower lip and chin, and often the incisors.',['t43','t44','t45']],
- li:['Lower incisor infiltration, lip side','Numbs the lower incisors and the gum in front of them.',['t41','t42']],
- ll:['Lower incisor infiltration, tongue side','Numbs the gum behind the lower incisors.',[]]};
+ ui:['Upper incisor infiltration','The upper incisors beside it and the gum in front of them.','The fold where the lip meets the gum, above the incisor.','Along the tooth, towards the tip of its root.','A few millimetres'],
+ uc:['Upper canine infiltration','The upper canine and the gum in front of it.','The fold above the canine, beside the bulge of its root.','Along the tooth. The canine root is long, so go higher than for the incisors.','A few millimetres, higher up'],
+ up:['Upper premolar infiltration','The upper premolars and their cheek-side gum. It can help with one root of the first molar.','The fold above the premolars.','Along the tooth, towards the root tips.','A few millimetres'],
+ um:['Upper first molar infiltration','The upper first molar and its cheek-side gum.','The fold above the middle of the first molar.','Along the tooth, towards the root tips.','A few millimetres'],
+ psa:['Posterior superior alveolar block','The upper molars and their cheek-side gum. It can miss the front root of the first molar.','High in the fold, above the second molar.','Up, in and back, all in one movement, around the back of the upper jaw.','About 1.6 cm'],
+ np:['Nasopalatine block','The palate behind the front teeth, from canine to canine on both sides. It does not numb any teeth.','Just beside the incisive papilla, the small bump behind the front teeth. Not into the bump itself.','Towards the canal that sits under the papilla.','A few millimetres'],
+ gp:['Greater palatine block','The palate on that side, from the molars forward to the first premolar. It does not numb any teeth.','The palate beside the second molar, just in front of the foramen.','Come across from the other side of the mouth.','Less than 5 mm'],
+ ianb:['Inferior alveolar nerve block','All the lower teeth on that side, the lower lip and chin. The lingual nerve beside it is usually numbed too, which covers the tongue and tongue-side gum.','The soft hollow behind the last lower molar, between the fold and the front edge of the jawbone. Go in about 1 cm above the biting surfaces.','Barrel comes from over the premolars on the other side. Aim for the inner jawbone, just above where the nerve enters it.','About 2 to 2.5 cm, until bone is touched'],
+ lb:['Long buccal block','The cheek-side gum of the lower molars. It does not numb any teeth.','The cheek-side gum just behind and outside the last lower molar.','Syringe lies level with the biting surfaces, on the cheek side.','Only 2 to 4 mm'],
+ mi:['Mental and incisive block','The premolars, canine, lower lip and chin, and often the incisors.','The fold beside the lower premolars, between the first and second.','Point down towards the mental foramen. Stay outside it.','About 5 mm'],
+ li:['Lower incisor infiltration, lip side','The lower incisors beside it and the gum in front of them.','The fold of the lower lip, below the incisor.','Along the tooth, towards the tip of its root.','A few millimetres'],
+ ll:['Lower incisor infiltration, tongue side','The gum behind the lower incisors. It does not numb the teeth on its own.','The gum behind the incisors, on the tongue side.','Down along the inner side of the bone.','2 to 3 mm']};
 // [name, scene, teeth, needed (any one spot from each list), also fine, tip]
 const OPS={
  u1fill:['Filling, upper central incisor','A composite filling on tooth 11.',['t11'],[['ui']],['np'],'The bone over upper teeth is thin, so an injection beside the tooth usually works.'],
@@ -896,54 +893,333 @@ const OPS={
  l6ext:['Extraction, lower first molar','Tooth 46 is coming out.',['t46'],[['ianb'],['lb']],[],'The inferior alveolar block misses the cheek-side gum of the molars, so the long buccal is added.'],
  l8ext:['Extraction, lower wisdom tooth','Tooth 48 is coming out.',['t48'],[['ianb'],['lb']],[],'Warn the patient not to bite their numb lip, cheek or tongue afterwards.'],
  lscale:['Deep clean, lower right side','Scaling under the gum from tooth 41 to 48.',['t41','t42','t43','t44','t45','t46','t47','t48'],[['ianb'],['lb']],['mi','li','ll'],'Two injections cover almost the whole lower side.']};
-const spots={};let numb=false,site='';
-const spotG=new THREE.SphereGeometry(.17,20,14),rimM=new THREE.MeshBasicMaterial({color:0x2b1238,side:THREE.BackSide});
-function addSpot(id,p,G){const m=new THREE.Mesh(spotG,new THREE.MeshBasicMaterial()),rim=new THREE.Mesh(spotG,rimM);rim.scale.setScalar(1.3);rim.raycast=()=>{};m.add(rim);m.position.set(...p);m.visible=false;m.userData.site=id;G.add(m);spots[id]=m}
+let numb=false,site='',nstep=1,face='front',NM=null,nmWait=null;
 const isNumb=()=>Q?!!(Q.l&&Q.l[Q.i]&&Q.l[Q.i].m==='numb'):numb;
 const allowed=op=>[...op[3].flat(),...op[4]];
-function paintSpots(){const on=isNumb(),q=on&&Q&&Q.l[Q.i],op=q&&OPS[q.k];
- for(const id in spots){const m=spots[id],picked=q?Q.spots.includes(id):id===site;let c=picked?'#ff2f7d':'#ffe11a';
-  if(q&&Q.done){const must=op[3].some(g=>g.includes(id)&&(picked||(!g.some(x=>Q.spots.includes(x))&&g[0]===id)));c=must?'#27c46b':picked&&!allowed(op).includes(id)?'#e3273f':picked?'#4aa8ff':'#d9d3dc'}
-  m.visible=on;m.material.color.set(c);m.scale.setScalar(picked||(q&&Q.done&&c==='#27c46b')?1.35:1)}
- if(!on)return;const lit=q?op[2]:site?SITES[site][2]:[];
- for(const m of models.mouth.meshes){const k=m.userData.id;if(isT(k)&&!m.userData.ghost)m.material.color.set(lit.includes(k)?(q?'#ff9440':'#6f8dff'):'#efe6d2')}}
-function tapSpot(x,y){if(Q&&Q.done)return;const r=cv.getBoundingClientRect(),all=Object.values(spots).filter(m=>m.parent.visible);
- for(const d of [0,7,14])for(let a=0;a<(d?8:1);a++){const X=x+d*Math.cos(a*.785),Y=y+d*Math.sin(a*.785);ray.setFromCamera({x:(X-r.left)/r.width*2-1,y:1-(Y-r.top)/r.height*2},cam);
-  const s=ray.intersectObjects(all)[0];if(!s)continue;const wall=hit(X,Y);if(wall&&V(...wall.p).distanceTo(cam.position)<s.distance-.12)continue;return pickSpot(s.object.userData.site)}}
-function pickSpot(id){if(Q){Q.spots=Q.spots.includes(id)?Q.spots.filter(x=>x!==id):[...Q.spots,id];Q.note=''}else site=site===id?'':id;look();panel()}
-// [spin, tilt, zoom, sideways, up, which jaw shows]
-const LOOKS3={front:[0,.02,.8,0,-.45,''],side:[1.05,.05,.8,0,-.45,''],upper:[0,-1.15,1.08,0,-.1,'u'],lower:[0,1.05,1.08,0,-.4,'l']};
-let posed=false;
-function see(k,now){posed=true;const [y,p,z,px,py,j]=LOOKS3[k];upper.visible=j!=='l';lower.visible=j!=='u';for(const n in LOOKS3)$('see-'+n).setAttribute('aria-pressed',n===k);
- const to=[y,p,z,px,py];if(now){tw=null;[yaw,pit,zoom,pan[0],pan[1]]=to;draw()}else glide(to)}
-for(const k in LOOKS3)$('see-'+k).onclick=()=>see(k);
-// Puts the jaw, both arches and the camera back once the numbing views are no longer on screen.
-function unpose(){if(!posed)return;posed=false;upper.visible=lower.visible=true;$('jaw').value=60;setJaw();view()}
-function openNumb(){numb=true;shelf=false;site='';sel='';M='mouth';xray=false;hidden.clear();$('jaw').value=100;setJaw();view();sync();see('front',true);$('scroll').scrollTop=0}
+// For each injection needed, the ones the player chose, or the usual one if they missed it.
+const numbUsed=()=>OPS[Q.l[Q.i].k][3].flatMap(g=>{const got=g.filter(x=>Q.spots.includes(x));return got.length?got:[g[0]]});
+// Makes the 3D view match the quiz or the injection that is open.
+function stageNumb(){const on=isNumb();cv.style.display=on?'none':'';
+ if(!NM){if(live)msg.hidden=!on;if(on&&!nmWait){msg.textContent='Building the mouth…';nmWait=makeNumb(pickSpot).then(m=>{NM=m;msg.hidden=true;NM.look(face,true);stageNumb()},()=>{msg.textContent='The 3D mouth could not start. Try closing other tabs and reloading.'})}}
+ else{NM.show(on);if(on){const q=Q&&Q.l[Q.i];
+  if(q&&Q.done){const u=numbUsed();NM.play(Q.show?[Q.show]:nstep===1?[u[0]]:u,nstep,OPS[q.k][2])}else if(q)NM.pick(Q.spots,OPS[q.k][2]);else if(site)NM.play([site],nstep,[]);else NM.pick([],[])}}
+ numbBar()}
+function numbBar(){const on=isNumb(),play=on&&!!(Q?Q.done:site);for(const f of VIEWS){$('see-'+f).hidden=!on||play;$('see-'+f).setAttribute('aria-pressed',f===face)}for(const n of[1,2]){$('numb-'+n).hidden=!play;$('numb-'+n).setAttribute('aria-pressed',n===nstep)}}
+function pickSpot(id){if(Q){Q.spots=Q.spots.includes(id)?Q.spots.filter(x=>x!==id):[...Q.spots,id];Q.note=''}else{site=site===id?'':id;nstep=1;$('scroll').scrollTop=0}stageNumb();panel()}
+const VIEWS=['front','side','upper','lower'];
+function see(f,now){face=f;if(NM)NM.look(f,now);numbBar()}
+for(const f of VIEWS)$('see-'+f).onclick=()=>see(f);
+for(const n of[1,2])$('numb-'+n).onclick=()=>{nstep=n;stageNumb()};
+function openNumb(){numb=true;shelf=false;site='';sel='';nstep=1;M='mouth';xray=false;hidden.clear();view();see('front',true);sync();$('scroll').scrollTop=0}
+const numbKey='<p class="key"><span><i style="background:#ffc928"></i>Working nerve</span><span><i style="background:#3154ff"></i>Numb</span><span><i style="background:#a9b6f5"></i>Often, not always</span></p>';
 function numbTab(){const s=SITES[site],card=k=>`<button data-op="${k}">${OPS[k][0]}</button>`,ops=c=>Object.keys(OPS).filter(k=>k[0]===c).map(card).join('');
- $('info').innerHTML=s?`<h2>${s[0]}</h2><p>${s[1]}</p>${s[2].length?'<p class="soft">Teeth that go numb are shown in blue.</p>':''}<div class="row"><button id="clear">Clear</button></div>`
- :'<h2>Numbing</h2><p>Pick an operation, then tap the spots that need an injection. Or tap any yellow spot to see what it numbs.</p><p class="soft">Study aid only. The clinician chooses the technique and gives the injection. Spots are on the patient’s right and approximate.</p>';
- $('shelf').innerHTML=`<h4>Upper teeth</h4><div class="topics">${ops('u')}</div><h4>Lower teeth</h4><div class="topics">${ops('l')}</div><h4>All the spots</h4><div class="row">${Object.keys(SITES).map(k=>`<button data-s="${k}" aria-pressed="${k===site}">${SITES[k][0]}</button>`).join('')}</div>`;
+ $('info').innerHTML=s?`<h2>${s[0]}</h2><h3>What goes numb</h3><p>${s[1]}</p>${numbKey}<h3>Where it goes in</h3><p>${s[2]}</p><h3>Direction</h3><p>${s[3]}</p><h3>Depth</h3><p>${s[4]}</p><div class="row"><button id="clear">All injections</button></div>`
+ :'<h2>Numbing</h2><p>Pick an operation, then tap the rings that need an injection. Or tap any ring to see how it is given and what it numbs.</p><p class="soft">Study aid only. The clinician chooses the technique and gives the injection. Shapes, angles and depths are approximate, shown on the patient’s right.</p>';
+ $('shelf').innerHTML=`<h4>Upper teeth</h4><div class="topics">${ops('u')}</div><h4>Lower teeth</h4><div class="topics">${ops('l')}</div><h4>All injections</h4><div class="row">${Object.keys(SITES).map(k=>`<button data-s="${k}" aria-pressed="${k===site}">${SITES[k][0]}</button>`).join('')}</div>`;
  if($('clear'))$('clear').onclick=()=>pickSpot(site);
  $('shelf').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>startQuiz('numb-'+b.dataset.op));
  $('shelf').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{pickSpot(b.dataset.s);$('scroll').scrollTop=0})}
 function checkSpots(){const q=Q.l[Q.i],op=OPS[q.k],miss=op[3].filter(g=>!g.some(x=>Q.spots.includes(x))).length,bad=Q.spots.filter(x=>!allowed(op).includes(x));
- if(!miss&&!bad.length){const pts=3-Q.tries,b=stage.getBoundingClientRect();credit(q,pts);look();endTray();celebrate(pts,b.left+b.width/2,b.top+b.height/2);if(pts===3&&COMBOS.includes(Q.streak)&&!calm())chomp(false);return}
- Q.tries++;Q.streak=0;if(Q.tries>2){failSpots('Not this time. The spots to use are green.');return}
+ if(!miss&&!bad.length){const pts=3-Q.tries,b=stage.getBoundingClientRect();credit(q,pts);nstep=2;Q.show='';endTray();celebrate(pts,b.left+b.width/2,b.top+b.height/2);if(NM&&pts===3&&COMBOS.includes(Q.streak)&&!calm()){numbBar();const now=Q;NM.bite(()=>{if(Q===now&&Q.done&&isNumb())stageNumb()})}else stageNumb();return}
+ Q.tries++;Q.streak=0;if(Q.tries>2){failSpots('Not this time. Here is where to numb.');return}
  Q.note='Not quite: '+[miss&&`${miss} still missing`,bad.length&&`${bad.length} not needed`].filter(Boolean).join(' and ')+'.';
  if(Q.tries===2&&bad.length){Q.spots=Q.spots.filter(x=>!bad.includes(x));Q.note+=' The wrong picks have been taken off for you.'}
- look();endTray()}
-function failSpots(note){failTray(note);look()}
+ stageNumb();endTray()}
+function failSpots(note){nstep=2;Q.show='';failTray(note);stageNumb()}
 function numbPanel(head,act,on,go){const q=Q.l[Q.i],op=OPS[q.k],[name,scene,,need,,tip]=op,left=3-Q.tries;
- if(Q.done){const used=need.map(g=>g.filter(x=>Q.spots.includes(x)).length?g.filter(x=>Q.spots.includes(x)):[g[0]]).flat(),rest=Q.spots.filter(x=>!used.includes(x)),
-  list=(t,ks)=>ks.length?`<h3>${t}</h3><ul class="kitlist">${ks.map(k=>`<li class="${used.includes(k)&&!Q.spots.includes(k)?'miss':''}"><div><b>${SITES[k][0]}</b>${used.includes(k)&&!Q.spots.includes(k)?' <em>Missed</em>':''}<br>${SITES[k][1]}</div></li>`).join('')}</ul>`:'';
-  go.innerHTML=head+`<h2>${name}</h2><p class="${Q.res[Q.i]?'won':''}">${Q.note}</p><p>${tip}</p>`+list('Where to numb',used)+list('Also fine',rest.filter(x=>allowed(op).includes(x)))+list('Not needed here',rest.filter(x=>!allowed(op).includes(x)));return}
- go.innerHTML=head+`<h2>Numb for: ${name}</h2><p>${scene} Tap every spot that needs an injection.</p><div class="pips">${[1,2,3].map(i=>`<b class="${i>left?'x':''}"></b>`).join('')}${left===1?'Last try, 1 point':left+' points up for grabs'}</div>${Q.note?`<p class="won">${Q.note}</p>`:''}<div class="row">${Q.spots.map(k=>`<button data-s="${k}" aria-pressed="true" aria-label="Remove ${SITES[k][0]}">${SITES[k][0]} ×</button>`).join('')}</div><p class="soft">The tooth being treated is orange. Use the view buttons to see the palate and behind the teeth.</p><div class="row"><button id="show">Give up</button><button id="quit">${Q.topic.startsWith('numb-')?'Back':'End quiz'}</button></div>`;
- act(`<button class="main" id="check" ${Q.spots.length?'':'disabled'}>${Q.spots.length?`Submit ${Q.spots.length} spot${Q.spots.length===1?'':'s'}`:'Tap a yellow spot'}</button>`);
+ if(Q.done){const used=numbUsed(),rest=Q.spots.filter(x=>!used.includes(x)),
+  list=(t,ks)=>ks.length?`<h3>${t}</h3><ul class="kitlist">${ks.map(k=>`<li class="${used.includes(k)&&!Q.spots.includes(k)?'miss':''}"><div><b>${SITES[k][0]}</b>${used.includes(k)&&!Q.spots.includes(k)?' <em>Missed</em>':''}<br>${SITES[k][1]} <span class="soft">${SITES[k][2]}</span></div></li>`).join('')}</ul>`:'';
+  go.innerHTML=head+`<h2>${name}</h2><p class="${Q.res[Q.i]?'won':''}">${Q.note}</p><p>${tip}</p>${numbKey}${used.length>1?`<div class="row">${['',...used].map(k=>`<button data-show="${k}" aria-pressed="${k===Q.show}">${k?SITES[k][0]:'All together'}</button>`).join('')}</div>`:''}`+list('Where to numb',used)+list('Also fine',rest.filter(x=>allowed(op).includes(x)))+list('Not needed here',rest.filter(x=>!allowed(op).includes(x)));
+  go.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{Q.show=b.dataset.show;nstep=2;go.querySelectorAll('[data-show]').forEach(x=>x.setAttribute('aria-pressed',x===b));stageNumb()});return}
+ go.innerHTML=head+`<h2>Numb for: ${name}</h2><p>${scene} Tap every ring that needs an injection.</p><div class="pips">${[1,2,3].map(i=>`<b class="${i>left?'x':''}"></b>`).join('')}${left===1?'Last try, 1 point':left+' points up for grabs'}</div>${Q.note?`<p class="won">${Q.note}</p>`:''}<div class="row">${Q.spots.map(k=>`<button data-s="${k}" aria-pressed="true" aria-label="Remove ${SITES[k][0]}">${SITES[k][0]} ×</button>`).join('')}</div><p class="soft">The tooth being treated is orange. Use the view buttons to see each side.</p><div class="row"><button id="show">Give up</button><button id="quit">${Q.topic.startsWith('numb-')?'Back':'End quiz'}</button></div>`;
+ act(`<button class="main" id="check" ${Q.spots.length?'':'disabled'}>${Q.spots.length?`Submit ${Q.spots.length} injection${Q.spots.length===1?'':'s'}`:'Tap a ring'}</button>`);
  go.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>pickSpot(b.dataset.s));
- on('check',checkSpots);on('show',()=>failSpots('The spots to use are green. No points this time.'));on('quit',leave)}
+ on('check',checkSpots);on('show',()=>failSpots('Here is where to numb. No points this time.'));on('quit',leave)}
 // A single operation opened from the Numbing tab goes back there. Anything else goes back to the quiz menu.
 function leave(){if(!Q.topic.startsWith('numb-'))return menu();hush();Q=null;openNumb()}
+
+/* ---------- realistic mouth for numbing ---------- */
+// Built the first time Numbing opens, with its own scene, so the rest of the site loads as fast as before.
+async function makeNumb(onPick){
+const mix=(a,b,t)=>a+(b-a)*t,bump=(v,c,w)=>Math.exp(-(((v-c)/w)**2));
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'}),cv=R.domElement;
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.02;stage.prepend(cv);
+cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','3D mouth for numbing. Drag or use arrow keys to spin, pinch or plus and minus to zoom, tap a ring to choose it.');
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.2,120);scene.add(cam);
+scene.add(new THREE.HemisphereLight(0xfff4ee,0xa05a55,.42));const lamp=new THREE.DirectionalLight(0xfff6ea,1.05);lamp.position.set(-2.5,4.5,4);cam.add(lamp);
+{const e=new THREE.Scene(),b=(c,i,x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
+ e.add(new THREE.Mesh(new THREE.SphereGeometry(20,16,12),new THREE.MeshBasicMaterial({color:0x8d7f80,side:1})));b('#ffffff',7,-5,8,7,5,3);b('#ffffff',3,8,3,5,2,6);b('#ffe9dd',2,-9,0,2,2,5);
+ const p=new THREE.PMREMGenerator(R);scene.environment=p.fromScene(e,.03).texture;p.dispose()}
+/* ---------- the two arches ---------- */
+// 1 unit is about 1 cm. "h" runs from the neck of the tooth towards the root in both jaws. The patient's right is negative x.
+const HALF=[[.36,.33,.4,.45,.46,.55,.54,.5],[.32,.3,.37,.42,.44,.53,.52,.5]];
+function makeArch(k){const A=k?2.82:3,B=k?5.05:5.3,w=T.map(t=>t[3][k]),end=w.reduce((a,b)=>a+b,0),P=[];
+ let f=0,s=0;const at=f=>[A*Math.sin(f),B*Math.cos(f)-B+4.6];while(s<end){P.push([...at(f),s]);const h=.004;s+=h*Math.hypot(A*Math.cos(f),B*Math.sin(f));f+=h}
+ const a=P[P.length-2],b=P[P.length-1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),t=[(b[0]-a[0])/l,(b[1]-a[1])/l];for(let q=.05;q<4;q+=.05)P.push([b[0]+t[0]*q,b[1]+t[1]*q,b[2]+q]);
+ const mid=[],edge=[0];w.forEach(v=>{mid.push(edge[edge.length-1]+v/2);edge.push(edge[edge.length-1]+v)});
+ const N=150,X0=-.2,X1=6.2,Z0=-6,Z1=7,S=new Float32Array(N*N),D=new Float32Array(N*N);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=X0+(X1-X0)*i/(N-1),z=Z0+(Z1-Z0)*j/(N-1);let m=1e9,q=0;for(let n=0;n<P.length;n+=2){const d=(P[n][0]-x)**2+(P[n][1]-z)**2;if(d<m){m=d;q=n}}
+  const g=P[Math.min(q+1,P.length-1)],p=P[Math.max(q-1,0)],tx=g[0]-p[0],tz=g[1]-p[1];S[j*N+i]=P[q][2];D[j*N+i]=Math.sqrt(m)*((x-P[q][0])*-tz+(z-P[q][1])*tx>0?1:-1)}
+ const near=(x,z,o)=>{const u=cl((Math.abs(x)-X0)/(X1-X0),0,.9999)*(N-1),v=cl((z-Z0)/(Z1-Z0),0,.9999)*(N-1),i=u|0,j=v|0,a=u-i,b=v-j,n=j*N+i,L=F=>mix(mix(F[n],F[n+1],a),mix(F[n+N],F[n+N+1],a),b);o.s=L(S);o.d=L(D);return o};
+ const pt=(s,d,side=-1)=>{let n=P.findIndex(p=>p[2]>=s);if(n<1)n=1;const p=P[n],q=P[n-1],l=Math.hypot(p[0]-q[0],p[1]-q[1]),tx=(p[0]-q[0])/l,tz=(p[1]-q[1])/l;return[side*(p[0]-tz*d),p[1]+tx*d,Math.atan2(-tz,tx)]};
+ return{k,A,B,w,end,mid,edge,near,pt}}
+const U=makeArch(0),L=makeArch(1),o={s:0,d:0};
+const which=(J,s)=>{let i=0;while(i<7&&s>J.edge[i+1])i++;return i};
+// 1 at the middle of a tooth, 0 where two teeth meet
+const crest=(J,s)=>{const i=which(J,s);return Math.sin(Math.PI*cl((s-J.edge[i])/J.w[i],0,1))};
+const thick=(J,s)=>{const m=J.mid;let i=0;while(i<7&&s>m[i])i++;const a=Math.max(i-1,0);return i===a?HALF[J.k][0]:mix(HALF[J.k][a],HALF[J.k][i],cl((s-m[a])/(m[i]-m[a]),0,1))};
+const cap2=(x,y,ax,ay,bx,by,r)=>{const dx=bx-ax,dy=by-ay,t=cl(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-ax-dx*t,y-ay-dy*t)-r};
+const FOLD=1.2;
+const margin=(J,s)=>-.1-.27*(1-crest(J,s)**.8)*(s<J.end-.05?1:0);
+function ridge(J,h){const {s,d}=o,c=crest(J,s),m=margin(J,s),B=thick(J,s),up=h-m;
+ const t=B+.04-(1-c)*(.17*(1-ss(0,.6,up)))+.035*c*ss(.2,.6,up)*(d>0?1:.3)-.05*ss(.6,1.1,h)*(d>0?1:0);
+ return smax(smax(Math.abs(d)-t,(m-h)*.8,.13),smax(h-1.9,s-J.end-.28,.5),.2)}
+const vault=(x,z)=>{const b=Math.max(0,-z-.2);return 1.32*ss(.3,1.75,-o.d)*(1-.12*(z>3?1:0))-.28*b*b};
+const PAP=3.78;
+function gumU(x,h,z){U.near(x,z,o);const {s,d}=o;let g=ridge(U,h);
+ const lip=Math.min(cap2(d,h,.25,FOLD+.27,1.0,FOLD+.27,.2),cap2(d,h,1.0,FOLD+.27,1.5,FOLD-.08,.15));
+ g=smin(g,smax(lip,s-U.end-.5,.3),.16);if(d>.2&&Math.abs(x)<.5)g=smin(g,smax(Math.abs(x)-.06,cap2(d,h,.4,.8,.8,1.42,.15),.08),.2);
+ if(d<.1){const v=vault(x,z),ax=Math.abs(x);let q=(Math.abs(h-v-.14)-.14)*.72;
+  q-=.05*bump(x,0,.06)*ss(3.6,3.2,z)*ss(-.6,.2,z);
+  if(z>2&&z<3.7)q-=.075*ss(.12,.35,ax)*ss(1.9,1.2,ax)*Math.max(0,Math.sin((z+ax*.35+.09*Math.sin(ax*5))*13))*ss(2.05,2.4,z)*ss(3.7,3.45,z);
+  q=smin(q,(Math.hypot(x/.15,(h-vault(x,PAP)+.02)/.13,(z-PAP)/.27)-1)*.13,.07);
+  if(z<-.3)q/=Math.hypot(1,.56*(-z-.2));q=smax(q,-1.95-z+.07*ax*ax,.2);g=smin(g,q,.22)}
+ return Math.min(g,1e3)}
+function gumL(x,h,z){L.near(x,z,o);const {s,d}=o;let g=ridge(L,h);
+ const lip=Math.min(cap2(d,h,.25,FOLD+.27,1.0,FOLD+.27,.2),cap2(d,h,1.0,FOLD+.27,1.5,FOLD-.08,.15));
+ g=smin(g,smax(lip,s-L.end-.5,.3),.16);if(d>.2&&Math.abs(x)<.5)g=smin(g,smax(Math.abs(x)-.055,cap2(d,h,.4,.95,.75,1.42,.12),.08),.2);
+ if(d<.1){let q=(Math.abs(h-1.2+.12*bump(x,0,.5))-.16);q-=.12*bump(Math.abs(x),.75,.28)*ss(.4,1.4,z)*ss(4,3.4,z);q=smax(q,-z-1.9,.3);
+  q=smin(q,smax(Math.abs(x)-.05,Math.hypot(h-1.25,z-3.5)-.5,.05),.12);g=smin(g,q,.3)}
+ g=smin(g,(Math.hypot((s-L.end-.3)/.42,d/.42,(h-.12)/.3)-1)*.3,.2);
+ return g}
+/* ---------- bone ---------- */
+const seg=(x,y,z,a,b,r)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],t=cl(((x-a[0])*d[0]+(y-a[1])*d[1]+(z-a[2])*d[2])/(d[0]**2+d[1]**2+d[2]**2),0,1);return Math.hypot(x-a[0]-d[0]*t,y-a[1]-d[1]*t,z-a[2]-d[2]*t)-r};
+const RAM=[[3.05,.5,-.75],[3.45,2.2,-1.25],[3.95,4.3,-1.7],[3.75,-1.5,-3.3],[3.9,.6,-3.6],[4.35,4.6,-4.1]]; // front edge (3), back edge (3), local y up
+const FORAMEN=[3.42,.85,-2.75],MENT={s:(L.mid[3]+L.mid[4])/2+.05,h:1.5};
+function boneL(x,h,z){const y=-h,ax=Math.abs(x);L.near(x,z,o);const {s,d}=o,B=thick(L,s);
+ let g=smax(smax(Math.abs(d-.03)-B+.06-.1*ss(1,2.2,h),Math.abs(h-1.4)-1.2,.35),s-L.end-1.0,.4);
+ let r=1e3;if(z<.6){const yy=cl((y+1.5)/6.1,0,1),f=[mix(3.05,3.95,yy),mix(-.55,-1.7,Math.sin(yy*Math.PI/2))-.28*Math.sin(yy*Math.PI)],b=[mix(3.6,4.35,yy),mix(-3.3,-4.1,yy)],w=f[1]-b[1],t=cl((z-b[1])/w,0,1),X=mix(b[0],f[0],t);
+  const top=4.6-1.1*Math.sin(Math.PI*cl(t,.0,1))+.0;r=smax(smax(Math.abs(ax-X)-.2,Math.max(z-f[1],b[1]-z),.2),Math.max(y-top,-1.75-y-.35*t),.25);
+  r=smin(r,(Math.hypot((ax-4.35)/.75,(y-4.6)/.32,(z+4.05)/.36)-1)*.32,.25);
+  r=smin(r,(Math.hypot((ax-FORAMEN[0]+.06)/.16,(y-FORAMEN[1]-.12)/.26,(z-FORAMEN[2]-.28)/.16)-1)*.16,.12);r=smax(r,.17-Math.hypot(ax-FORAMEN[0]+.05,y-FORAMEN[1],z-FORAMEN[2]),.05)}
+ g=smin(g,r,.5);const m=MF;return smax(g,.13-Math.hypot(ax-m[0],h-m[1],z-m[2]),.04)}
+const MF=(()=>{const p=L.pt(MENT.s,.5,1);return[p[0],MENT.h,p[1]]})(),IOF=[2.15,3.35,3.0],GPF=(()=>{const p=U.pt(U.edge[7]-.05,-.98,1);U.near(p[0],p[1],o);return[p[0],vault(p[0],p[1]),p[1]]})();
+function boneU(x,h,z){const ax=Math.abs(x);U.near(x,z,o);const {s,d}=o,B=thick(U,s);
+ let g=smax(smax(Math.abs(d)-B+.05,Math.abs(h-1.2)-.95,.3),s-U.end-.4,.4);
+ const v=vault(x,z)+.26;if(d<.1)g=smin(g,smax((Math.abs(h-v-.1)-.1)*.7,-.35-z,.1),.2);
+ const w=smax(Math.abs(d+.25+.28*(h-1.5))-.14,Math.max(1.5-h,h-3.7+.35*ss(1.2,0,ax)),.2);
+ g=smin(g,smax(w,smax(s-U.end-.3,1.15*ss(1.9,2.6,h)*(1-.0)-ax,.15),.2),.25);
+ g=smax(g,.15-Math.hypot(ax-IOF[0],h-IOF[1],z-IOF[2]),.05);return smax(g,.16-Math.hypot(ax-GPF[0],h-GPF[1]-.3,z-GPF[2]),.05)}
+/* ---------- jaw opening ---------- */
+const OPEN=.43,HINGE=V(0,3.2,-4.2),upper=new THREE.Group(),lower=new THREE.Group(),jaw=new THREE.Group(),fauces=new THREE.Group();
+jaw.position.copy(HINGE);jaw.rotation.x=OPEN;lower.position.set(0,-1.8,0).sub(HINGE);jaw.add(lower);scene.add(upper,jaw,fauces);jaw.updateMatrixWorld(true);
+const wl=(x,y,z)=>lower.localToWorld(V(x,y,z)),inL=v=>lower.worldToLocal(v.clone());
+/* ---------- materials ---------- */
+const glow={numb:{value:0}},NUMB=new THREE.Color('#3f5bff').convertSRGBToLinear();
+function wet(opts){const m=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.46,metalness:0,clearcoat:.55,clearcoatRoughness:.24,envMapIntensity:.55,side:2,...opts});
+ m.userData.op={value:1};m.onBeforeCompile=s=>{s.uniforms.numb=glow.numb;s.uniforms.op=m.userData.op;
+  s.vertexShader='attribute float zone;varying float vZ;varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvZ=zone;vP=position;');
+  s.fragmentShader=`varying float vZ;varying vec3 vP;uniform float numb,op;
+float hs(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
+float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float n1=ns(vP*3.),vein=abs(ns(vP*vec3(5.,2.2,5.)+n1*2.)-.5);diffuseColor.rgb*=.93+.14*n1;diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.86,.6,.6),diffuseColor.rgb,smoothstep(0.,.05,vein)*.14+.86);
+ float zz=smoothstep(.35,.65,vZ)*numb;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${NUMB.r},${NUMB.g},${NUMB.b}),zz*.72);
+ float fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.);diffuseColor.a=op>.99?1.:clamp(mix(op+fr*.3,.5,zz),0.,1.);`)
+  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n vec3 q=vP*15.;normal=normalize(normal+.1*(vec3(ns(q),ns(q+7.),ns(q+13.))-.5));')};return m}
+const gumM=wet({}),boneM=new THREE.MeshStandardMaterial({color:new THREE.Color('#ead9b8').convertSRGBToLinear(),roughness:.8,transparent:true,opacity:0,envMapIntensity:.4,side:0});
+const preM=new THREE.MeshBasicMaterial({colorWrite:false,transparent:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:2});
+const pre=[],soft=[],bones=[],rgb=h=>{const c=new THREE.Color(h).convertSRGBToLinear();return[c.r,c.g,c.b]};
+const PINK=rgb('#d98c86'),MUC=rgb('#b04a4b'),PAL=rgb('#d3958a'),LIP=rgb('#a8454c'),DEEP=rgb('#7c2a2f'),SOFTP=rgb('#c0655f'),mx=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
+function skin(g,G,f,col,flip){const p=g.attributes.position,n=g.attributes.normal,c=new Float32Array(p.count*3);
+ for(let i=0;i<p.count;i++){const x=p.getX(i),h=flip*p.getY(i),z=p.getZ(i);let q=col(x,h,z),a=1;
+  if(f){const nx=n.getX(i),nh=flip*n.getY(i),nz=n.getZ(i);for(const [e,w] of[[.12,.3],[.3,.42]])a-=w*cl(1-f(x+nx*e,h+nh*e,z+nz*e)/e,0,1)}
+  a*=mix(.55,1,ss(-2.6,.6,z));c[i*3]=q[0]*a;c[i*3+1]=q[1]*mix(a*a,a,.5);c[i*3+2]=q[2]*mix(a*a,a,.5)}
+ g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('zone',new THREE.BufferAttribute(new Float32Array(p.count),1));
+ const m=new THREE.Mesh(g,gumM),b=new THREE.Mesh(g,preM);m.renderOrder=5;b.renderOrder=4;b.visible=false;pre.push(b);soft.push(m);G.add(b,m);m.userData.flip=flip;return m}
+const gumCol=J=>(x,h,z)=>{J.near(x,z,o);const {s,d}=o,up=h-margin(J,s);
+ if(d>0){const line=.62+.07*crest(J,s);let c=mx(PINK,MUC,Math.max(ss(line-.09,line+.1,h),ss(.7,.85,d)));c=mx(rgbM,c,ss(0,.12,up));return d>1.15?mx(c,LIP,ss(1.15,1.45,d)):c}
+ if(J.k)return mx(PINK,MUC,ss(.5,.75,up));return z<-.35?mx(PAL,SOFTP,ss(-.35,-.7,z)):mx(PINK,PAL,ss(.2,.8,up))};
+const rgbM=rgb('#d4847e');
+/* ---------- teeth ---------- */
+const TOOTHM=()=>new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.3,clearcoat:.8,clearcoatRoughness:.12,envMapIntensity:.75,side:2});
+const ROOT=[1.35,1.3,1.75,1.4,1.45,1.35,1.25,1.1],teeth={},apex={};
+function enamel(i,k,mir){const w=T[i][3][k],g=toothGeo(i,w,k,mir),p=g.attributes.position,H=[1,.9,1.02,.82,.76,.7,.66,.62][i],B=HALF[0][i],c=[];const N=rgb('#d8b67c'),M=rgb('#ecdcbb'),E=rgb('#dcdfdc'),F=rgb('#a98a5c');
+ for(let n=0;n<p.count;n++){const x=p.getX(n),z=p.getZ(n);let y=p.getY(n),q;if(i===2&&y>H*.86)y=H*.86+(y-H*.86)*.5;p.setY(n,y);
+  if(i>2&&y>H*.75){const a=x/(w/2),b=z/B,in_=ss(.8,.45,Math.hypot(a,b)),gr=Math.max(bump(b+.08*Math.sin(a*6),0,.13),i>4?.8*bump(a-.12*b,k?.05:-.1,.12):0)*in_;y-=.1*gr;p.setY(n,y);q=mx(M,F,gr*.55)}
+  else{const t=y/H;q=mx(N,M,ss(0,.42,t));if(i<3)q=mx(q,E,ss(.72,1.02,t)*.8);
+   if(i<2&&z>0)p.setZ(n,z+.018*Math.cos(x/(w/2)*Math.PI*2.2)*ss(.25,.8,t))}
+  c.push(...q)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+ const nm=g.attributes.normal.clone();g.computeVertexNormals();const a=45,m=g.attributes.normal;for(let r=0;r<=28;r++){const s=r*a,e=s+44;const v=V(m.getX(s)+m.getX(e),m.getY(s)+m.getY(e),m.getZ(s)+m.getZ(e)).normalize();m.setXYZ(s,v.x,v.y,v.z);m.setXYZ(e,v.x,v.y,v.z)}return g}
+const rootsOf=(i,k,w)=>i>4?(k?[[-.24*w,0,.23*w],[.24*w,0,.22*w]]:[[-.24*w,.2,.17*w],[.24*w,.2,.17*w],[0,-.24,.19*w]]):i===3&&!k?[[0,.17,.19],[0,-.17,.17]]:[[0,0,Math.min(.36*w,.27)]];
+const rootM=new THREE.MeshStandardMaterial({color:new THREE.Color('#dcc08c').convertSRGBToLinear(),roughness:.6});
+function setTeeth(J,G){for(const side of[-1,1])for(let i=0;i<8;i++){const [x,z,a]=J.pt(J.mid[i],0),w=J.w[i],q=J.k?(side<0?4:3):(side<0?1:2),id='t'+q+(i+1),g=new THREE.Group();
+  g.add(new THREE.Mesh(enamel(i,J.k,side<0&&J.k?-1:1),TOOTHM()));g.position.set(side*Math.abs(x),0,z);g.rotation.order='YXZ';g.rotation.y=side*Math.atan2(Math.abs(Math.sin(a)),Math.cos(a));if(!J.k)g.rotation.z=Math.PI;
+  const lean=(J.k?side:-side)*.12;apex[id]=[];rootsOf(i,J.k,w).forEach(([rx,rz,r],n)=>{const len=ROOT[i]*(J.k?.95:1),b=rx*(J.k?1:1);
+   const m=new THREE.Mesh(grid(14,14,(u,v)=>{const t=v*Math.PI*2,R=r*Math.pow(Math.max(1-u**2.4,0),.6)*(1.25-.35*u),cx=b*(.75+.5*Math.sin(u*2))+lean*u*u,cz=rz*(.6+.6*u);return[cx+R*Math.cos(t),.1-u*len,cz+R*1.15*Math.sin(t)]}),rootM);g.add(m);apex[id].push(V(b*(.75+.5*Math.sin(2))+lean,.1-len,rz*1.2))});
+  G.add(g);g.updateWorldMatrix(true,false);apex[id]=apex[id].map(v=>g.localToWorld(v));g.userData.mid=g.localToWorld(V(0,.45,0));teeth[id]=g}}
+/* ---------- back of the mouth ---------- */
+const TOPB=(()=>{const p=U.pt(U.end+.3,0,1);return V(p[0],1.4,p[1])})(),LOWB=(()=>{const p=L.pt(L.end+.5,0,1);return wl(p[0],-1.4,p[1])})();
+// The wall behind the last molars. u: 0 at the cheek to 1 at the throat opening. v: 0 at the lower jaw to 1 at the upper.
+const RAPHE=.85,HOLLOW=.73;
+function wall(u,v,side){const X=mix(LOWB.x,TOPB.x,v),out=X+1.45,inn=mix(1.5,1.35,v)-1.0*ss(.72,1,v),x=mix(out,inn,u),y=mix(LOWB.y,TOPB.y,v);
+ let z=mix(LOWB.z,TOPB.z,v)-.25*Math.sin(v*Math.PI)+.75*(1-ss(0,.42,u))**1.5+.2*bump(u,.47,.1)-.3*bump(u,HOLLOW,.085)*Math.sin(v*Math.PI)+.24*bump(u,RAPHE,.04)-.9*ss(.9,1,u);return[side*x,y,z]}
+/* ---------- nerves ---------- */
+const nerveV='varying vec2 q;varying vec3 n,e;void main(){q=uv;n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);e=-p.xyz;gl_Position=projectionMatrix*p;}';
+const nerveF='varying vec2 q;varying vec3 n,e;uniform float a,b,op;uniform vec3 c0,c1;void main(){float l=.55+.45*abs(dot(normalize(n),normalize(e)));float k=step(a,q.x)*step(q.x,b);float tip=k*smoothstep(b-.08,b,q.x)*step(b,.999);vec3 c=mix(c0,c1,k)*l+tip*.6;gl_FragColor=vec4(c,op);}';
+const nerves={};const fade={value:0};
+function nerve(id,pts,r=.055,kind){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal'),len=c.getLength(),m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(8,Math.ceil(len*9)),r,8),new THREE.ShaderMaterial({transparent:true,vertexShader:nerveV,fragmentShader:nerveF,uniforms:{a:{value:2},b:{value:0},op:fade,c0:{value:new THREE.Color('#ffc928')},c1:{value:new THREE.Color('#3154ff')}}}));
+ m.renderOrder=1;m.userData={c,len,kind};nerves[id]=m;scene.add(m);return m}
+const along=(id,p)=>{const {c}=nerves[id].userData;let b=0,m=1e9;for(let i=0;i<=120;i++){const d=c.getPointAt(i/120).distanceTo(p);if(d<m){m=d;b=i/120}}return b};
+function twigs(id,parent){apex[id].forEach((a,n)=>{const t=along(parent,a),p=nerves[parent].userData.c.getPointAt(t);nerve(id+'-'+n,[p,p.clone().lerp(a,.5).add(V(0,0,.05)),a],.028,'twig').userData.at=[parent,t]})}
+function setNerves(){const S=-1,ap=(q,i,up)=>{const v=V(0,0,0);apex['t'+q+i].forEach(a=>v.add(a));v.divideScalar(apex['t'+q+i].length);v.y+=up;return v};
+ const G=V(S*2.0,4.5,-3.3);
+ nerve('io',[G,V(S*2.05,3.75,-1.9),V(S*2.3,3.7,-.4),V(S*2.35,3.75,1.4),V(S*2.15,3.35,3.0),V(S*2.05,2.8,3.45)],.075);
+ nerve('psa',[V(S*2.12,3.72,-1.5),V(S*2.7,3.1,-1.55),V(S*3.02,2.45,-1.05),ap(1,8,.3),ap(1,7,.28),ap(1,6,.28)],.045);
+ nerve('msa',[V(S*2.33,3.72,.5),V(S*2.75,3.0,1.0),V(S*2.72,2.4,1.55),ap(1,5,.28),ap(1,4,.28)],.04);
+ nerve('asa',[V(S*2.32,3.68,1.9),V(S*2.2,2.95,2.7),ap(1,3,.22),ap(1,2,.35),ap(1,1,.3)],.042);
+ const g=GPF;nerve('gpn',[V(S*2.06,3.7,-1.75),V(S*g[0],2.6,g[2]-.35),V(S*g[0],g[1]+.32,g[2]),V(S*g[0],g[1]+.1,g[2]+.2),pal(S*(g[0]-.05),g[2]+1.0),pal(S*(g[0]-.25),g[2]+2.0),pal(S*(g[0]-.7),g[2]+2.75)],.045);
+ nerve('gp2',[pal(S*g[0],g[2]+.45),pal(S*(g[0]-.55),g[2]+1.1),pal(S*(g[0]-.95),g[2]+2)],.03);
+ nerve('npn',[V(S*.5,3.5,-1.3),V(S*.08,3.0,.8),V(S*.06,2.2,2.9),V(0,1.75,PAP-.1),pal(0,PAP-.08)],.04);
+ for(const s of[-1,1])nerve('np'+s,[pal(0,PAP-.08),pal(s*.55,PAP-.1),pal(s*1.25,PAP-.75)],.028);
+ const F=wl(S*FORAMEN[0]*.985,FORAMEN[1],FORAMEN[2]),lo=i=>{const v=ap(4,i,0);return v.add(V(0,-.3,0))},M=L.pt(MENT.s,.12),me=wl(M[0],-MENT.h,M[1]),mo=wl(S*(MF[0]+.03),-MF[1],MF[2]);
+ nerve('ian',[G,wl(S*2.9,3.6,-3.3),wl(S*3.12,2.0,-2.95),F,wl(S*3.5,-.4,-2.0),lo(8),lo(7),lo(6),lo(5),me],.075);
+ nerve('inc',[me,lo(4),lo(3),lo(2),lo(1)],.045);
+ const li=L.pt(MENT.s-.5,1.15),l2=L.pt(MENT.s-1.7,1.25);nerve('ment',[me,mo,wl(li[0],-1.42,li[1]),wl(l2[0],-1.3,l2[1])],.05);
+ const lp=(s,d,h)=>{const p=L.pt(s,d);return wl(p[0],-h,p[1])};nerve('ment2',[mo,lp(MENT.s-.3,.85,1.5),lp(MENT.s-.9,1.35,1.1)],.03);
+ nerve('ling',[V(S*2.02,4.2,-3.1),wl(S*2.6,3.2,-2.9),wl(S*2.72,1.6,-2.1),lp(L.end+.35,-.62,.45),lp(L.mid[6],-.75,.95),wl(S*1.35,-.75,1.7),wl(S*.85,-.35,2.7)],.055);
+ nerve('ling2',[lp(L.mid[6],-.75,.95),lp(L.mid[4],-.6,.75),lp(L.mid[1],-.55,.7)],.028);
+ nerve('lbn',[V(S*2.1,4.3,-3.0),wl(S*3.0,3.6,-2.2),wl(S*3.35,2.1,-.65),lp(L.end+.15,.72,.2),lp(L.mid[6],.62,.75),lp(L.mid[5],.58,.8)],.042);
+ [8,7,6].forEach(i=>twigs('t1'+i,'psa'));[5,4].forEach(i=>twigs('t1'+i,'msa'));[3,2,1].forEach(i=>twigs('t1'+i,'asa'));[8,7,6,5].forEach(i=>twigs('t4'+i,'ian'));[4,3,2,1].forEach(i=>twigs('t4'+i,'inc'))}
+const pal=(x,z,out=.06)=>{U.near(x,z,o);return V(x,vault(x,z)+out,z)};
+/* ---------- syringe ---------- */
+const syr=new THREE.Group();{const steel=new THREE.MeshStandardMaterial({color:0xc9ced2,metalness:.9,roughness:.25,envMapIntensity:1.3}),cyl=(r1,r2,a,b,m)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,b-a,24),m);c.rotation.x=Math.PI/2;c.position.z=(a+b)/2;syr.add(c);return c};
+ cyl(.026,.022,0,3.3,steel);cyl(.16,.09,3.0,3.55,new THREE.MeshStandardMaterial({color:0xf0a500,roughness:.5}));cyl(.3,.24,3.55,3.8,steel);
+ cyl(.27,.27,3.8,8.2,new THREE.MeshPhysicalMaterial({color:0xbfe6ff,roughness:.1,transparent:true,opacity:.45,clearcoat:1}));cyl(.2,.2,3.9,6.8,new THREE.MeshStandardMaterial({color:0x9fd4f5,roughness:.4}));cyl(.24,.24,6.8,7.1,new THREE.MeshStandardMaterial({color:0x333a40,roughness:.7}));
+ cyl(.08,.08,7.1,9.6,steel);cyl(.34,.34,8.2,8.5,steel);const w=new THREE.Mesh(new THREE.TorusGeometry(.62,.08,10,28),steel);w.rotation.y=0;w.position.z=8.45;w.scale.set(1.25,.55,1);syr.add(w);const t=new THREE.Mesh(new THREE.TorusGeometry(.42,.08,10,28),steel);t.position.z=10;t.rotation.y=Math.PI/2;syr.add(t);syr.visible=false;scene.add(syr)}
+const E=(J,s,d,h)=>{const p=J.pt(s,d);return J.k?wl(p[0],-h,p[1]):V(p[0],h,p[1])};
+const toward=(a,b)=>b.clone().sub(a).normalize();
+let SPOTS={};
+// Averages each point with its neighbours so the edge of a numb area is smooth.
+function soften(g,a){const ix=g.index.array;for(let n=0;n<3;n++){const s=a.slice(),c=new Float32Array(a.length).fill(1);for(let i=0;i<ix.length;i+=3){const x=ix[i],y=ix[i+1],z=ix[i+2],t=a[x]+a[y]+a[z];s[x]+=t;s[y]+=t;s[z]+=t;c[x]+=3;c[y]+=3;c[z]+=3}for(let i=0;i<a.length;i++)a[i]=s[i]/c[i]}return a}
+function setSpots(){
+ const m=U.mid,n=L.mid,fold=(J,s,lab,D=.42,H=1.55)=>{const e=E(J,s,.62,1.2),t=E(J,s,D,H);return{e,t,d:toward(t,e)}};
+ const low=(e,d)=>({e,dir:d.normalize(),t:e.clone().addScaledVector(d,-.38)});
+ // Cheek-side gum between two distances along the arch.
+ const out=(k,a,b)=>(K,x,h,z)=>K===k&&x<0&&o.d>0&&o.d<1.05&&o.s>a&&o.s<b?1:0;
+ const target=wl(-3.24,1.2,-2.62),pm=L.pt(n[3],0,1),across=wl(pm[0],1.35,pm[1]);
+ let best=1e9,uv=[.44,.5];for(let i=0;i<=60;i++)for(let j=0;j<=60;j++){const w=V(...wall(i/60,j/60,-1)),q=w.clone().sub(target),d=toward(target,across),r=q.sub(d.clone().multiplyScalar(q.dot(d))).length();if(r<best){best=r;uv=[i/60,j/60]}}
+ const ie=V(...wall(uv[0],uv[1],-1));
+ const raphe=V(...wall(RAPHE,.62,-1)),notch=V(...wall(.47,.5,-1));
+ const gpe=pal(-GPF[0]+.05,GPF[2]+.28,.0),npe=pal(-.2,PAP+.02,-.02),pe=E(U,U.edge[7]-.25,.68,1.2),lbe=E(L,L.end+.02,.56,.1);
+ const lowIn=(K,x,h,z)=>K===1&&x<0&&o.d<0?1:0;
+ const S={
+ ianb:{e:ie,t:target,view:[.36,-.08,11],wide:[-1.0,.04,23,V(-1.3,-1.5,-.1)],lab:[[raphe,'Fold (pterygomandibular raphe)'],[notch,'Coronoid notch: thumb rests here']],
+  
+  go:[['ian',null],['inc',0],['ment',0],['ment2',0],['ling',null],['ling2',0]],teeth:[1,2,3,4,5,6,7,8].map(i=>'t4'+i),
+  zone:(K,x,h,z)=>lowIn(K,x)||(K===1&&x<0&&o.s<L.edge[4]+.2)?1:0},
+ lb:{e:lbe,t:lbe.clone().add(V(.1,-.12,-.2)),dir:toward(lbe,E(L,n[3],2.1,-1.5)),view:[-.6,.4,10],wide:[-1.15,.12,15,V(-2,-1.6,.6)],lab:[[E(L,n[7],0,-.6),'Last lower molar'],[E(L,n[6],.62,1.2),'Fold']],
+  go:[['lbn',null]],teeth:[],zone:out(1,L.edge[5]-.1,9)},
+ mi:{...low(E(L,MENT.s,.62,1.2),V(-.62,.55,.56)),view:[-.95,.42,8],wide:[-.8,.05,15,V(-1.2,-2.4,2)],lab:[[E(L,MENT.s,.5,1.6),'Mental foramen, under here'],[E(L,n[4],0,-.7),'Second premolar']],
+  go:[['inc',0],['ment',0],['ment2',0]],extra:['t45-0'],teeth:['t43','t44','t45'],some:['t41','t42'],zone:out(1,-1,L.edge[5])},
+ li:{...low(E(L,L.edge[1],.62,1.2),V(-.12,.55,.83)),view:[-.12,.42,7.5],wide:[-.35,.1,11,V(-.4,-3.2,3)],lab:[[E(L,n[2],.62,1.2),'Fold of the lip']],go:[],extra:['t41-0','t42-0'],teeth:['t41','t42'],zone:out(1,-1,L.edge[2])},
+ ll:{e:E(L,L.edge[1],-.46,.62),t:E(L,L.edge[1],-.36,.85),dir:V(.1,.9,.32).normalize(),view:[.1,1.02,7],hide:'u',wide:[.05,1.0,10,V(0,-3,2.6)],lab:[[wl(0,-1.0,3.5),'Lingual frenum']],go:[['ling2',.72]],teeth:[],zone:(K,x)=>K===1&&x<0&&o.d<-.1&&o.d>-1&&o.s<L.edge[2]?1:0},
+ ui:{...fold(U,U.edge[1]-.15,''),view:[-.16,-.3,7.5],wide:[-.4,-.1,12,V(-.6,1,3)],lab:[[V(0,.75,5.1),'Labial frenum'],[E(U,m[1],.62,1.2),'Fold of the lip']],go:[],extra:['t11-0','t12-0'],teeth:['t11','t12'],zone:out(0,-1,U.edge[2])},
+ uc:{...fold(U,m[2],'',.42,1.7),view:[-.7,-.3,7.5],wide:[-.7,-.1,12,V(-1.4,1,2.5)],lab:[[E(U,m[2],.5,.6),'Bulge over the canine root']],go:[],extra:['t13-0'],teeth:['t13'],zone:out(0,U.edge[2],U.edge[3])},
+ up:{...fold(U,U.edge[4],''),view:[-1.05,-.3,7.5],wide:[-1.1,-.08,13,V(-1.8,1.2,1.6)],lab:[[E(U,m[4],0,-.7),'Second premolar'],[E(U,m[3],0,-.7),'First premolar']],go:[],extra:['t14-0','t14-1','t15-0','t16-0'],teeth:['t14','t15'],zone:out(0,U.edge[3],U.edge[5])},
+ um:{...fold(U,m[5],''),view:[-1.3,-.3,7.5],wide:[-1.25,-.08,13,V(-2,1.2,1)],lab:[[E(U,m[5],0,-.65),'First molar']],go:[],extra:['t16-0','t16-1','t16-2'],teeth:['t16'],zone:out(0,U.edge[5],U.edge[6])},
+ psa:{e:pe,t:pe.clone().add(V(.38,1.05,-1.1)),view:[-1.2,-.32,8],wide:[-1.45,-.05,15,V(-2,1.6,.2)],lab:[[E(U,m[6],0,-.65),'Second molar'],[E(U,U.edge[5]+.3,.62,1.2),'Fold of the cheek']],go:[['psa',null]],teeth:['t17','t18'],some:['t16'],zone:out(0,U.edge[5]+.4,9)},
+ gp:{e:gpe,t:gpe.clone().add(V(-.03,.28,-.1)),dir:V(.52,-.72,.62).normalize(),view:[.18,-.98,8],hide:'l',wide:[0,-1.05,13,V(-.3,.6,1.6)],lab:[[V(-GPF[0],GPF[1],GPF[2]),'Greater palatine foramen, under here'],[E(U,m[6],0,-.6),'Second molar']],go:[['gpn',null],['gp2',0]],teeth:[],zone:(K,x,h,z)=>K===0&&x<0&&o.d<-.12&&o.s>U.edge[3]&&z>-.4?1:0},
+ np:{e:npe,t:npe.clone().add(V(.1,.28,-.03)),dir:V(-.35,-.8,.1).normalize(),view:[-.05,-1.38,8.5],hide:'l',wide:[0,-1.05,12,V(0,.6,2)],lab:[[pal(0,PAP,-.1),'Incisive papilla']],go:[['npn',null],['np1',0],['np-1',0]],teeth:[],zone:(K,x,h,z)=>K===0&&o.d<-.12&&o.s<U.edge[3]&&z>2?1:0}};
+ for(const k in S)S[k].dir=S[k].dir||toward(S[k].t,S[k].e);S.ianb.dir=toward(target,ie);
+ SPOTS=S;
+ for(const k in S){const s=S[k];s.seq=[];const V0=4.2;let last=0;const start={};
+  for(const [id,f] of s.go){const u=nerves[id].userData,from=f==null?along(id,s.t):f;let t0=0;if(f===0){const p0=u.c.getPointAt(0);for(const q in start){const w=nerves[q].userData,t=along(q,p0);if(w.c.getPointAt(t).distanceTo(p0)<.12){t0=Math.max(start[q][0]+Math.max(0,t-start[q][1])*w.len/V0,t0)}}}
+   start[id]=[t0,from];const dur=(1-from)*u.len/V0;s.seq.push([id,from,t0,dur])}
+  for(const id in nerves){const u=nerves[id].userData;if(u.kind!=='twig'||!start[u.at[0]]||u.at[1]<start[u.at[0]][1])continue;if(k==='psa'&&id==='t16-0')continue;
+   const w=nerves[u.at[0]].userData,q=start[u.at[0]];s.seq.push([id,0,q[0]+(u.at[1]-q[1])*w.len/V0,.35])}
+  for(const id of s.extra||[])if(!s.seq.some(q=>q[0]===id))s.seq.push([id,0,.1,.5]);
+  s.total=Math.max(.8,...s.seq.map(q=>q[2]+q[3]))}}
+const UPN=/^(io|psa|msa|asa|gp|np|t1)/,FACES={front:[0,0,24,V(0,-1.75,1.2),''],side:[-1.1,-.02,23,V(-.4,-1.6,.6),''],upper:[0,-1.1,16.5,V(0,.5,1.9),'l'],lower:[0,.95,16.5,V(0,-3.2,1.5),'u']};
+const ringG=new THREE.RingGeometry(.1,.15,32),rings={},drops=[],flat=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,side:2,transparent:true,opacity:o,depthWrite:false});
+const marksEl=document.createElement('div');marksEl.id='nmarks';cv.after(marksEl);
+let ks=[],step=1,treat=[],picked=[],total=1,seqs=[],tw=null,run=null,bite=null,ghost=0,yaw=0,pit=0,dist=24,at=V(0,-1.75,1.2),dirty=true,queued=0,face='front',hide='',active=false;
+const wake=()=>{dirty=true;if(active&&!queued)queued=requestAnimationFrame(frame)};
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();wake()}
+function fly(y,p,d,a,now){const to=[y,p,d*Math.max(1,.98/cam.aspect),a.x,a.y,a.z];tw={from:[yaw,pit,dist,at.x,at.y,at.z],to,t0:performance.now(),ms:now||calm()?1:900};wake()}
+function showJaws(h){hide=h||'';upper.visible=hide!=='u';jaw.visible=hide!=='l';fauces.visible=hide!=='l'}
+const zonesOf=k=>{const s=SPOTS[k];return s.zones||(s.zones=soft.map(m=>{if(m.userData.K==null)return null;const p=m.geometry.attributes.position,a=new Float32Array(p.count),J=m.userData.K?L:U;for(let i=0;i<p.count;i++){const x=p.getX(i),h=m.userData.flip*p.getY(i),z=p.getZ(i);J.near(x,z,o);a[i]=m.userData.tongue?(k==='ianb'&&x<0&&z>0?1:0):s.zone(m.userData.K,x,h,z)}return soften(m.geometry,a)}))};
+function numbNow(t){ // t: seconds since the anaesthetic began to spread, or null for none
+ for(const id in nerves){nerves[id].material.uniforms.a.value=2;nerves[id].material.uniforms.b.value=0}
+ const blue={};glow.numb.value=0;
+ if(t!=null){for(const [id,from,t0,dur] of seqs){const u=nerves[id].material.uniforms;if(t<t0)continue;u.a.value=Math.min(u.a.value,from-.001);u.b.value=Math.max(u.b.value,t>=t0+dur?1.01:from+(1-from)*(t-t0)/dur)}
+  for(const k of ks){const s=SPOTS[k],tint=(id,f)=>{const q=s.seq.filter(q=>q[0].startsWith(id+'-')),t0=q.length?Math.max(...q.map(x=>x[2]+x[3])):.4;blue[id]=Math.max(blue[id]||0,ss(0,.35,t-t0)*f)};s.teeth.forEach(i=>tint(i,1));(s.some||[]).forEach(i=>tint(i,.42))}
+  glow.numb.value=ss(total*.3,total*.8+.2,t)}
+ for(const id in teeth){const b=treat.includes(id)?[1,.33,.03]:[1,1,1],e=blue[id]||0;teeth[id].children[0].material.color.setRGB(mix(b[0],.2,e),mix(b[1],.3,e),mix(b[2],1,e))}}
+function setGhost(g){ghost=g;gumM.userData.op.value=1-.82*g;const on=g>.01;if(gumM.transparent!==on){gumM.transparent=on;gumM.needsUpdate=true}pre.forEach(p=>p.visible=on);bones.forEach(b=>b.visible=on);boneM.opacity=.5*g;fade.value=g;for(const id in nerves)nerves[id].visible=on&&!(hide&&(hide==='u')===UPN.test(id))}
+const mode=()=>ks.length?'play':'pick';
+function still(){run=bite=null;syr.visible=false;drops.forEach(d=>d.visible=false);jaw.rotation.x=OPEN;fauces.scale.y=1;fauces.position.y=0}
+function play(list,stp,tr){still();ks=list;step=stp;treat=tr;const s=SPOTS[ks[0]],many=ks.length>1,z=ks.map(zonesOf);
+ soft.forEach((m,i)=>{const a=m.geometry.attributes.zone;a.array.fill(0);for(const q of z)if(q[i])for(let n=0;n<a.count;n++)if(q[i][n]>a.array[n])a.array[n]=q[i][n];a.needsUpdate=true});
+ seqs=ks.flatMap(k=>SPOTS[k].seq);total=Math.max(...ks.map(k=>SPOTS[k].total));const h=ks.map(k=>SPOTS[k].hide).find(Boolean);showJaws(h);numbNow(null);setGhost(step===1?0:ghost);
+ if(!many){syr.quaternion.setFromUnitVectors(V(0,0,1),s.dir);syr.visible=true}
+ fly(...step===1?s.view.concat(s.e):!many?s.wide:h==='l'?[-.5,-.85,17,V(-.6,.8,1.6)]:h==='u'?[-.3,.6,13,V(-.2,-3.2,2.4)]:s.wide);run={t0:performance.now()};wake()}
+function pick(on,tr){const back=mode()==='play';still();ks=[];picked=on;treat=tr;numbNow(null);setGhost(0);if(back)look(face);wake()}
+function look(f,now){face=f;const [y,p,d,a,h]=FACES[f];showJaws(h);setGhost(ghost);fly(y,p,d,a,now)}
+function tick(now){
+ if(bite){const t=(now-bite.t0)/1300;if(t>=1){const f=bite.after;still();dirty=true;f()}else if(t>0){const k=.12+.88*Math.abs(Math.cos(3*Math.PI*t));jaw.rotation.x=OPEN*k;fauces.scale.y=mix(.42,1,k);fauces.position.y=1.4*(1-fauces.scale.y)}dirty=true;return}
+ if(!run)return;const t=(now-run.t0)/1000*(calm()?50:1),s=SPOTS[ks[0]];
+ if(step===1){const e=ss(.7,1.7,t);syr.position.copy(s.e).addScaledVector(s.dir,(1-e)*1.4).lerp(s.t,ss(.6,1,e));if(t>1.8)run=null}
+ else{const gone=ss(1.9,2.7,t);syr.position.copy(s.t).addScaledVector(s.dir,gone*4);syr.visible=ks.length<2&&gone<1;setGhost(Math.max(ghost,ss(0,.8,t)));const r=ss(.7,1.5,t);
+  drops.forEach((d,i)=>{const k=ks[i];d.visible=!!k&&r>0;if(k){d.position.copy(SPOTS[k].t);d.scale.setScalar(.04+.36*r);d.material.opacity=.45*(1-.55*ss(1.6,2.6,t))}});
+  if(t>1.2)numbNow(t-1.2);if(t>2.4+total){numbNow(99);run=null}}
+ dirty=true}
+function frame(now){queued=0;if(!active)return;if(tw){const e=ss(0,1,(now-tw.t0)/tw.ms),v=tw.from.map((a,i)=>mix(a,tw.to[i],e));[yaw,pit,dist]=v;at.set(v[3],v[4],v[5]);if(now-tw.t0>=tw.ms)tw=null;dirty=true}tick(now);
+ if(dirty){dirty=false;cam.position.set(at.x+dist*Math.sin(yaw)*Math.cos(pit),at.y+dist*Math.sin(pit),at.z+dist*Math.cos(yaw)*Math.cos(pit));cam.lookAt(at);cam.updateMatrixWorld();
+  for(const k in rings){const r=rings[k],q=picked.includes(k),s=SPOTS[k];r.visible=!ks.length&&!bite&&s.jaw!==hide;r.quaternion.copy(cam.quaternion);r.position.copy(s.e).addScaledVector(s.dir,.1).addScaledVector(cam.position.clone().sub(s.e).normalize(),.45);r.scale.setScalar(q?1.6:1.3);r.children[1].visible=q;r.material.color.set(q?'#ff2f7d':'#fff')}
+  R.render(scene,cam);labels()}
+ if(tw||run||bite)wake()}
+function labels(){const w=stage.clientWidth,h=stage.clientHeight,out=[],ln=[],put=(p,t,c,i)=>{const v=p.clone().project(cam),x=(v.x+1)/2*w,y=(1-v.y)/2*h,right=i%2===0?x<w*.5:x>=w*.5,lx=cl(x+(right?34:-34),6,w-6),ly=cl(y+(c?46:-46-i*26),18,h-84);out.push([lx,ly,right,t,c]);ln.push(`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="${c?'#d81b60':'#fff'}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3.5" fill="${c?'#d81b60':'#fff'}"/>`)};
+ if(ks.length&&step===1){const s=SPOTS[ks[0]];s.lab.forEach(([p,t],i)=>put(p,t,0,i));put(s.e,'Needle goes in here',1,0)}
+ marksEl.innerHTML=ln.length?`<svg>${ln.join('')}</svg>`:'';const boxes=[];
+ for(const [x,y0,r,t,c] of out){const s=document.createElement('span');s.textContent=t;if(c)s.className='go';marksEl.append(s);const W=s.offsetWidth,H=s.offsetHeight,x0=cl(r?x:x-W,6,Math.max(6,w-W-6));let y=y0-H/2;for(let n=0;n<8&&boxes.some(b=>x0<b[0]+b[2]&&x0+W>b[0]&&y<b[1]+b[3]+3&&y+H+3>b[1]);n++)y+=c?H:-H*.8;y=Math.max(4,y);boxes.push([x0,y,W,H]);s.style.left=x0+'px';s.style.top=y+'px'}}
+const pts=new Map();let moved=0,gap=0,mid=null;
+const slide=(dx,dy)=>{const u=2*dist*Math.tan(15*Math.PI/180)/stage.clientHeight,m=cam.matrixWorld.elements;at.addScaledVector(V(m[0],m[1],m[2]),-dx*u).addScaledVector(V(m[4],m[5],m[6]),dy*u)};
+cv.onmousedown=e=>{if(e.button===1)e.preventDefault()};
+cv.onpointerdown=e=>{tw=null;cv.setPointerCapture(e.pointerId);if(!pts.size)moved=e.button===1?99:0;pts.set(e.pointerId,[e.clientX,e.clientY]);gap=0;mid=null};
+cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.hypot(dx,dy);
+ if(e.buttons&4){moved=99;slide(dx,dy)}else if(pts.size===1){if(moved>6){yaw-=dx*.008;pit=cl(pit+dy*.008,-1.45,1.45)}}
+ else{moved=99;const [a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(gap){dist=cl(dist*gap/g,4,45);slide(c[0]-mid[0],c[1]-mid[1])}gap=g;mid=c}wake()};
+cv.onpointerup=e=>{const one=pts.size===1;pts.delete(e.pointerId);gap=0;if(one&&moved<=6)tap(e.clientX,e.clientY)};cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();tw=null;dist=cl(dist*Math.exp(e.deltaY*.0012),4,45);wake()},{passive:false});
+cv.onkeydown=e=>{const k={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){yaw+=k[0];pit=cl(pit+k[1],-1.45,1.45)}else if(e.key==='+'||e.key==='=')dist=Math.max(4,dist/1.15);else if(e.key==='-')dist=Math.min(45,dist*1.15);else return;e.preventDefault();wake()};
+const caster=new THREE.Raycaster(),shown=m=>{for(;m;m=m.parent)if(!m.visible)return false;return true};
+// Only a ring that can be seen counts, so tapping a tooth never picks a ring hidden behind it.
+function tap(x,y){if(ks.length||bite)return;const r=cv.getBoundingClientRect(),near=[];for(const k in rings){if(!rings[k].visible)continue;const v=rings[k].position.clone().project(cam),d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y);if(d<28)near.push([d,k])}
+ const walls=[...soft,...Object.values(teeth).map(t=>t.children[0])].filter(shown);
+ for(const [,k] of near.sort((a,b)=>a[0]-b[0])){const to=rings[k].position.clone().sub(cam.position),far=to.length();caster.set(cam.position,to.normalize());const w=caster.intersectObjects(walls)[0];if(!w||w.distance>far-.03)return onPick(k)}}
+/* build */
+setTeeth(U,upper);setTeeth(L,lower);await breathe();
+const s_=.075,flipY=f=>(x,y,z)=>f(x,-y,z);
+const gu=await steps(nets(gumU,-4.9,4.9,-.45,1.85,-2.5,6.6,s_));skin(gu,upper,gumU,gumCol(U),1).userData.K=0;await breathe();
+const gl_=await steps(nets(flipY(gumL),-4.7,4.7,-1.85,.5,-2.4,6.4,s_));skin(gl_,lower,gumL,gumCol(L),-1).userData.K=1;await breathe();
+const tg=(u,v)=>{const p=u*Math.PI,t=v*Math.PI*2,z=1.05+2.2*Math.cos(p),w=1.62*Math.sin(p)**.7*(1-.14*Math.cos(p)),q=Math.sin(t);let y=-.75+(q>0?.75:.35)*q*Math.sin(p)**.7+.25*Math.sin(p*.9);const x=w*Math.cos(t);if(q>0)y-=.13*bump(x,0,.18)*Math.sin(p);return[x,y,z]};
+Object.assign(skin(grid(90,72,tg),lower,null,(x,h,z)=>mx(rgb('#c9696b'),rgb('#dd9a96'),ss(.3,1,-h+.55)*.8),-1).userData,{K:1,tongue:true});
+for(const sd of[-1,1]){const R0=rgb('#e2a39b'),D0=rgb('#a83f42');let i=0;skin(grid(70,50,(u,v)=>wall(u,v,sd)),fauces,null,()=>{const j=i%51,u=(i++/51|0)/70;let c=mx(MUC,SOFTP,.5);c=mx(c,D0,.7*bump(u,HOLLOW,.09)*Math.sin(Math.PI*j/50));c=mx(c,R0,.8*bump(u,RAPHE,.045));return mx(c,DEEP,ss(.85,1,u)*.6)},1)}
+skin(new THREE.SphereGeometry(1,24,18).scale(.22,.42,.2).translate(0,.72,-1.3),upper,null,()=>SOFTP,1);
+skin(grid(40,30,(t,v)=>{const e=wall(1,v*1.2-.2,1),q=t*2-1;return[e[0]*q,e[1],e[2]-1.7*Math.pow(1-q*q,.5)]}),fauces,null,()=>mx(DEEP,rgb('#2a0a0d'),.75),1);
+soft.forEach(m=>m.raycast=quickRay);await breathe();
+for(const [G,g] of[[upper,await steps(nets(boneU,-4,4,-.1,4,-1.8,5.4,.11))],[lower,await steps(nets(flipY(boneL),-5.4,5.4,-2.9,5.3,-5,5.4,.12))]]){const p=new THREE.Mesh(g,preM),m=new THREE.Mesh(g,boneM);p.renderOrder=2;m.renderOrder=3;p.visible=m.visible=false;bones.push(p,m);G.add(p,m)}
+scene.updateMatrixWorld(true);setNerves();await breathe();setSpots();
+for(let i=0;i<8;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),flat(0x4b78ff,.4));d.material.depthTest=false;d.renderOrder=8;d.visible=false;scene.add(d);drops.push(d)}
+for(const k in SPOTS){const r=new THREE.Mesh(ringG,flat(0xffffff)),e=new THREE.Mesh(new THREE.RingGeometry(.075,.18,32),flat(0x2b1238,.75)),c=new THREE.Mesh(new THREE.CircleGeometry(.075,20),flat(0xff2f7d));r.renderOrder=c.renderOrder=7;e.renderOrder=6;r.add(e,c);scene.add(r);rings[k]=r;SPOTS[k].jaw='ianb,lb,mi,li,ll'.split(',').includes(k)?'l':'u'}
+setGhost(0);new ResizeObserver(size).observe(stage);size();
+return{play,pick,look,show(on){active=on;cv.style.display=on?'':'none';marksEl.hidden=!on;if(on)wake();else{still();ks=[];tw=null}},
+ // Three quick bites, then carries on with whatever comes next.
+ bite(after){still();ks=[];picked=[];numbNow(null);setGhost(0);look('front');bite={t0:performance.now()+500,after};wake()},
+ get _(){return{rings,cam,SPOTS,cv,R,scene,tap,frame,skip(){if(tw)tw.t0-=1e5;if(run)run.t0-=1e5;if(bite)bite.t0-=1e5;frame(performance.now())},get ks(){return ks},get hide(){return hide},get ghost(){return ghost}}}}
+}
 
 /* ---------- tool drawings, each on a 64 by 64 grid ---------- */
 const ART=(()=>{
@@ -1062,7 +1338,7 @@ const TOPICS={
  trays:['All procedures','Set up each tray',()=>Object.keys(TRAYS).map(k=>({m:'tray',k})),'tray']};
 for(const k in TRAYS)TOPICS['tray-'+k]=[TRAYS[k][0],'One tray',()=>[{m:'tray',k}],'one'];
 const opsOf=(c='')=>Object.keys(OPS).filter(k=>k.startsWith(c)).map(k=>({m:'numb',k}));
-TOPICS.numb=['All operations','Tap the spots to numb',()=>opsOf(),'operation'];TOPICS.numbu=['Upper teeth','Tap the spots to numb',()=>opsOf('u'),'operation'];TOPICS.numbl=['Lower teeth','Tap the spots to numb',()=>opsOf('l'),'operation'];
+TOPICS.numb=['All operations','Tap where to inject',()=>opsOf(),'operation'];TOPICS.numbu=['Upper teeth','Tap where to inject',()=>opsOf('u'),'operation'];TOPICS.numbl=['Lower teeth','Tap where to inject',()=>opsOf('l'),'operation'];
 for(const k in OPS)TOPICS['numb-'+k]=[OPS[k][0],'One operation',()=>[{m:'numb',k}]];
 const GROUPS=[['Tooth',['tooth']],['Mouth',['mouth','soft','names','fdi']],['Skull',['skull','bones','muscles']],['Toolbox',['trays',...Object.keys(TRAYS).map(k=>'tray-'+k)]],['Numbing',['numb','numbu','numbl']],['Mixed',['all','gums','nerves','weak']]];
 let qlen=[10,20,999].includes(+store('dental-len'))?+store('dental-len'):999,auto=store('dental-auto')==='1',autoT=0,shown=0;
@@ -1078,8 +1354,8 @@ function ask(first){endParty();const q=Q.l[Q.i],back=Q.eye;Q.eye=null;Object.ass
  if(q.m==='tray'){const t=TRAYS[q.k];Q.tray={all:shuffle([...t[2],...shuffle([...t[3]]).slice(0,2),...t[4]]),on:[]}}
  if(first||room!==M){M=room;xray=Q.x=false;if(M==='mouth'){$('jaw').value=70;setJaw()}view()}
  else if(back)glide(back);
- if(q.m==='numb'&&$('jaw').value!=='100'){$('jaw').value=100;setJaw()}
- sync();if(q.m==='numb')see('front',first);$('scroll').scrollTop=0}
+ if(q.m==='numb'){nstep=1;Q.show='';see(q.k[0]==='u'?'upper':'lower',first)}
+ sync();$('scroll').scrollTop=0}
 function finish(){const max=Q.l.length*3,pc=Math.round(Q.score/max*100),key='dental-pts-'+Q.topic+'-'+Q.len;
  Q.pc=pc;Q.old=+(store(key)||0);if(!Q.retry&&pc>Q.old)store(key,pc);sync();$('scroll').scrollTop=0;if(M==='mouth'&&!calm())chomp(true);
  const el=$('total');if(calm()||!el)return;const t0=performance.now(),to=Q.score,step=t=>{const e=cl((t-t0)/1100,0,1);if(!el.isConnected)return;el.textContent=Math.round(to*(1-(1-e)**3));if(e<1)requestAnimationFrame(step)};requestAnimationFrame(step);
@@ -1108,8 +1384,8 @@ function quizPanel(){clearTimeout(autoT);const act=h=>{$('act').innerHTML=h;$('a
  :`<p class="soft">${M==='mouth'?'Left and right are the patient’s. Spin to reach hidden parts.':M==='skull'?'Muscles are on the patient’s left, nerves on the right. Try X-ray for deep parts.':'Tap a part to preview it, then submit.'}</p>`)
  +(Q.done?'':`<div class="row">${Q.pick?'<button id="qhide">Hide this</button>':''}<button id="show">Give up</button>${hidden.size?'<button id="qall">Show hidden</button>':''}<button id="quit">End quiz</button></div>`);
  const fast=auto&&Q.done&&Q.res[Q.i]>0;
- act(Q.done?`<button class="main${fast?' auto':''}" id="next">${Q.i+1<n?'Next':'See my score'}</button>`:Q.pick?`${Q.c.length>1?`<button id="near">Nearby ${Q.ci+1}/${Q.c.length}</button>`:''}<button class="main" id="submit">Submit</button>`:'<button class="main" disabled>Tap a part to pick it</button>');
- const next=()=>{clearTimeout(autoT);Q.i++;ask()};if(Q.done)shown=performance.now();if(fast)autoT=setTimeout(next,2500);
+ act(Q.done?`<button class="main${fast?isNumb()?' auto slow':' auto':''}" id="next">${Q.i+1<n?'Next':'See my score'}</button>`:Q.pick?`${Q.c.length>1?`<button id="near">Nearby ${Q.ci+1}/${Q.c.length}</button>`:''}<button class="main" id="submit">Submit</button>`:'<button class="main" disabled>Tap a part to pick it</button>');
+ const next=()=>{clearTimeout(autoT);Q.i++;ask()};if(Q.done)shown=performance.now();if(fast)autoT=setTimeout(next,isNumb()?8000:2500);
  on('next',()=>{if(performance.now()-shown>350)next()}); // ignore an accidental double tap on Submit
 on('show',()=>reveal('Here it is. No points this time.'));on('submit',()=>answer(Q.pick));on('quit',menu);
  on('near',()=>{Q.ci=(Q.ci+1)%Q.c.length;setPick()});
@@ -1186,7 +1462,7 @@ function hit(px,py){const r=cv.getBoundingClientRect();ray.setFromCamera({x:(px-
  let bone=null;for(const h of ray.intersectObjects(cur().meshes.filter(m=>m.visible&&m.parent.visible))){const u=h.object.userData;
   if(u.cap){const m=pick2(h.point.x,h.point.y);if(m&&!off(m))return{id:m,p:h.point.toArray()};continue}
   if(u.clip&&cutOn&&h.point.z>-.001)continue;const o={id:u.id,p:h.point.toArray()};if(xray&&kind(u.id)==='b'){bone=bone||o;continue}return o}return bone}
-function tap(x,y,fine){if(isNumb())return tapSpot(x,y);const h=hit(x,y);if(!Q)return choose(!h||h.id===sel?'':h.id);if(Q.setup||Q.done||Q.i>=Q.l.length||isTray())return;
+function tap(x,y,fine){const h=hit(x,y);if(!Q)return choose(!h||h.id===sel?'':h.id);if(Q.setup||Q.done||Q.i>=Q.l.length||isTray())return;
  const c=h?[h]:[];for(const r of fine?[2,4]:[6,12])for(let a=0;a<8;a++){const n=hit(x+r*Math.cos(a*.785),y+r*Math.sin(a*.785));if(n&&!c.some(q=>q.id===n.id))c.push(n)}
  if(!c.length)return Q.pick?unpick():0;Q.c=c;Q.ci=0;setPick()}
 
@@ -1206,13 +1482,13 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=cl(zoom*Math.exp(-e.delt
 cv.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){yaw+=k[0];pit=cl(pit+k[1],-1.45,1.45)}else if(e.key==='+'||e.key==='=')zoom=Math.min(6,zoom*1.15);else if(e.key==='-')zoom=Math.max(.6,zoom/1.15);else return;e.preventDefault();draw()};
 function tools(){const k=M==='skull';for(const i of['xray','lay-m','lay-n'])$(i).hidden=!k;$('xray').setAttribute('aria-pressed',xray);$('lay-m').setAttribute('aria-pressed',lay.m);$('lay-n').setAttribute('aria-pressed',lay.n)}
 $('xray').onclick=()=>{xray=!xray;tools();look()};for(const k of['m','n'])$('lay-'+k).onclick=()=>{lay[k]=!lay[k];tools();look()};
-function sync(){endParty();if(M==='skull'&&!skullDone)buildSkull();tools();const run=Q&&!Q.setup&&Q.i<Q.l.length,men=Q&&(!run||isTray());$('app').classList.toggle('menu',!!men);$('app').classList.toggle('shelf',shelf&&!Q);$('m-tools').setAttribute('aria-pressed',shelf);$('m-numb').setAttribute('aria-pressed',numb);for(const k in LOOKS3)$('see-'+k).hidden=!isNumb();$('reset').hidden=isNumb();if(!isNumb())unpose();$('find').placeholder=shelf?'Search tools':'Search parts';$('find').setAttribute('aria-label',$('find').placeholder);document.querySelector('.tools').hidden=!!men;$('m-tooth').parentNode.hidden=!!Q;for(const m in models){models[m].g.visible=m===M;$('m-'+m).setAttribute('aria-pressed',m===M&&!shelf&&!numb)}
- $('explore').setAttribute('aria-pressed',!Q);$('quiz').setAttribute('aria-pressed',!!Q);$('cut').hidden=M!=='tooth'||!!Q;$('cut').setAttribute('aria-pressed',cutOn);$('jawbox').hidden=M!=='mouth'||isNumb();look();panel()}
+function sync(){endParty();if(M==='skull'&&!skullDone)buildSkull();tools();const run=Q&&!Q.setup&&Q.i<Q.l.length,men=Q&&(!run||isTray());$('app').classList.toggle('menu',!!men);$('app').classList.toggle('shelf',shelf&&!Q);$('m-tools').setAttribute('aria-pressed',shelf);$('m-numb').setAttribute('aria-pressed',numb);$('reset').hidden=isNumb();$('find').placeholder=shelf?'Search tools':'Search parts';$('find').setAttribute('aria-label',$('find').placeholder);document.querySelector('.tools').hidden=!!men;$('m-tooth').parentNode.hidden=!!Q;for(const m in models){models[m].g.visible=m===M;$('m-'+m).setAttribute('aria-pressed',m===M&&!shelf&&!numb)}
+ $('explore').setAttribute('aria-pressed',!Q);$('quiz').setAttribute('aria-pressed',!!Q);$('cut').hidden=M!=='tooth'||!!Q;$('cut').setAttribute('aria-pressed',cutOn);$('jawbox').hidden=M!=='mouth'||isNumb();look();stageNumb();panel()}
 function go(m){if(m===M&&!shelf&&!numb)return;shelf=numb=false;M=m;sel='';xray=false;$('find').value='';hidden.clear();view();sync()}
 $('m-numb').onclick=()=>{if(!numb)openNumb()};
 $('m-tools').onclick=()=>{if(shelf)return;numb=false;shelf=true;job='';sel='';$('find').value='';sync();$('scroll').scrollTop=0};
 $('m-tooth').onclick=()=>go('tooth');$('m-mouth').onclick=()=>go('mouth');$('m-skull').onclick=()=>go('skull');
-$('explore').onclick=()=>{hush();Q=null;sel='';if(numb)openNumb();else sync()};for(const el of[$('scroll'),cv])el.addEventListener('pointerdown',()=>{const b=$('next');if(b&&b.classList.contains('auto')){clearTimeout(autoT);b.classList.remove('auto')}});
+$('explore').onclick=()=>{hush();Q=null;sel='';if(numb)openNumb();else sync()};for(const el of[$('scroll'),stage])el.addEventListener('pointerdown',()=>{const b=$('next');if(b&&b.classList.contains('auto')){clearTimeout(autoT);b.classList.remove('auto')}});
 $('quiz').onclick=()=>{if(!Q)menu()};
 $('cut').onclick=()=>{cutOn=!cutOn;sync()};$('jaw').oninput=()=>{endParty();setJaw()};$('reset').onclick=view;
 // Frames run only while something is moving, so an idle model costs nothing while a list scrolls.
