@@ -136,14 +136,14 @@ h1{font-size:22px;line-height:1.1;font-weight:800;margin:0;flex:1 1 200px}
 #msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
 .tools{position:absolute;left:16px;right:16px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
 .tools>*{pointer-events:auto}
-#nmarks{position:absolute;inset:0;pointer-events:none}#nmarks svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1px #0009)}#nmarks span{position:absolute;background:#ffffffee;color:#12323a;border-radius:7px;padding:3px 8px;font-size:13px;font-weight:600;white-space:nowrap}#nmarks .go{background:#d81b60;color:#fff}
+#looks{display:flex;gap:4px}@media(max-width:600px){.tools{gap:6px!important;left:10px!important;right:10px!important}.tools button{padding:8px 10px;font-size:14px}#jaw{width:84px}#jawbox{margin-right:40%;white-space:nowrap}}#nmarks{position:absolute;inset:0;pointer-events:none}#nmarks svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 1px #0009)}#nmarks span{position:absolute;background:#ffffffee;color:#12323a;border-radius:7px;padding:3px 8px;font-size:13px;font-weight:600;white-space:nowrap}#nmarks .go{background:#d81b60;color:#fff}
 .key{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px}.key i{display:inline-block;width:20px;height:7px;border-radius:4px;margin-right:6px;vertical-align:2px}
 .tag{position:absolute;left:0;top:0;pointer-events:none;background:#a3163c;color:#fff;font-weight:600;font-size:15px;line-height:1.2;padding:6px 10px;border-radius:8px;white-space:nowrap}
 #jawbox{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;font-size:15px}
 #jaw{width:110px;accent-color:var(--hot);height:44px}
 </style>
 <main id="stage"><p id="msg">Building the model…</p>
-<div id="rings" aria-hidden="true"></div><div class="tools"><button id="cut" aria-pressed="true">Cutaway</button><label id="jawbox" hidden>Open jaw <input id="jaw" type="range" min="0" max="100" value="60"></label><button id="xray" aria-pressed="false">X-ray</button><button id="lay-m" aria-pressed="true">Muscles</button><button id="lay-n" aria-pressed="true">Nerves</button><button id="numb-1" hidden>1. Where to inject</button><button id="numb-2" hidden>2. What goes numb</button><button id="see-front" hidden>Front</button><button id="see-side" hidden>Side</button><button id="see-upper" hidden>Upper</button><button id="see-lower" hidden>Lower</button><button id="reset">Reset</button></div></main>
+<div id="rings" aria-hidden="true"></div><div class="tools"><button id="cut" aria-pressed="true">Cutaway</button><label id="jawbox" hidden>Open jaw <input id="jaw" type="range" min="0" max="100" value="60"></label><button id="xray" aria-pressed="false">X-ray</button><button id="lay-m" aria-pressed="true">Muscles</button><button id="lay-n" aria-pressed="true">Nerves</button><button id="numb-1" hidden>1. Where to inject</button><button id="numb-2" hidden>2. What goes numb</button><button id="see-front" hidden>Front</button><button id="see-side" hidden>Side</button><button id="see-upper" hidden>Upper</button><button id="see-lower" hidden>Lower</button><button id="reset">Reset</button><div id="looks" role="group" aria-label="Mouth look" hidden><button id="look-real">Realistic</button><button id="look-flat">Diagram</button></div></div></main>
 <style>
 #panel{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 #scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);contain:content;padding:14px 16px 16px}
@@ -754,15 +754,15 @@ function panel(){
  const P=cur().P;$('find').hidden=!!Q;$('chips').hidden=!!Q||shelf||numb;if(numb)$('find').hidden=true;$('act').hidden=true;clearTimeout(autoT);
  $('shelf').hidden=!(shelf||numb)||!!Q;if(Q)return quizPanel();if(shelf)return shelfPanel();if(numb)return numbTab();
  const p=P[sel];
- $('info').innerHTML=p?`<h2>${sw(p[1])}${p[0]}</h2><p>${p[2]}</p><p>${p[3]}</p><div class="row"><button id="hide">${hidden.has(sel)?'Show':'Hide'} this part</button>${hidden.size?'<button id="all">Show all</button>':''}<button id="clear">Clear</button></div>`
- :`<h2>${M==='tooth'?'Inside a lower molar':M==='mouth'?'The adult mouth':'Skull, jaws and nerves'}</h2><p>Drag to spin, pinch to zoom, and tap any coloured part to learn about it.</p><p class="soft">${M==='skull'?'Muscles and glands are on the patient’s left, nerves and vessels on the right. Turn on X-ray to see through bone. Simplified shapes and positions.':M==='tooth'?'Simplified study model. Thin layers are drawn thicker so you can tap them.':'Left and right mean the patient’s, so they are mirrored when you face the mouth. Simplified shapes.'}</p>${hidden.size?'<div class="row"><button id="all">Show all</button></div>':''}`;
+ $('info').innerHTML=p?`<h2>${sw(p[1])}${p[0]}</h2><p>${p[2]}</p><p>${p[3]}</p><div class="row">${isReal()?'':`<button id="hide">${hidden.has(sel)?'Show':'Hide'} this part</button>`}${hidden.size?'<button id="all">Show all</button>':''}<button id="clear">Clear</button></div>`
+ :`<h2>${M==='tooth'?'Inside a lower molar':M==='mouth'?'The adult mouth':'Skull, jaws and nerves'}</h2><p>Drag to spin, pinch to zoom, and tap any ${isReal()?'':'coloured '}part to learn about it.</p><p class="soft">${M==='skull'?'Muscles and glands are on the patient’s left, nerves and vessels on the right. Turn on X-ray to see through bone. Simplified shapes and positions.':M==='tooth'?'Simplified study model. Thin layers are drawn thicker so you can tap them.':'Left and right mean the patient’s, so they are mirrored when you face the mouth. Simplified shapes.'}</p>${hidden.size?'<div class="row"><button id="all">Show all</button></div>':''}`;
  $('chips').innerHTML=Object.keys(P).filter(k=>P[k][0].toLowerCase().includes($('find').value.trim().toLowerCase())).map(k=>`<button data-k="${k}" class="${hidden.has(k)?'off':''}" aria-pressed="${k===sel}">${sw(P[k][1])}${P[k][0]}</button>`).join('');
  if($('hide'))$('hide').onclick=()=>{hidden.has(sel)?hidden.delete(sel):hidden.add(sel);if(hidden.has(sel))sel='';look();panel()};
  if($('all'))$('all').onclick=()=>{hidden.clear();look();panel()};
  if($('clear'))$('clear').onclick=()=>choose('')}
 $('find').oninput=()=>panel();
-function choose(id){sel=id;if(id&&M==='skull'){lay[kind(id)]=true;if(DEEP.has(id))xray=true;tools()}look();panel();$('scroll').scrollTop=0}
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){hidden.delete(b.dataset.k);choose(b.dataset.k)}};
+function choose(id){sel=id;if(id&&M==='skull'){lay[kind(id)]=true;if(DEEP.has(id))xray=true;tools()}look();if(M==='mouth'&&real)stageNumb();panel();$('scroll').scrollTop=0}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){hidden.delete(b.dataset.k);choose(b.dataset.k);if(isReal()&&NM)NM.showPart(b.dataset.k)}};
 
 /* ---------- toolbox ---------- */
 const TOOLS={
@@ -893,31 +893,42 @@ const OPS={
  l6ext:['Extraction, lower first molar','Tooth 46 is coming out.',['t46'],[['ianb'],['lb']],[],'The inferior alveolar block misses the cheek-side gum of the molars, so the long buccal is added.'],
  l8ext:['Extraction, lower wisdom tooth','Tooth 48 is coming out.',['t48'],[['ianb'],['lb']],[],'Warn the patient not to bite their numb lip, cheek or tongue afterwards.'],
  lscale:['Deep clean, lower right side','Scaling under the gum from tooth 41 to 48.',['t41','t42','t43','t44','t45','t46','t47','t48'],[['ianb'],['lb']],['mi','li','ll'],'Two injections cover almost the whole lower side.']};
-let numb=false,site='',nstep=1,face='front',NM=null,nmWait=null;
+// plan is the operation open in Explore, and planShow what is on screen for it: '' for its rings, 'all' for everything it numbs, or one injection.
+let numb=false,site='',plan='',planShow='',nstep=1,face='front',NM=null,nmWait=null;
 const isNumb=()=>Q?!!(Q.l&&Q.l[Q.i]&&Q.l[Q.i].m==='numb'):numb;
 const allowed=op=>[...op[3].flat(),...op[4]];
 // For each injection needed, the ones the player chose, or the usual one if they missed it.
 const numbUsed=()=>OPS[Q.l[Q.i].k][3].flatMap(g=>{const got=g.filter(x=>Q.spots.includes(x));return got.length?got:[g[0]]});
 // Makes the 3D view match the quiz or the injection that is open.
-function stageNumb(){const on=isNumb();cv.style.display=on?'none':'';
- if(!NM){if(live)msg.hidden=!on;if(on&&!nmWait){msg.textContent='Building the mouth…';nmWait=makeNumb(pickSpot).then(m=>{NM=m;msg.hidden=true;NM.look(face,true);stageNumb()},()=>{msg.textContent='The 3D mouth could not start. Try closing other tabs and reloading.'})}}
- else{NM.show(on);if(on){const q=Q&&Q.l[Q.i];
-  if(q&&Q.done){const u=numbUsed();NM.play(Q.show?[Q.show]:nstep===1?[u[0]]:u,nstep,OPS[q.k][2])}else if(q)NM.pick(Q.spots,OPS[q.k][2]);else if(site)NM.play([site],nstep,[]);else NM.pick([],[])}}
+let real=false;const isReal=()=>M==='mouth'&&!Q&&!numb&&!shelf&&real;
+const planUsed=()=>OPS[plan][3].map(g=>g[0]);
+function openPlan(k){plan=k;planShow='';site='';nstep=1;see(k[0]==='u'?'upper':'lower');stageNumb();panel();$('scroll').scrollTop=0}
+function showPlan(w){planShow=w;nstep=w==='all'?2:1;stageNumb();if(!w)see(plan[0]==='u'?'upper':'lower');panel()}
+function stageNumb(){const on=isNumb()||isReal();cv.style.display=on?'none':'';$('rings').style.display=on?'none':'';
+ if(!NM){if(live)msg.hidden=!on;if(on&&!nmWait){msg.textContent='Building the mouth…';nmWait=makeNumb(pickSpot,id=>choose(id===sel?'':id)).then(m=>{NM=m;msg.hidden=true;NM.look(face,true);stageNumb()},()=>{msg.textContent='The 3D mouth could not start. Try closing other tabs and reloading.'})}}
+ else{NM.show(on);if(isReal())NM.mouth(sel,$('jaw').value/100);else if(on){const q=Q&&Q.l[Q.i];
+  if(q&&Q.done){const u=numbUsed();NM.play(Q.show?[Q.show]:nstep===1?[u[0]]:u,nstep,OPS[q.k][2])}else if(q)NM.pick(Q.spots,OPS[q.k][2]);else if(plan){const u=planUsed(),t=OPS[plan][2];if(!planShow)NM.pick(u,t,true);else if(planShow==='all')NM.play(u,2,t);else NM.play([planShow],nstep,t)}else if(site)NM.play([site],nstep,[]);else NM.pick([],[])}}
  numbBar()}
-function numbBar(){const on=isNumb(),play=on&&!!(Q?Q.done:site);for(const f of VIEWS){$('see-'+f).hidden=!on||play;$('see-'+f).setAttribute('aria-pressed',f===face)}for(const n of[1,2]){$('numb-'+n).hidden=!play;$('numb-'+n).setAttribute('aria-pressed',n===nstep)}}
-function pickSpot(id){if(Q){Q.spots=Q.spots.includes(id)?Q.spots.filter(x=>x!==id):[...Q.spots,id];Q.note=''}else{site=site===id?'':id;nstep=1;$('scroll').scrollTop=0}stageNumb();panel()}
+function numbBar(){const on=isNumb(),play=on&&!!(Q?Q.done:plan?planShow&&planShow!=='all':site);for(const f of VIEWS){$('see-'+f).hidden=!on||play||!Q&&!!planShow;$('see-'+f).setAttribute('aria-pressed',f===face)}for(const n of[1,2]){$('numb-'+n).hidden=!play;$('numb-'+n).setAttribute('aria-pressed',n===nstep)}}
+function pickSpot(id){if(Q){Q.spots=Q.spots.includes(id)?Q.spots.filter(x=>x!==id):[...Q.spots,id];Q.note=''}else if(plan&&planUsed().includes(id))return showPlan(id);else{plan=planShow='';site=site===id?'':id;nstep=1;$('scroll').scrollTop=0}stageNumb();panel()}
 const VIEWS=['front','side','upper','lower'];
 function see(f,now){face=f;if(NM)NM.look(f,now);numbBar()}
 for(const f of VIEWS)$('see-'+f).onclick=()=>see(f);
 for(const n of[1,2])$('numb-'+n).onclick=()=>{nstep=n;stageNumb()};
-function openNumb(){numb=true;shelf=false;site='';sel='';nstep=1;M='mouth';xray=false;hidden.clear();view();see('front',true);sync();$('scroll').scrollTop=0}
+function openNumb(){numb=true;shelf=false;site=plan=planShow='';sel='';nstep=1;M='mouth';xray=false;hidden.clear();view();see('front',true);sync();$('scroll').scrollTop=0}
 const numbKey='<p class="key"><span><i style="background:#ffc928"></i>Working nerve</span><span><i style="background:#3154ff"></i>Numb</span><span><i style="background:#a9b6f5"></i>Often, not always</span></p>';
+function planTab(){const [name,scene,,need,,tip]=OPS[plan],one=SITES[planShow],btn=(k,t)=>`<button data-w="${k}" aria-pressed="${k===planShow}">${t}</button>`;
+ $('info').innerHTML=`<h2>${name}</h2><p>${scene} ${need.length>1?`It needs ${need.length} injections, at the pink rings.`:'It needs one injection, at the pink ring.'} Tap ${need.length>1?'one':'it'} to see where the needle goes.</p><div class="row">${btn('','Show the rings')}${need.map((g,i)=>btn(g[0],(need.length>1?i+1+'. ':'')+SITES[g[0]][0])).join('')}${btn('all','What goes numb')}</div>`
+  +(one?`<h3>Where it goes in</h3><p>${one[2]}</p><h3>Direction</h3><p>${one[3]}</p><h3>Depth</h3><p>${one[4]}</p><h3>What goes numb</h3><p>${one[1]}</p>`
+   :need.map(g=>`<h3>${g.map(k=>SITES[k][0]).join(', or ')}</h3><p>${SITES[g[0]][1]}</p>`).join(''))+(planShow?numbKey:'')+`<h3>Why</h3><p>${tip}</p><div class="row"><button id="clear">All operations</button></div>`;
+ $('shelf').innerHTML='';$('info').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>showPlan(b.dataset.w));$('clear').onclick=()=>{plan=planShow='';see('front');stageNumb();panel();$('scroll').scrollTop=0}}
 function numbTab(){const s=SITES[site],card=k=>`<button data-op="${k}">${OPS[k][0]}</button>`,ops=c=>Object.keys(OPS).filter(k=>k[0]===c).map(card).join('');
+ if(plan)return planTab();
  $('info').innerHTML=s?`<h2>${s[0]}</h2><h3>What goes numb</h3><p>${s[1]}</p>${numbKey}<h3>Where it goes in</h3><p>${s[2]}</p><h3>Direction</h3><p>${s[3]}</p><h3>Depth</h3><p>${s[4]}</p><div class="row"><button id="clear">All injections</button></div>`
- :'<h2>Numbing</h2><p>Pick an operation, then tap the rings that need an injection. Or tap any ring to see how it is given and what it numbs.</p><p class="soft">Study aid only. The clinician chooses the technique and gives the injection. Shapes, angles and depths are approximate, shown on the patient’s right.</p>';
+ :'<h2>Numbing</h2><p>Pick an operation to see which injections it needs. Or tap any ring to see how it is given and what it numbs. To test yourself, go to Quiz.</p><p class="soft">Study aid only. The clinician chooses the technique and gives the injection. Shapes, angles and depths are approximate, shown on the patient’s right.</p>';
  $('shelf').innerHTML=`<h4>Upper teeth</h4><div class="topics">${ops('u')}</div><h4>Lower teeth</h4><div class="topics">${ops('l')}</div><h4>All injections</h4><div class="row">${Object.keys(SITES).map(k=>`<button data-s="${k}" aria-pressed="${k===site}">${SITES[k][0]}</button>`).join('')}</div>`;
  if($('clear'))$('clear').onclick=()=>pickSpot(site);
- $('shelf').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>startQuiz('numb-'+b.dataset.op));
+ $('shelf').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>openPlan(b.dataset.op));
  $('shelf').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{pickSpot(b.dataset.s);$('scroll').scrollTop=0})}
 function checkSpots(){const q=Q.l[Q.i],op=OPS[q.k],miss=op[3].filter(g=>!g.some(x=>Q.spots.includes(x))).length,bad=Q.spots.filter(x=>!allowed(op).includes(x));
  if(!miss&&!bad.length){const pts=3-Q.tries,b=stage.getBoundingClientRect();credit(q,pts);nstep=2;Q.show='';endTray();celebrate(pts,b.left+b.width/2,b.top+b.height/2);if(NM&&pts===3&&COMBOS.includes(Q.streak)&&!calm()){numbBar();const now=Q;NM.bite(()=>{if(Q===now&&Q.done&&isNumb())stageNumb()})}else stageNumb();return}
@@ -940,7 +951,7 @@ function leave(){if(!Q.topic.startsWith('numb-'))return menu();hush();Q=null;ope
 
 /* ---------- realistic mouth for numbing ---------- */
 // Built the first time Numbing opens, with its own scene, so the rest of the site loads as fast as before.
-async function makeNumb(onPick){
+async function makeNumb(onPick,onPart){
 const mix=(a,b,t)=>a+(b-a)*t,bump=(v,c,w)=>Math.exp(-(((v-c)/w)**2));
 const R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'}),cv=R.domElement;
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.02;stage.prepend(cv);
@@ -1015,16 +1026,16 @@ const OPEN=.43,HINGE=V(0,3.2,-4.2),upper=new THREE.Group(),lower=new THREE.Group
 jaw.position.copy(HINGE);jaw.rotation.x=OPEN;lower.position.set(0,-1.8,0).sub(HINGE);jaw.add(lower);scene.add(upper,jaw,fauces);jaw.updateMatrixWorld(true);
 const wl=(x,y,z)=>lower.localToWorld(V(x,y,z)),inL=v=>lower.worldToLocal(v.clone());
 /* ---------- materials ---------- */
-const glow={numb:{value:0}},NUMB=new THREE.Color('#3f5bff').convertSRGBToLinear();
+const NUMB=new THREE.Color('#3f5bff').convertSRGBToLinear(),PICKED=new THREE.Color('#ffb400').convertSRGBToLinear(),glow={numb:{value:0},tint:{value:NUMB}};
 function wet(opts){const m=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.46,metalness:0,clearcoat:.55,clearcoatRoughness:.24,envMapIntensity:.55,side:2,...opts});
- m.userData.op={value:1};m.onBeforeCompile=s=>{s.uniforms.numb=glow.numb;s.uniforms.op=m.userData.op;
+ m.userData.op={value:1};m.onBeforeCompile=s=>{s.uniforms.numb=glow.numb;s.uniforms.tint=glow.tint;s.uniforms.op=m.userData.op;
   s.vertexShader='attribute float zone;varying float vZ;varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvZ=zone;vP=position;');
-  s.fragmentShader=`varying float vZ;varying vec3 vP;uniform float numb,op;
+  s.fragmentShader=`varying float vZ;varying vec3 vP;uniform float numb,op;uniform vec3 tint;
 float hs(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float n1=ns(vP*3.),vein=abs(ns(vP*vec3(5.,2.2,5.)+n1*2.)-.5);diffuseColor.rgb*=.93+.14*n1;diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.86,.6,.6),diffuseColor.rgb,smoothstep(0.,.05,vein)*.14+.86);
- float zz=smoothstep(.35,.65,vZ)*numb;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${NUMB.r},${NUMB.g},${NUMB.b}),zz*.72);
+ float zz=smoothstep(.35,.65,vZ)*numb;diffuseColor.rgb=mix(diffuseColor.rgb,tint,zz*.72);
  float fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.);diffuseColor.a=op>.99?1.:clamp(mix(op+fr*.3,.5,zz),0.,1.);`)
   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n vec3 q=vP*15.;normal=normalize(normal+.1*(vec3(ns(q),ns(q+7.),ns(q+13.))-.5));')};return m}
 const gumM=wet({}),boneM=new THREE.MeshStandardMaterial({color:new THREE.Color('#ead9b8').convertSRGBToLinear(),roughness:.8,transparent:true,opacity:0,envMapIntensity:.4,side:0});
@@ -1086,7 +1097,7 @@ function backCol(x,y,z){back(x,y,z);const {c,dep,u,v}=throat,r=foldU(v),ax=Math.
 /* ---------- nerves ---------- */
 const nerveV='varying vec2 q;varying vec3 n,e;void main(){q=uv;n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);e=-p.xyz;gl_Position=projectionMatrix*p;}';
 const nerveF='varying vec2 q;varying vec3 n,e;uniform float a,b,op;uniform vec3 c0,c1;void main(){float l=.55+.45*abs(dot(normalize(n),normalize(e)));float k=step(a,q.x)*step(q.x,b);float tip=k*smoothstep(b-.08,b,q.x)*step(b,.999);vec3 c=mix(c0,c1,k)*l+tip*.6;gl_FragColor=vec4(c,op);}';
-const nerves={};const fade={value:0};
+const nerves={},twins={};const fade={value:0};
 function nerve(id,pts,r=.055,kind){const c=new THREE.CatmullRomCurve3(pts,false,'centripetal'),len=c.getLength(),m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(8,Math.ceil(len*9)),r,8),new THREE.ShaderMaterial({transparent:true,vertexShader:nerveV,fragmentShader:nerveF,uniforms:{a:{value:2},b:{value:0},op:fade,c0:{value:new THREE.Color('#ffc928')},c1:{value:new THREE.Color('#3154ff')}}}));
  m.renderOrder=1;m.userData={c,len,kind};nerves[id]=m;scene.add(m);return m}
 const along=(id,p)=>{const {c}=nerves[id].userData;let b=0,m=1e9;for(let i=0;i<=120;i++){const d=c.getPointAt(i/120).distanceTo(p);if(d<m){m=d;b=i/120}}return b};
@@ -1109,7 +1120,9 @@ function setNerves(){const S=-1,ap=(q,i,up)=>{const v=V(0,0,0);apex['t'+q+i].for
  nerve('ling',[V(S*2.02,4.2,-3.1),wl(S*2.6,3.2,-2.9),wl(S*2.72,1.6,-2.1),lp(L.end+.35,-.62,.45),lp(L.mid[6],-.75,.95),wl(S*1.35,-.75,1.7),wl(S*.85,-.35,2.7)],.055);
  nerve('ling2',[lp(L.mid[6],-.75,.95),lp(L.mid[4],-.6,.75),lp(L.mid[1],-.55,.7)],.028);
  nerve('lbn',[V(S*2.1,4.3,-3.0),wl(S*3.0,3.6,-2.2),wl(S*3.35,2.1,-.65),lp(L.end+.15,.72,.2),lp(L.mid[6],.62,.75),lp(L.mid[5],.58,.8)],.042);
- [8,7,6].forEach(i=>twigs('t1'+i,'psa'));[5,4].forEach(i=>twigs('t1'+i,'msa'));[3,2,1].forEach(i=>twigs('t1'+i,'asa'));[8,7,6,5].forEach(i=>twigs('t4'+i,'ian'));[4,3,2,1].forEach(i=>twigs('t4'+i,'inc'))}
+ [8,7,6].forEach(i=>twigs('t1'+i,'psa'));[5,4].forEach(i=>twigs('t1'+i,'msa'));[3,2,1].forEach(i=>twigs('t1'+i,'asa'));[8,7,6,5].forEach(i=>twigs('t4'+i,'ian'));[4,3,2,1].forEach(i=>twigs('t4'+i,'inc'));
+ // The patient's left side. It always shows as working, because every injection here is on the right. The palate branches np1 and np-1 already cover both sides.
+ for(const id in nerves){if(/^np-?1$/.test(id))continue;const t=nerves[id].material.clone();t.uniforms.op=fade;const m=new THREE.Mesh(nerves[id].geometry,t);m.scale.x=-1;m.renderOrder=1;scene.add(m);twins[id]=m}}
 const pal=(x,z,out=.06)=>{U.near(x,z,o);return V(x,vault(x,z)+out,z)};
 /* ---------- syringe ---------- */
 const syr=new THREE.Group();{const steel=new THREE.MeshStandardMaterial({color:0xc9ced2,metalness:.9,roughness:.25,envMapIntensity:1.3}),cyl=(r1,r2,a,b,m)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,b-a,24),m);c.rotation.x=Math.PI/2;c.position.z=(a+b)/2;syr.add(c);return c};
@@ -1175,19 +1188,45 @@ function numbNow(t){ // t: seconds since the anaesthetic began to spread, or nul
   for(const k of ks){const s=SPOTS[k],tint=(id,f)=>{const q=s.seq.filter(q=>q[0].startsWith(id+'-')),t0=q.length?Math.max(...q.map(x=>x[2]+x[3])):.4;blue[id]=Math.max(blue[id]||0,ss(0,.35,t-t0)*f)};s.teeth.forEach(i=>tint(i,1));(s.some||[]).forEach(i=>tint(i,.42))}
   glow.numb.value=ss(total*.3,total*.8+.2,t)}
  for(const id in teeth){const b=treat.includes(id)?[1,.33,.03]:[1,1,1],e=blue[id]||0;teeth[id].children[0].material.color.setRGB(mix(b[0],.2,e),mix(b[1],.3,e),mix(b[2],1,e))}}
-function setGhost(g){ghost=g;gumM.userData.op.value=1-.82*g;const on=g>.01;if(gumM.transparent!==on){gumM.transparent=on;gumM.needsUpdate=true}pre.forEach(p=>p.visible=on);bones.forEach(b=>b.visible=on);boneM.opacity=.5*g;fade.value=g;for(const id in nerves)nerves[id].visible=on&&!(hide&&(hide==='u')===UPN.test(id))}
+function setGhost(g){ghost=g;gumM.userData.op.value=1-.82*g;const on=g>.01;if(gumM.transparent!==on){gumM.transparent=on;gumM.needsUpdate=true}pre.forEach(p=>p.visible=on);bones.forEach(b=>b.visible=on);boneM.opacity=.5*g;fade.value=g;for(const id in nerves){const v=on&&!(hide&&(hide==='u')===UPN.test(id));nerves[id].visible=v;if(twins[id])twins[id].visible=v}}
 const mode=()=>ks.length?'play':'pick';
 // Turns the jaw and slants the back of the mouth with it, so the two stay joined.
 fauces.matrixAutoUpdate=false;
 function swing(a){jaw.rotation.x=a;const t=a-OPEN,y=LOWB.y-HINGE.y,z=LOWB.z-HINGE.z,ny=y*Math.cos(t)-z*Math.sin(t)+HINGE.y,nz=y*Math.sin(t)+z*Math.cos(t)+HINGE.z,l=LOWB.y-TOPB.y,s=(ny-TOPB.y)/l,k=(nz-LOWB.z)/l;
  fauces.matrix.set(1,0,0,0, 0,s,0,TOPB.y*(1-s), 0,k,1,-k*TOPB.y, 0,0,0,1);fauces.matrixWorldNeedsUpdate=true}
-function still(){run=bite=null;syr.visible=false;drops.forEach(d=>d.visible=false);swing(OPEN)}
-function play(list,stp,tr){still();ks=list;step=stp;treat=tr;const s=SPOTS[ks[0]],many=ks.length>1,z=ks.map(zonesOf);
+let mouthOn=false,rest=OPEN;
+const leaveMouth=()=>{mouthOn=false;rest=OPEN;glow.tint.value=NUMB};
+// Which named part of the Mouth tab a point on the soft tissue belongs to, or '' where the diagram has no such part.
+function partAt(m,x,h,z){const ax=Math.abs(x),k=m.userData;
+ if(k.tongue){const top=h<.72,v=z-(-.25+.5*ax);if(!top)return'tongue';if(Math.abs(v)<.13&&ax<1.15)return'vall';if(v<0)return'troot';return z>2.45?'ttip':ax<.17?'sulc':'tongue'}
+ if(k.K==null){back(x,h,z);const {c,dep}=throat;if(ax<.27&&h<.22&&h>-.75&&dep>.55&&dep<1.3)return'uvula';if(h>.3&&ax<2.1&&z>-3.2)return'soft';if(c>.4)return'';
+  if(Math.hypot((ax-1.6)/.42,(h+1.35)/.76,(dep-.62)/.36)<1.08)return'tonsil';if(dep>.95&&dep<1.45&&ax>.7)return'ppa';return dep<.4&&c<.38&&ax<1.95?'pga':''}
+ const J=k.K?L:U;J.near(x,z,o);const {s,d}=o;
+ if(d>1.0)return'';if(d>.32&&ax<.2&&h>.55)return k.K?'llf':'ulf';
+ if(k.K){if(s>L.end-.02&&Math.abs(d)<.55&&h<.75)return'pad';if(d>-.62&&(d>0||h<.95))return'lgum';if(Math.hypot(ax-.22,z-3.2)<.2)return'carun';return ax<.12&&z>2.9?'lingf':'floor'}
+ if(s>U.end+.02&&d>-.6)return'tuber';if(d>-.62)return Math.hypot(x/.21,(z-PAP)/.34)<1?'incp':'ugum';if(z<-.35)return'soft';
+ if(Math.hypot(x/.21,(z-PAP)/.34)<1)return'incp';if(ax<.1&&z<3.4)return'raphe';return z>2.05&&z<3.65&&ax<1.75?'rugae':'hard'}
+function mouth(id,k){if(!mouthOn){still();ks=[];picked=[];treat=[];mouthOn=true;setGhost(0);look('front',true)}
+ if(!id&&hide)look('front');rest=OPEN*k;swing(rest);numbNow(null);glow.tint.value=PICKED;
+ for(const t in teeth)if(t===id)teeth[t].children[0].material.color.setRGB(1,.55,.06);
+ if(id&&!teeth[id]){for(const m of soft){const a=m.geometry.attributes.zone,p=m.geometry.attributes.position,q=new Float32Array(p.count);
+   for(let i=0;i<p.count;i++)q[i]=partAt(m,p.getX(i),m.userData.flip*p.getY(i),p.getZ(i))===id?1:0;a.array.set(soften(m.geometry,q));a.needsUpdate=true}glow.numb.value=1}
+ wake()}
+// Turns the view so a part picked from the list can be seen.
+const UPV=[0,-1.1,15,V(0,.3,1.4),'l'],LOV=[0,.8,16,V(0,-2.3,.8),'u'],THV=[0,-.22,10,V(0,-.7,-1.4),'l'],SPOT={ugum:[0,-.05,17,V(0,.3,2),''],lgum:[0,.35,17,V(0,-2.2,2),'u'],hard:UPV,rugae:UPV,raphe:UPV,incp:UPV,tuber:UPV,soft:[0,-.75,12,V(0,.2,-1),'l'],uvula:THV,pga:THV,ppa:THV,tonsil:THV,tongue:LOV,ttip:LOV,troot:LOV,vall:LOV,sulc:LOV,pad:LOV,floor:[0,1.1,12,V(0,-2.3,2),'u'],lingf:[0,1.1,9,V(0,-2.4,3),'u'],carun:[0,1.1,9,V(0,-2.4,3),'u'],ulf:[0,-.25,10,V(0,.7,4.5),''],llf:[0,.35,10,V(0,-2.6,4.5),'u']};
+function showPart(id){let v=SPOT[id];if(teeth[id]){const p=teeth[id].getWorldPosition(V());v=[Math.atan2(p.x,Math.max(p.z-.5,.3))*.95,id[1]<3?-.12:.3,13,p,id[1]<3?'':'u']}if(!v)return;showJaws(v[4]);setGhost(0);fly(v[0],v[1],v[2],v[3])}
+function tapPart(x,y){const r=cv.getBoundingClientRect();caster.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),cam);
+ const hit=caster.intersectObjects([...soft,...Object.values(teeth).map(t=>t.children[0])].filter(shown))[0];if(!hit)return onPart('');
+ for(const t in teeth)if(teeth[t].children[0]===hit.object)return onPart(t);
+ if(!soft.includes(hit.object))return onPart('');const p=hit.object.worldToLocal(hit.point.clone());onPart(partAt(hit.object,p.x,hit.object.userData.flip*p.y,p.z))}
+function still(){run=bite=null;syr.visible=false;drops.forEach(d=>d.visible=false);swing(rest)}
+function play(list,stp,tr){leaveMouth();still();ks=list;step=stp;treat=tr;const s=SPOTS[ks[0]],many=ks.length>1,z=ks.map(zonesOf);
  soft.forEach((m,i)=>{const a=m.geometry.attributes.zone;a.array.fill(0);for(const q of z)if(q[i])for(let n=0;n<a.count;n++)if(q[i][n]>a.array[n])a.array[n]=q[i][n];a.needsUpdate=true});
  seqs=ks.flatMap(k=>SPOTS[k].seq);total=Math.max(...ks.map(k=>SPOTS[k].total));const h=ks.map(k=>SPOTS[k].hide).find(Boolean);showJaws(h);numbNow(null);setGhost(step===1?0:ghost);
  if(!many){syr.quaternion.setFromUnitVectors(V(0,0,1),s.dir);syr.visible=true}
  fly(...step===1?s.view.concat(s.e):!many?s.wide:h==='l'?[-.5,-.85,17,V(-.6,.8,1.6)]:h==='u'?[-.3,.6,13,V(-.2,-3.2,2.4)]:s.wide);run={t0:performance.now()};wake()}
-function pick(on,tr){const back=mode()==='play';still();ks=[];picked=on;treat=tr;numbNow(null);setGhost(0);if(back)look(face);wake()}
+let onlyPicked=false;
+function pick(on,tr,only){onlyPicked=!!only;const back=mode()==='play'||mouthOn;leaveMouth();still();ks=[];picked=on;treat=tr;numbNow(null);setGhost(0);if(back)look(face);wake()}
 function look(f,now){face=f;const [y,p,d,a,h]=FACES[f];showJaws(h);setGhost(ghost);fly(y,p,d,a,now)}
 function tick(now){
  if(bite){const t=(now-bite.t0)/1300;if(t>=1){const f=bite.after;still();dirty=true;f()}else if(t>0){const k=.12+.88*Math.abs(Math.cos(3*Math.PI*t));swing(OPEN*k)}dirty=true;return}
@@ -1199,10 +1238,13 @@ function tick(now){
  dirty=true}
 function frame(now){queued=0;if(!active)return;if(tw){const e=ss(0,1,(now-tw.t0)/tw.ms),v=tw.from.map((a,i)=>mix(a,tw.to[i],e));[yaw,pit,dist]=v;at.set(v[3],v[4],v[5]);if(now-tw.t0>=tw.ms)tw=null;dirty=true}tick(now);
  if(dirty){dirty=false;cam.position.set(at.x+dist*Math.sin(yaw)*Math.cos(pit),at.y+dist*Math.sin(pit),at.z+dist*Math.cos(yaw)*Math.cos(pit));cam.lookAt(at);cam.updateMatrixWorld();
-  for(const k in rings){const r=rings[k],q=picked.includes(k),s=SPOTS[k];r.visible=!ks.length&&!bite&&s.jaw!==hide;r.quaternion.copy(cam.quaternion);r.position.copy(s.e).addScaledVector(s.dir,.1).addScaledVector(cam.position.clone().sub(s.e).normalize(),.45);r.scale.setScalar(q?1.6:1.3);r.children[1].visible=q;r.material.color.set(q?'#ff2f7d':'#fff')}
+  for(const k in rings){const r=rings[k],q=picked.includes(k),s=SPOTS[k];r.visible=!ks.length&&!bite&&!mouthOn&&(!onlyPicked||q)&&s.jaw!==hide;r.quaternion.copy(cam.quaternion);r.position.copy(s.e).addScaledVector(s.dir,.1).addScaledVector(cam.position.clone().sub(s.e).normalize(),.45);r.scale.setScalar(q?1.6:1.3);r.children[1].visible=q;r.material.color.set(q?'#ff2f7d':'#fff')}
   R.render(scene,cam);labels()}
  if(tw||run||bite)wake()}
-function labels(){const w=stage.clientWidth,h=stage.clientHeight,out=[],ln=[],put=(p,t,c,i)=>{const v=p.clone().project(cam),x=(v.x+1)/2*w,y=(1-v.y)/2*h,right=i%2===0?x<w*.5:x>=w*.5,lx=cl(x+(right?34:-34),6,w-6),ly=cl(y+(c?46:-46-i*26),18,h-84);out.push([lx,ly,right,t,c]);ln.push(`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="${c?'#d81b60':'#fff'}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3.5" fill="${c?'#d81b60':'#fff'}"/>`)};
+// Each label keeps the side it is on until its point is clearly past the middle, so it does not flicker while the view turns.
+const sides={};
+function labelSide(key,x,w,flip){const f=x/w;let left=sides[key];if(left===undefined||f<.36||f>.64)left=sides[key]=f<.5;return flip?!left:left}
+function labels(){const w=stage.clientWidth,h=stage.clientHeight,out=[],ln=[],put=(p,t,c,i)=>{const v=p.clone().project(cam),x=(v.x+1)/2*w,y=(1-v.y)/2*h,right=labelSide(ks[0]+t,x,w,i%2),lx=cl(x+(right?34:-34),6,w-6),ly=cl(y+(c?46:-46-i*26),18,h-84);out.push([lx,ly,right,t,c]);ln.push(`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="${c?'#d81b60':'#fff'}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3.5" fill="${c?'#d81b60':'#fff'}"/>`)};
  if(ks.length&&step===1){const s=SPOTS[ks[0]];s.lab.forEach(([p,t],i)=>put(p,t,0,i));put(s.e,'Needle goes in here',1,0)}
  marksEl.innerHTML=ln.length?`<svg>${ln.join('')}</svg>`:'';const boxes=[];
  for(const [x,y0,r,t,c] of out){const s=document.createElement('span');s.textContent=t;if(c)s.className='go';marksEl.append(s);const W=s.offsetWidth,H=s.offsetHeight,x0=cl(r?x:x-W,6,Math.max(6,w-W-6));let y=y0-H/2;for(let n=0;n<8&&boxes.some(b=>x0<b[0]+b[2]&&x0+W>b[0]&&y<b[1]+b[3]+3&&y+H+3>b[1]);n++)y+=c?H:-H*.8;y=Math.max(4,y);boxes.push([x0,y,W,H]);s.style.left=x0+'px';s.style.top=y+'px'}}
@@ -1218,7 +1260,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();tw=null;dist=cl(dist*Math.exp
 cv.onkeydown=e=>{const k={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){yaw+=k[0];pit=cl(pit+k[1],-1.45,1.45)}else if(e.key==='+'||e.key==='=')dist=Math.max(4,dist/1.15);else if(e.key==='-')dist=Math.min(45,dist*1.15);else return;e.preventDefault();wake()};
 const caster=new THREE.Raycaster(),shown=m=>{for(;m;m=m.parent)if(!m.visible)return false;return true};
 // Only a ring that can be seen counts, so tapping a tooth never picks a ring hidden behind it.
-function tap(x,y){if(ks.length||bite)return;const r=cv.getBoundingClientRect(),near=[];for(const k in rings){if(!rings[k].visible)continue;const v=rings[k].position.clone().project(cam),d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y);if(d<28)near.push([d,k])}
+function tap(x,y){if(mouthOn)return tapPart(x,y);if(ks.length||bite)return;const r=cv.getBoundingClientRect(),near=[];for(const k in rings){if(!rings[k].visible)continue;const v=rings[k].position.clone().project(cam),d=Math.hypot((v.x+1)/2*r.width+r.left-x,(1-v.y)/2*r.height+r.top-y);if(d<28)near.push([d,k])}
  const walls=[...soft,...Object.values(teeth).map(t=>t.children[0])].filter(shown);
  for(const [,k] of near.sort((a,b)=>a[0]-b[0])){const to=rings[k].position.clone().sub(cam.position),far=to.length();caster.set(cam.position,to.normalize());const w=caster.intersectObjects(walls)[0];if(!w||w.distance>far-.03)return onPick(k)}}
 /* build */
@@ -1235,9 +1277,9 @@ scene.updateMatrixWorld(true);setNerves();await breathe();setSpots();
 for(let i=0;i<8;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(1,28,20),flat(0x4b78ff,.4));d.material.depthTest=false;d.renderOrder=8;d.visible=false;scene.add(d);drops.push(d)}
 for(const k in SPOTS){const r=new THREE.Mesh(ringG,flat(0xffffff)),e=new THREE.Mesh(new THREE.RingGeometry(.075,.18,32),flat(0x2b1238,.75)),c=new THREE.Mesh(new THREE.CircleGeometry(.075,20),flat(0xff2f7d));r.renderOrder=c.renderOrder=7;e.renderOrder=6;r.add(e,c);scene.add(r);rings[k]=r;SPOTS[k].jaw='ianb,lb,mi,li,ll'.split(',').includes(k)?'l':'u'}
 setGhost(0);new ResizeObserver(size).observe(stage);size();
-return{play,pick,look,show(on){active=on;cv.style.display=on?'':'none';marksEl.hidden=!on;if(on)wake();else{still();ks=[];tw=null}},
+return{play,pick,look,mouth,showPart,show(on){active=on;cv.style.display=on?'':'none';marksEl.hidden=!on;if(on)wake();else{leaveMouth();still();ks=[];tw=null}},
  // Three quick bites, then carries on with whatever comes next.
- bite(after){still();ks=[];picked=[];numbNow(null);setGhost(0);look('front');bite={t0:performance.now()+500,after};wake()},
+ bite(after){leaveMouth();still();ks=[];picked=[];numbNow(null);setGhost(0);look('front');bite={t0:performance.now()+500,after};wake()},
  get _(){return{rings,cam,SPOTS,cv,R,scene,tap,frame,skip(){if(tw)tw.t0-=1e5;if(run)run.t0-=1e5;if(bite)bite.t0-=1e5;frame(performance.now())},get ks(){return ks},get hide(){return hide},get ghost(){return ghost}}}}
 }
 
@@ -1502,15 +1544,17 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=cl(zoom*Math.exp(-e.delt
 cv.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];if(k){yaw+=k[0];pit=cl(pit+k[1],-1.45,1.45)}else if(e.key==='+'||e.key==='=')zoom=Math.min(6,zoom*1.15);else if(e.key==='-')zoom=Math.max(.6,zoom/1.15);else return;e.preventDefault();draw()};
 function tools(){const k=M==='skull';for(const i of['xray','lay-m','lay-n'])$(i).hidden=!k;$('xray').setAttribute('aria-pressed',xray);$('lay-m').setAttribute('aria-pressed',lay.m);$('lay-n').setAttribute('aria-pressed',lay.n)}
 $('xray').onclick=()=>{xray=!xray;tools();look()};for(const k of['m','n'])$('lay-'+k).onclick=()=>{lay[k]=!lay[k];tools();look()};
-function sync(){endParty();if(M==='skull'&&!skullDone)buildSkull();tools();const run=Q&&!Q.setup&&Q.i<Q.l.length,men=Q&&(!run||isTray());$('app').classList.toggle('menu',!!men);$('app').classList.toggle('shelf',shelf&&!Q);$('m-tools').setAttribute('aria-pressed',shelf);$('m-numb').setAttribute('aria-pressed',numb);$('reset').hidden=isNumb();$('find').placeholder=shelf?'Search tools':'Search parts';$('find').setAttribute('aria-label',$('find').placeholder);document.querySelector('.tools').hidden=!!men;$('m-tooth').parentNode.hidden=!!Q;for(const m in models){models[m].g.visible=m===M;$('m-'+m).setAttribute('aria-pressed',m===M&&!shelf&&!numb)}
+function sync(){endParty();if(M==='skull'&&!skullDone)buildSkull();tools();const run=Q&&!Q.setup&&Q.i<Q.l.length,men=Q&&(!run||isTray());$('app').classList.toggle('menu',!!men);$('app').classList.toggle('shelf',shelf&&!Q);$('m-tools').setAttribute('aria-pressed',shelf);$('m-numb').setAttribute('aria-pressed',numb);$('reset').hidden=isNumb();$('looks').hidden=M!=='mouth'||!!Q||numb||shelf;$('looks').style.display=$('looks').hidden?'none':'';for(const k of['real','flat'])$('look-'+k).setAttribute('aria-pressed',real===(k==='real'));$('find').placeholder=shelf?'Search tools':'Search parts';$('find').setAttribute('aria-label',$('find').placeholder);document.querySelector('.tools').hidden=!!men;$('m-tooth').parentNode.hidden=!!Q;for(const m in models){models[m].g.visible=m===M;$('m-'+m).setAttribute('aria-pressed',m===M&&!shelf&&!numb)}
  $('explore').setAttribute('aria-pressed',!Q);$('quiz').setAttribute('aria-pressed',!!Q);$('cut').hidden=M!=='tooth'||!!Q;$('cut').setAttribute('aria-pressed',cutOn);$('jawbox').hidden=M!=='mouth'||isNumb();look();stageNumb();panel()}
 function go(m){if(m===M&&!shelf&&!numb)return;shelf=numb=false;M=m;sel='';xray=false;$('find').value='';hidden.clear();view();sync()}
+real=store('mouth-look')==='real';
 $('m-numb').onclick=()=>{if(!numb)openNumb()};
 $('m-tools').onclick=()=>{if(shelf)return;numb=false;shelf=true;job='';sel='';$('find').value='';sync();$('scroll').scrollTop=0};
 $('m-tooth').onclick=()=>go('tooth');$('m-mouth').onclick=()=>go('mouth');$('m-skull').onclick=()=>go('skull');
 $('explore').onclick=()=>{hush();Q=null;sel='';if(numb)openNumb();else sync()};for(const el of[$('scroll'),stage])el.addEventListener('pointerdown',()=>{const b=$('next');if(b&&b.classList.contains('auto')){clearTimeout(autoT);b.classList.remove('auto')}});
 $('quiz').onclick=()=>{if(!Q)menu()};
-$('cut').onclick=()=>{cutOn=!cutOn;sync()};$('jaw').oninput=()=>{endParty();setJaw()};$('reset').onclick=view;
+$('cut').onclick=()=>{cutOn=!cutOn;sync()};$('jaw').oninput=()=>{endParty();setJaw();if(isReal()&&NM)NM.mouth(sel,$('jaw').value/100)};$('reset').onclick=()=>{if(isReal()&&NM)NM.look('front');else view()};
+for(const k of['real','flat'])$('look-'+k).onclick=()=>{real=k==='real';store('mouth-look',k);hidden.clear();sync()};
 // Frames run only while something is moving, so an idle model costs nothing while a list scrolls.
 function frame(){queued=0;render();if(dirty||tw||party||coarse||pulsing)wake()}
 function render(){if(tw){const e=cl((performance.now()-tw.t0)/tw.ms,0,1),k=e*e*(3-2*e),v=tw.from.map((a,i)=>a+(tw.to[i]-a)*k);[yaw,pit,zoom,pan[0],pan[1]]=v;dirty=true;if(e>=1)tw=null}const now=performance.now();if(party){dirty=true;bite(now)}const still=now-drawn>120;if(!dirty&&!(coarse&&still)){if(pulsing&&!coarse)pulse();return}dirty=false;coarse=!still;drawn=now;
