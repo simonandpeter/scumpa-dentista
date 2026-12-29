@@ -868,12 +868,12 @@ const SITES={
  uc:['Upper canine infiltration','The upper canine and the gum in front of it.','The fold above the canine, beside the bulge of its root.','Along the tooth. The canine root is long, so go higher than for the incisors.','A few millimetres, higher up'],
  up:['Upper premolar infiltration','The upper premolars and their cheek-side gum. It can help with one root of the first molar.','The fold above the premolars.','Along the tooth, towards the root tips.','A few millimetres'],
  um:['Upper first molar infiltration','The upper first molar and its cheek-side gum.','The fold above the middle of the first molar.','Along the tooth, towards the root tips.','A few millimetres'],
- psa:['Posterior superior alveolar block','The upper molars and their cheek-side gum. It can miss the front root of the first molar.','High in the fold, above the second molar.','Up, in and back, all in one movement, around the back of the upper jaw.','About 1.6 cm'],
- np:['Nasopalatine block','The palate behind the front teeth, from canine to canine on both sides. It does not numb any teeth.','Just beside the incisive papilla, the small bump behind the front teeth. Not into the bump itself.','Towards the canal that sits under the papilla.','A few millimetres'],
+ psa:['Posterior superior alveolar block','The upper molars and their cheek-side gum. It can miss the front root of the first molar.','High in the fold, above the second molar.','Up, in and back, all in one movement, around the back of the upper jaw. Each is about 45 degrees.','About 1.6 cm, less in a smaller person'],
+ np:['Nasopalatine block','The palate behind the front teeth, from canine to canine on both sides. It does not numb any teeth.','Just beside the incisive papilla, the small bump behind the front teeth. Not into the bump itself.','Slanted in at about 45 degrees, towards the canal that sits under the papilla.','About 5 mm'],
  gp:['Greater palatine block','The palate on that side, from the molars forward to the first premolar. It does not numb any teeth.','The palate beside the second molar, just in front of the foramen.','Come across from the other side of the mouth.','Less than 5 mm'],
- ianb:['Inferior alveolar nerve block','All the lower teeth on that side, the lower lip and chin. The lingual nerve beside it is usually numbed too, which covers the tongue and tongue-side gum.','The soft hollow behind the last lower molar, between the fold and the front edge of the jawbone. Go in about 1 cm above the biting surfaces.','Barrel comes from over the premolars on the other side. Aim for the inner jawbone, just above where the nerve enters it.','About 2 to 2.5 cm, until bone is touched'],
- lb:['Long buccal block','The cheek-side gum of the lower molars. It does not numb any teeth.','The cheek-side gum just behind and outside the last lower molar.','Syringe lies level with the biting surfaces, on the cheek side.','Only 2 to 4 mm'],
- mi:['Mental and incisive block','The premolars, canine, lower lip and chin, and often the incisors.','The fold beside the lower premolars, between the first and second.','Point down towards the mental foramen. Stay outside it.','About 5 mm'],
+ ianb:['Inferior alveolar nerve block','All the lower teeth on that side, the lower lip and chin. The lingual nerve beside it is usually numbed too, which covers the tongue and tongue-side gum.','The soft hollow behind the last lower molar, between the fold and the front edge of the jawbone, closer to the fold. Go in about 1 cm above the biting surfaces.','Level with the lower biting surfaces, with the barrel over the premolars on the other side. Aim for the inner jawbone, just above where the nerve enters it.','About 2 to 2.5 cm, until bone is touched'],
+ lb:['Long buccal block','The cheek-side gum of the lower molars. It does not numb any teeth.','The cheek lining just behind and outside the last lower molar, level with its biting surface.','Syringe lies level with the biting surfaces, on the cheek side.','Only 3 to 5 mm'],
+ mi:['Mental and incisive block','The premolars, canine, lower lip and chin, and often the incisors.','The fold beside the lower premolars, between the first and second.','Straight down beside the teeth, towards the mental foramen. Stay outside it.','About 5 to 6 mm'],
  li:['Lower incisor infiltration, lip side','The lower incisors beside it and the gum in front of them.','The fold of the lower lip, below the incisor.','Along the tooth, towards the tip of its root.','A few millimetres'],
  ll:['Lower incisor infiltration, tongue side','The gum behind the lower incisors. It does not numb the teeth on its own.','The gum behind the incisors, on the tongue side.','Down along the inner side of the bone.','2 to 3 mm']};
 // [name, scene, teeth, needed (any one spot from each list), also fine, tip]
@@ -902,25 +902,28 @@ const numbUsed=()=>OPS[Q.l[Q.i].k][3].flatMap(g=>{const got=g.filter(x=>Q.spots.
 // Makes the 3D view match the quiz or the injection that is open.
 let real=false;const isReal=()=>M==='mouth'&&!Q&&!numb&&!shelf&&real;
 const planUsed=()=>OPS[plan][3].map(g=>g[0]);
+// Sometimes added, or used in place of one that is needed.
+const planMaybe=()=>[...new Set(allowed(OPS[plan]))].filter(k=>!planUsed().includes(k));
 function openPlan(k){plan=k;planShow='';site='';nstep=1;see(k[0]==='u'?'upper':'lower');stageNumb();panel();$('scroll').scrollTop=0}
 function showPlan(w){planShow=w;nstep=w==='all'?2:1;stageNumb();if(!w)see(plan[0]==='u'?'upper':'lower');panel()}
 function stageNumb(){const on=isNumb()||isReal();cv.style.display=on?'none':'';$('rings').style.display=on?'none':'';
  if(!NM){if(live)msg.hidden=!on;if(on&&!nmWait){msg.textContent='Building the mouth…';nmWait=makeNumb(pickSpot,id=>choose(id===sel?'':id)).then(m=>{NM=m;msg.hidden=true;NM.look(face,true);stageNumb()},()=>{msg.textContent='The 3D mouth could not start. Try closing other tabs and reloading.'})}}
  else{NM.show(on);if(isReal())NM.mouth(sel,$('jaw').value/100);else if(on){const q=Q&&Q.l[Q.i];
-  if(q&&Q.done){const u=numbUsed();NM.play(Q.show?[Q.show]:nstep===1?[u[0]]:u,nstep,OPS[q.k][2])}else if(q)NM.pick(Q.spots,OPS[q.k][2]);else if(plan){const u=planUsed(),t=OPS[plan][2];if(!planShow)NM.pick(u,t,true);else if(planShow==='all')NM.play(u,2,t);else NM.play([planShow],nstep,t)}else if(site)NM.play([site],nstep,[]);else NM.pick([],[])}}
+  if(q&&Q.done){const u=numbUsed();NM.play(Q.show?[Q.show]:nstep===1?[u[0]]:u,nstep,OPS[q.k][2])}else if(q)NM.pick(Q.spots,OPS[q.k][2]);else if(plan){const u=planUsed(),t=OPS[plan][2];if(!planShow)NM.pick(u,t,planMaybe());else if(planShow==='all')NM.play(u,2,t);else NM.play([planShow],nstep,t)}else if(site)NM.play([site],nstep,[]);else NM.pick([],[])}}
  numbBar()}
 function numbBar(){const on=isNumb(),play=on&&!!(Q?Q.done:plan?planShow&&planShow!=='all':site);for(const f of VIEWS){$('see-'+f).hidden=!on||play||!Q&&!!planShow;$('see-'+f).setAttribute('aria-pressed',f===face)}for(const n of[1,2]){$('numb-'+n).hidden=!play;$('numb-'+n).setAttribute('aria-pressed',n===nstep)}}
-function pickSpot(id){if(Q){Q.spots=Q.spots.includes(id)?Q.spots.filter(x=>x!==id):[...Q.spots,id];Q.note=''}else if(plan&&planUsed().includes(id))return showPlan(id);else{plan=planShow='';site=site===id?'':id;nstep=1;$('scroll').scrollTop=0}stageNumb();panel()}
+function pickSpot(id){if(Q){Q.spots=Q.spots.includes(id)?Q.spots.filter(x=>x!==id):[...Q.spots,id];Q.note=''}else if(plan&&allowed(OPS[plan]).includes(id))return showPlan(id);else{plan=planShow='';site=site===id?'':id;nstep=1;$('scroll').scrollTop=0}stageNumb();panel()}
 const VIEWS=['front','side','upper','lower'];
 function see(f,now){face=f;if(NM)NM.look(f,now);numbBar()}
 for(const f of VIEWS)$('see-'+f).onclick=()=>see(f);
 for(const n of[1,2])$('numb-'+n).onclick=()=>{nstep=n;stageNumb()};
 function openNumb(){numb=true;shelf=false;site=plan=planShow='';sel='';nstep=1;M='mouth';xray=false;hidden.clear();view();see('front',true);sync();$('scroll').scrollTop=0}
 const numbKey='<p class="key"><span><i style="background:#ffc928"></i>Working nerve</span><span><i style="background:#3154ff"></i>Numb</span><span><i style="background:#a9b6f5"></i>Often, not always</span></p>';
-function planTab(){const [name,scene,,need,,tip]=OPS[plan],one=SITES[planShow],btn=(k,t)=>`<button data-w="${k}" aria-pressed="${k===planShow}">${t}</button>`;
+function planTab(){const [name,scene,,need,,tip]=OPS[plan],one=SITES[planShow],more=planMaybe(),btn=(k,t)=>`<button data-w="${k}" aria-pressed="${k===planShow}">${t}</button>`;
  $('info').innerHTML=`<h2>${name}</h2><p>${scene} ${need.length>1?`It needs ${need.length} injections, at the pink rings.`:'It needs one injection, at the pink ring.'} Tap ${need.length>1?'one':'it'} to see where the needle goes.</p><div class="row">${btn('','Show the rings')}${need.map((g,i)=>btn(g[0],(need.length>1?i+1+'. ':'')+SITES[g[0]][0])).join('')}${btn('all','What goes numb')}</div>`
+  +(more.length?`<h3>Sometimes added or used instead</h3><p>${more.length>1?'Green rings':'Green ring'}. Clinicians differ on ${more.length>1?'these':'this one'}.</p><div class="row">${more.map(k=>btn(k,SITES[k][0])).join('')}</div>`:'')
   +(one?`<h3>Where it goes in</h3><p>${one[2]}</p><h3>Direction</h3><p>${one[3]}</p><h3>Depth</h3><p>${one[4]}</p><h3>What goes numb</h3><p>${one[1]}</p>`
-   :need.map(g=>`<h3>${g.map(k=>SITES[k][0]).join(', or ')}</h3><p>${SITES[g[0]][1]}</p>`).join(''))+(planShow?numbKey:'')+`<h3>Why</h3><p>${tip}</p><div class="row"><button id="clear">All operations</button></div>`;
+   :need.map(g=>`<h3>${SITES[g[0]][0]}</h3><p>${SITES[g[0]][1]}</p>`).join(''))+(planShow?numbKey:'')+`<h3>Why</h3><p>${tip}</p><div class="row"><button id="clear">All operations</button></div>`;
  $('shelf').innerHTML='';$('info').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>showPlan(b.dataset.w));$('clear').onclick=()=>{plan=planShow='';see('front');stageNumb();panel();$('scroll').scrollTop=0}}
 function numbTab(){const s=SITES[site],card=k=>`<button data-op="${k}">${OPS[k][0]}</button>`,ops=c=>Object.keys(OPS).filter(k=>k[0]===c).map(card).join('');
  if(plan)return planTab();
@@ -1136,33 +1139,34 @@ let SPOTS={};
 function soften(g,a){const ix=g.index.array;for(let n=0;n<3;n++){const s=a.slice(),c=new Float32Array(a.length).fill(1);for(let i=0;i<ix.length;i+=3){const x=ix[i],y=ix[i+1],z=ix[i+2],t=a[x]+a[y]+a[z];s[x]+=t;s[y]+=t;s[z]+=t;c[x]+=3;c[y]+=3;c[z]+=3}for(let i=0;i<a.length;i++)a[i]=s[i]/c[i]}return a}
 function setSpots(){
  const m=U.mid,n=L.mid,fold=(J,s,lab,D=.42,H=1.55)=>{const e=E(J,s,.62,1.2),t=E(J,s,D,H);return{e,t,d:toward(t,e)}};
- const low=(e,d)=>({e,dir:d.normalize(),t:e.clone().addScaledVector(d,-.38)});
+ const low=(e,d,deep=.38)=>({e,dir:d.normalize(),t:e.clone().addScaledVector(d,-deep)});
  // Cheek-side gum between two distances along the arch.
  const out=(k,a,b)=>(K,x,h,z)=>K===k&&x<0&&o.d>0&&o.d<1.05&&o.s>a&&o.s<b?1:0;
- const target=wl(-3.24,1.2,-2.62),pm=L.pt(n[3],0,1),across=wl(pm[0],1.35,pm[1]);
+ // 1 unit is about 10 mm. The needle runs level, about 8 mm above the lower molars, whose biting surfaces are at y .88 here.
+ const target=wl(-3.4,1.7,-2.75),pm=L.pt((n[3]+n[4])/2,0,1),across=wl(pm[0],1.7,pm[1]);
  let best=1e9,uv=[.44,.5];for(let i=0;i<=60;i++)for(let j=0;j<=60;j++){if(i/60>foldU(j/60)-.09)continue;const w=V(...wall(i/60,j/60,-1)),q=w.clone().sub(target),d=toward(target,across),r=q.sub(d.clone().multiplyScalar(q.dot(d))).length();if(r<best){best=r;uv=[i/60,j/60]}}
  const ie=V(...wall(uv[0],uv[1],-1));
  const raphe=V(...wall(foldU(.62),.62,-1)),notch=V(...wall(.47,.5,-1));;
- const gpe=pal(-GPF[0]+.05,GPF[2]+.28,.0),npe=pal(-.2,PAP+.02,-.02),pe=E(U,U.edge[7]-.25,.68,1.2),lbe=E(L,L.end+.02,.56,.1);
+ const gpe=pal(-GPF[0]+.03,GPF[2]+.17,.0),npe=pal(-.2,PAP+.02,-.02),pe=E(U,U.edge[7]-.25,.68,1.2),lbe=V(...wall(.3,.34,-1)),lbd=toward(lbe,E(L,n[3],2.1,-.75));
  const lowIn=(K,x,h,z)=>K===1&&x<0&&o.d<0?1:0;
  const S={
  ianb:{e:ie,t:target,view:[.36,-.08,11],wide:[-1.0,.04,23,V(-1.3,-1.5,-.1)],lab:[[raphe,'Fold (pterygomandibular raphe)'],[notch,'Coronoid notch: thumb rests here']],
   
   go:[['ian',null],['inc',0],['ment',0],['ment2',0],['ling',null],['ling2',0]],teeth:[1,2,3,4,5,6,7,8].map(i=>'t4'+i),
   zone:(K,x,h,z)=>lowIn(K,x)||(K===1&&x<0&&o.s<L.edge[4]+.2)?1:0},
- lb:{e:lbe,t:lbe.clone().add(V(.1,-.12,-.2)),dir:toward(lbe,E(L,n[3],2.1,-1.5)),view:[-.6,.4,10],wide:[-1.15,.12,15,V(-2,-1.6,.6)],lab:[[E(L,n[7],0,-.6),'Last lower molar'],[E(L,n[6],.62,1.2),'Fold']],
+ lb:{e:lbe,t:lbe.clone().addScaledVector(lbd,-.3),dir:lbd,view:[-.2,.3,10],wide:[-1.15,.12,15,V(-2,-1.6,.6)],lab:[],
   go:[['lbn',null]],teeth:[],zone:out(1,L.edge[5]-.1,9)},
- mi:{...low(E(L,MENT.s,.62,1.2),V(-.62,.55,.56)),view:[-.95,.42,8],wide:[-.8,.05,15,V(-1.2,-2.4,2)],lab:[[E(L,MENT.s,.5,1.6),'Mental foramen, under here'],[E(L,n[4],0,-.7),'Second premolar']],
+ mi:{...low(E(L,MENT.s,.62,1.2),V(0,.92,.38),.55),view:[-.95,.42,8],wide:[-.8,.05,15,V(-1.2,-2.4,2)],lab:[[E(L,MENT.s,.5,1.6),'Mental foramen, under here'],[E(L,n[4],0,-.7),'Second premolar']],
   go:[['inc',0],['ment',0],['ment2',0]],extra:['t45-0'],teeth:['t43','t44','t45'],some:['t41','t42'],zone:out(1,-1,L.edge[5])},
- li:{...low(E(L,L.edge[1],.62,1.2),V(-.12,.55,.83)),view:[-.12,.42,7.5],wide:[-.35,.1,11,V(-.4,-3.2,3)],lab:[[E(L,n[2],.62,1.2),'Fold of the lip']],go:[],extra:['t41-0','t42-0'],teeth:['t41','t42'],zone:out(1,-1,L.edge[2])},
- ll:{e:E(L,L.edge[1],-.46,.62),t:E(L,L.edge[1],-.36,.85),dir:V(.1,.9,.32).normalize(),view:[.1,1.02,7],hide:'u',wide:[.05,1.0,10,V(0,-3,2.6)],lab:[[wl(0,-1.0,3.5),'Lingual frenum']],go:[['ling2',.72]],teeth:[],zone:(K,x)=>K===1&&x<0&&o.d<-.1&&o.d>-1&&o.s<L.edge[2]?1:0},
- ui:{...fold(U,U.edge[1]-.15,''),view:[-.16,-.3,7.5],wide:[-.4,-.1,12,V(-.6,1,3)],lab:[[V(0,.75,5.1),'Labial frenum'],[E(U,m[1],.62,1.2),'Fold of the lip']],go:[],extra:['t11-0','t12-0'],teeth:['t11','t12'],zone:out(0,-1,U.edge[2])},
- uc:{...fold(U,m[2],'',.42,1.7),view:[-.7,-.3,7.5],wide:[-.7,-.1,12,V(-1.4,1,2.5)],lab:[[E(U,m[2],.5,.6),'Bulge over the canine root']],go:[],extra:['t13-0'],teeth:['t13'],zone:out(0,U.edge[2],U.edge[3])},
- up:{...fold(U,U.edge[4],''),view:[-1.05,-.3,7.5],wide:[-1.1,-.08,13,V(-1.8,1.2,1.6)],lab:[[E(U,m[4],0,-.7),'Second premolar'],[E(U,m[3],0,-.7),'First premolar']],go:[],extra:['t14-0','t14-1','t15-0','t16-0'],teeth:['t14','t15'],zone:out(0,U.edge[3],U.edge[5])},
- um:{...fold(U,m[5],''),view:[-1.3,-.3,7.5],wide:[-1.25,-.08,13,V(-2,1.2,1)],lab:[[E(U,m[5],0,-.65),'First molar']],go:[],extra:['t16-0','t16-1','t16-2'],teeth:['t16'],zone:out(0,U.edge[5],U.edge[6])},
- psa:{e:pe,t:pe.clone().add(V(.38,1.05,-1.1)),view:[-1.2,-.32,8],wide:[-1.45,-.05,15,V(-2,1.6,.2)],lab:[[E(U,m[6],0,-.65),'Second molar'],[E(U,U.edge[5]+.3,.62,1.2),'Fold of the cheek']],go:[['psa',null]],teeth:['t17','t18'],some:['t16'],zone:out(0,U.edge[5]+.4,9)},
+ li:{...low(E(L,n[0]+.1,.62,1.2),V(-.12,.55,.83)),view:[-.12,.42,7.5],wide:[-.35,.1,11,V(-.4,-3.2,3)],lab:[[E(L,n[2],.62,1.2),'Fold of the lip']],go:[],extra:['t41-0','t42-0'],teeth:['t41','t42'],zone:out(1,-1,L.edge[2])},
+ ll:{e:E(L,n[0]+.1,-.46,.62),t:E(L,n[0]+.1,-.36,.85),dir:V(.1,.9,.32).normalize(),view:[.1,1.02,7],hide:'u',wide:[.05,1.0,10,V(0,-3,2.6)],lab:[[wl(0,-1.0,3.5),'Lingual frenum']],go:[['ling2',.72]],teeth:[],zone:(K,x)=>K===1&&x<0&&o.d<-.1&&o.d>-1&&o.s<L.edge[2]?1:0},
+ ui:{...fold(U,m[0]+.1,''),view:[-.16,-.3,7.5],wide:[-.4,-.1,12,V(-.6,1,3)],lab:[[V(0,.75,5.1),'Labial frenum'],[E(U,m[1],.62,1.2),'Fold of the lip']],go:[],extra:['t11-0','t12-0'],teeth:['t11','t12'],zone:out(0,-1,U.edge[2])},
+ uc:{...fold(U,m[2],'',.5,1.7),view:[-.7,-.3,7.5],wide:[-.7,-.1,12,V(-1.4,1,2.5)],lab:[[E(U,m[2],.5,.6),'Bulge over the canine root']],go:[],extra:['t13-0'],teeth:['t13'],zone:out(0,U.edge[2],U.edge[3])},
+ up:{...fold(U,U.edge[4],'',.5),view:[-1.05,-.3,7.5],wide:[-1.1,-.08,13,V(-1.8,1.2,1.6)],lab:[[E(U,m[4],0,-.7),'Second premolar'],[E(U,m[3],0,-.7),'First premolar']],go:[],extra:['t14-0','t14-1','t15-0','t16-0'],teeth:['t14','t15'],zone:out(0,U.edge[3],U.edge[5])},
+ um:{...fold(U,m[5],'',.6),view:[-1.3,-.3,7.5],wide:[-1.25,-.08,13,V(-2,1.2,1)],lab:[[E(U,m[5],0,-.65),'First molar']],go:[],extra:['t16-0','t16-1','t16-2'],teeth:['t16'],zone:out(0,U.edge[5],U.edge[6])},
+ psa:{e:pe,t:pe.clone().add(V(.65,1.0,-1.05)),view:[-1.2,-.32,8],wide:[-1.45,-.05,15,V(-2,1.6,.2)],lab:[[E(U,m[6],0,-.65),'Second molar'],[E(U,U.edge[5]+.3,.62,1.2),'Fold of the cheek']],go:[['psa',null]],teeth:['t17','t18'],some:['t16'],zone:out(0,U.edge[5]+.4,9)},
  gp:{e:gpe,t:gpe.clone().add(V(-.03,.28,-.1)),dir:V(.52,-.72,.62).normalize(),view:[.18,-.98,8],hide:'l',wide:[0,-1.05,13,V(-.3,.6,1.6)],lab:[[V(-GPF[0],GPF[1],GPF[2]),'Greater palatine foramen, under here'],[E(U,m[6],0,-.6),'Second molar']],go:[['gpn',null],['gp2',0]],teeth:[],zone:(K,x,h,z)=>K===0&&x<0&&o.d<-.12&&o.s>U.edge[3]&&z>-.4?1:0},
- np:{e:npe,t:npe.clone().add(V(.1,.28,-.03)),dir:V(-.35,-.8,.1).normalize(),view:[-.05,-1.38,8.5],hide:'l',wide:[0,-1.05,12,V(0,.6,2)],lab:[[pal(0,PAP,-.1),'Incisive papilla']],go:[['npn',null],['np1',0],['np-1',0]],teeth:[],zone:(K,x,h,z)=>K===0&&o.d<-.12&&o.s<U.edge[3]&&z>2?1:0}};
+ np:{e:npe,t:npe.clone().add(V(.2,.32,-.03)),dir:V(-.2,-.32,.03).normalize(),view:[-.05,-1.38,8.5],hide:'l',wide:[0,-1.05,12,V(0,.6,2)],lab:[[pal(0,PAP,-.1),'Incisive papilla']],go:[['npn',null],['np1',0],['np-1',0]],teeth:[],zone:(K,x,h,z)=>K===0&&o.d<-.12&&o.s<U.edge[3]&&z>2?1:0}};
  for(const k in S)S[k].dir=S[k].dir||toward(S[k].t,S[k].e);S.ianb.dir=toward(target,ie);
  SPOTS=S;
  for(const k in S){const s=S[k];s.seq=[];const V0=4.2;let last=0;const start={};
@@ -1225,8 +1229,9 @@ function play(list,stp,tr){leaveMouth();still();ks=list;step=stp;treat=tr;const 
  seqs=ks.flatMap(k=>SPOTS[k].seq);total=Math.max(...ks.map(k=>SPOTS[k].total));const h=ks.map(k=>SPOTS[k].hide).find(Boolean);showJaws(h);numbNow(null);setGhost(step===1?0:ghost);
  if(!many){syr.quaternion.setFromUnitVectors(V(0,0,1),s.dir);syr.visible=true}
  fly(...step===1?s.view.concat(s.e):!many?s.wide:h==='l'?[-.5,-.85,17,V(-.6,.8,1.6)]:h==='u'?[-.3,.6,13,V(-.2,-3.2,2.4)]:s.wide);run={t0:performance.now()};wake()}
-let onlyPicked=false;
-function pick(on,tr,only){onlyPicked=!!only;const back=mode()==='play'||mouthOn;leaveMouth();still();ks=[];picked=on;treat=tr;numbNow(null);setGhost(0);if(back)look(face);wake()}
+// maybe: rings shown in green beside the picked ones. When it is given, all other rings are hidden.
+let maybe=null;
+function pick(on,tr,extra){maybe=extra||null;const back=mode()==='play'||mouthOn;leaveMouth();still();ks=[];picked=on;treat=tr;numbNow(null);setGhost(0);if(back)look(face);wake()}
 function look(f,now){face=f;const [y,p,d,a,h]=FACES[f];showJaws(h);setGhost(ghost);fly(y,p,d,a,now)}
 function tick(now){
  if(bite){const t=(now-bite.t0)/1300;if(t>=1){const f=bite.after;still();dirty=true;f()}else if(t>0){const k=.12+.88*Math.abs(Math.cos(3*Math.PI*t));swing(OPEN*k)}dirty=true;return}
@@ -1238,7 +1243,7 @@ function tick(now){
  dirty=true}
 function frame(now){queued=0;if(!active)return;if(tw){const e=ss(0,1,(now-tw.t0)/tw.ms),v=tw.from.map((a,i)=>mix(a,tw.to[i],e));[yaw,pit,dist]=v;at.set(v[3],v[4],v[5]);if(now-tw.t0>=tw.ms)tw=null;dirty=true}tick(now);
  if(dirty){dirty=false;cam.position.set(at.x+dist*Math.sin(yaw)*Math.cos(pit),at.y+dist*Math.sin(pit),at.z+dist*Math.cos(yaw)*Math.cos(pit));cam.lookAt(at);cam.updateMatrixWorld();
-  for(const k in rings){const r=rings[k],q=picked.includes(k),s=SPOTS[k];r.visible=!ks.length&&!bite&&!mouthOn&&(!onlyPicked||q)&&s.jaw!==hide;r.quaternion.copy(cam.quaternion);r.position.copy(s.e).addScaledVector(s.dir,.1).addScaledVector(cam.position.clone().sub(s.e).normalize(),.45);r.scale.setScalar(q?1.6:1.3);r.children[1].visible=q;r.material.color.set(q?'#ff2f7d':'#fff')}
+  for(const k in rings){const r=rings[k],q=picked.includes(k),m=!!maybe&&maybe.includes(k),s=SPOTS[k];r.visible=!ks.length&&!bite&&!mouthOn&&(!maybe||q||m)&&s.jaw!==hide;r.quaternion.copy(cam.quaternion);r.position.copy(s.e).addScaledVector(s.dir,.1).addScaledVector(cam.position.clone().sub(s.e).normalize(),.45);r.scale.setScalar(q||m?1.6:1.3);r.children[1].visible=q||m;r.children[1].material.color.set(m?'#1f9a00':'#ff2f7d');r.material.color.set(q?'#ff2f7d':m?'#1f9a00':'#fff')}
   R.render(scene,cam);labels()}
  if(tw||run||bite)wake()}
 // Each label keeps the side it is on until its point is clearly past the middle, so it does not flicker while the view turns.
